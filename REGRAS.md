@@ -13,11 +13,13 @@ Memória das decisões antes de começar o Spec Kit.
 - Ao entrar, cada jogador escolhe o boneco (menino ou menina).
 - No lobby, todos veem quem já entrou.
 - Quem fechar a aba ou perder o sinal pode reconectar.
+- Perda de sinal não é o mesmo que sair: o jogo segue e o anfitrião só é perguntado se a pessoa não voltar em cerca de 15 segundos. Vale também no duelo.
+- Quem chega pela primeira vez com a partida em andamento fica como espectador até ela acabar.
 - Qualquer jogador pode sair da sala, com confirmação.
 - O anfitrião pode remover alguém. A pessoa removida pode voltar pelo mesmo link.
 - Se o anfitrião sair, o comando passa para um jogador aleatório.
-- Se sobrarem menos de 4 jogadores, a rodada atual termina e todos voltam ao lobby, esperando mais gente.
-- Quando alguém sai no meio da partida, o anfitrião é perguntado **na hora**: esperar ou continuar. O jogo fica pausado enquanto ele decide e enquanto espera; ele pode desistir de esperar a qualquer momento.
+- Se sobrarem menos de 4 jogadores, a rodada atual termina e todos voltam ao lobby, esperando mais gente. Quando completar de novo, a partida continua de onde parou, com os pontos e as rodadas já jogadas.
+- Quando alguém sai de propósito no meio da partida, o anfitrião é perguntado **na hora**: esperar ou continuar. O jogo fica pausado enquanto ele decide e enquanto espera; ele pode desistir de esperar a qualquer momento.
 - Quem volta é reconhecido pelo aparelho e entra direto. Em outro aparelho, toca no boneco de quem saiu e o anfitrião aprova.
 - Quem volta mantém os pontos, mesmo se foi removido.
 
@@ -28,13 +30,13 @@ Memória das decisões antes de começar o Spec Kit.
 - Não pode encerrar o tempo de resposta: a fase termina quando todos respondem ou os 30 segundos acabam.
 - Pode jogar ou ser só espectador. Como espectador, pode espelhar o celular numa TV. Não há versão do app feita para TV.
 - Rodadas por partida: 3, 5 (padrão), 10 ou 15.
-- A visão do espectador tem letras grandes, funciona em pé ou deitado, mostra a mesa e os botões de controle, e nunca mostra respostas antes da hora.
+- A visão do espectador tem letras grandes, funciona em pé ou deitado, mostra a mesa e os botões de controle, e não mostra chutes antes da votação (que os exibe sem nomes) nem a resposta certa antes da revelação.
 - Na criação da sala há um aviso: quem for espelhar na TV deve escolher "Só assistir".
 
 ## Rodada
 
 1. Todos recebem a mesma pergunta, com resposta numérica.
-2. Cada um responde em segredo, com cronômetro. Quando todos respondem, a contagem e a música param na hora.
+2. Cada um responde em segredo, com cronômetro de 30 segundos. Quando todos respondem, a contagem e a música param na hora.
 3. Votação: "Quem é o trouxa?" em destaque no topo, as respostas embaralhadas sem nomes e a lista de jogadores. Não se pode votar em si mesmo.
 4. A votação só avança quando todos votarem ou o anfitrião mandar. Todos veem quem ainda falta votar, mas não em quem cada um votou.
 5. Revelação: primeiro os votos, depois a resposta certa. O trouxa só aparece quando o anfitrião tocar no botão.
@@ -79,6 +81,7 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 - Acerto vale com até 10% de margem. A resposta aparece, a bomba passa e vem uma pergunta nova.
 - A bomba explode num momento secreto, entre 40 e 75 segundos. Quem estiver com ela perde.
 - Com três ou mais empatados, quem explode sai com a pior posição e os demais continuam.
+- Duelista que sai e não é esperado fica com a pior posição em disputa; se sobrar um só, ele vence.
 - Só perguntas com resposta inteira, sem perguntas de ano.
 - Os demais jogadores assistem.
 
@@ -101,7 +104,6 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 - Salas por categoria. A primeira versão tem só **Conhecimentos gerais**; outras entram depois, quando pedidas.
 - As perguntas vêm só do banco do app. O anfitrião não cadastra perguntas.
 - Banco inicial: pelo menos 200 perguntas por categoria, geradas com IA e conferidas antes de entrar no app.
-- Cronômetro de 30 segundos para responder.
 
 ## Som
 
@@ -115,12 +117,12 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 ## Visual
 
 - Estilo desenho animado, com o cronômetro em forma de bomba.
-- Mesa redonda com um boneco por jogador: cinza enquanto não responde, verde ao responder, suando nos últimos 10 segundos e vermelho se o tempo acabar.
+- Mesa redonda com um boneco por jogador: cinza enquanto não responde, verde ao responder, suando nos últimos 10 segundos e vermelho se o tempo acabar. O boneco de quem saiu fica apagado.
 - A mesa aparece para os jogadores; depois do chute, a pergunta encolhe e a mesa ocupa a tela.
 
 ## Notas para o Spec Kit
 
-- `prototipo/jogo.html` é referência visual. O código é descartável e as perguntas dele não foram conferidas.
+- `prototipo/jogo.html` é referência visual. O código é descartável. As perguntas dele não são o banco final: só parte foi conferida (marca `ok` em `prototipo/perguntas.js`).
 - No `/speckit-specify`, descrever só o que o jogo faz. A tecnologia fica para o `/speckit-plan`.
 - Ideia para o `/speckit-plan` (não decidida): React com TypeScript e Vite, tempo real com Node.js e Socket.IO.
 - As respostas certas não podem chegar ao celular antes da revelação.
@@ -129,9 +131,9 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 
 ### Decidir
 
-
 - [ ] Na proporção, o que fazer com perguntas de resposta zero? (Sugestão: usar a diferença.)
-- [ ] No duelo, se um duelista perder a conexão, a bomba continua contando? (Sugestão: sim.)
+- [ ] Se sobrarem menos de 4 jogadores na última rodada, a partida termina normalmente, com pódio? (Sugestão: sim.)
+- [ ] Quem chegou no meio e está assistindo conta no limite de 16? (Sugestão: sim, porque joga na partida seguinte.)
 - [ ] O duelo usa um banco de perguntas próprio, de dificuldade parecida? Quantas?
 
 ### Fazer
