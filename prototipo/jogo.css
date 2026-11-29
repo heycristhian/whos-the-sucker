@@ -359,3 +359,20 @@ html.espectador { font-size: 19px; }
   .espectador .chutes li { font-size: 1.4rem; padding: 0 8px; }
   .espectador #tela-votar .pergunta { font-size: 1.25rem; }
 }
+
+/* Sair, remover e esperar */
+#sair { border: 3px solid var(--traco); box-shadow: 4px 4px 0 var(--traco); background: #fff; border-radius: 99px; padding: 3px 9px; }
+.simular { background: #fff; border: 3px dashed var(--traco); border-radius: 99px; padding: 4px 12px; font-size: .8rem; font-weight: 700; }
+#modal { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 20px; background: #1b1330cc; }
+#modal .caixa { width: 100%; max-width: 340px; }
+#modal .botao { font-size: 1.1rem; }
+.mesa .lugar.ausente { opacity: .3; filter: grayscale(1); }
+.anfitriao :is(#lobby-lista, #mesa, #faltam, #placar) [data-id] { cursor: pointer; }
+
+/* Cabeçalho com quatro itens precisa caber em telas estreitas */
+header { gap: 6px; }
+@media (max-width: 440px) {
+  header h1 { font-size: 1.05rem; }
+  .pilula, #som { font-size: .72rem; padding: 3px 7px; }
+  #sair { padding: 2px 7px; font-size: .8rem; }
+}

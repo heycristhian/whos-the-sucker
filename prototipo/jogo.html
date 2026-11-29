@@ -11,11 +11,13 @@
 <header>
   <h1>QUEM É O<br>TROUXA?</h1>
   <span id="rodada" class="pilula" hidden></span>
+  <button id="sair" type="button" aria-label="Sair da sala" hidden>🚪</button>
   <button id="som" type="button" aria-pressed="false">🔇 Ligar som</button>
 </header>
 
 <main>
   <section class="tela" id="tela-entrar">
+    <p class="erro" id="saida-aviso" role="status" hidden></p>
     <p class="aviso">🧪 Protótipo: os outros jogadores são <b>fictícios</b>. O código da sala não conecta com outras pessoas.</p>
     <form id="form-entrar" class="caixa coluna" novalidate>
       <p class="destaque" id="convite" hidden></p>
@@ -183,9 +185,18 @@
   </section>
 </main>
 
+<button class="simular" id="simular-saida" type="button" hidden>Simular: alguém sai da sala</button>
+
 <footer>Protótipo com jogadores fictícios. Botões tracejados simulam o anfitrião.</footer>
 
 <div id="cena" aria-live="assertive" hidden></div>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-texto" hidden>
+  <div class="caixa coluna">
+    <p class="destaque" id="modal-texto"></p>
+    <div class="coluna" id="modal-botoes"></div>
+  </div>
+</div>
 
 <script src="musica.js"></script>
 <script src="perguntas.js"></script>

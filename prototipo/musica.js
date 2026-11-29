@@ -1,7 +1,7 @@
 // Música de suspense gerada no navegador: acelera e sobe de tom perto do fim.
 (function () {
   const botao = document.getElementById("som");
-  let audio, proximaBatida, ligado = true, restante = 30, passo = 0, completo = false;
+  let audio, proximaBatida, ligado = true, restante = 30, passo = 0, completo = false, pausada = false;
 
   function nota(freq, duracao, volume, tipo = "triangle") {
     const osc = audio.createOscillator();
@@ -19,7 +19,7 @@
 
   function batida() {
     clearTimeout(proximaBatida);
-    if (!ligado || !audio || completo || restante <= 0) return;
+    if (!ligado || !audio || pausada || completo || restante <= 0) return;
     const tensao = 1 - restante / 30; // 0 no começo, 1 no fim
     const base = 110 * Math.pow(2, Math.floor(tensao * 8) / 12);
     const desenho = [1, 1.5, 1.189, 1.5]; // acorde menor, clima de suspense
@@ -67,6 +67,13 @@
     mostrarBotao();
   });
   mostrarBotao();
+
+  // Jogo pausado (alguém saiu): a música para e depois continua.
+  document.addEventListener("pausa", ({ detail }) => {
+    pausada = detail;
+    if (pausada) clearTimeout(proximaBatida);
+    else batida();
+  });
 
   // Efeitos das cenas em tela cheia.
   document.addEventListener("efeito", ({ detail }) => {

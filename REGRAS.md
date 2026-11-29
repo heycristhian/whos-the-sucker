@@ -13,6 +13,13 @@ Memória das decisões antes de começar o Spec Kit.
 - Ao entrar, cada jogador escolhe o boneco (menino ou menina).
 - No lobby, todos veem quem já entrou.
 - Quem fechar a aba ou perder o sinal pode reconectar.
+- Qualquer jogador pode sair da sala, com confirmação.
+- O anfitrião pode remover alguém. A pessoa removida pode voltar pelo mesmo link.
+- Se o anfitrião sair, o comando passa para um jogador aleatório.
+- Se sobrarem menos de 4 jogadores, a rodada atual termina e todos voltam ao lobby, esperando mais gente.
+- Quando alguém sai no meio da partida, o anfitrião é perguntado **na hora**: esperar ou continuar. O jogo fica pausado enquanto ele decide e enquanto espera; ele pode desistir de esperar a qualquer momento.
+- Quem volta é reconhecido pelo aparelho e entra direto. Em outro aparelho, toca no boneco de quem saiu e o anfitrião aprova.
+- Quem volta mantém os pontos, mesmo se foi removido.
 
 ## Anfitrião
 
@@ -121,6 +128,7 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 ## Em aberto
 
 ### Decidir
+
 
 - [ ] Na proporção, o que fazer com perguntas de resposta zero? (Sugestão: usar a diferença.)
 - [ ] No duelo, se um duelista perder a conexão, a bomba continua contando? (Sugestão: sim.)

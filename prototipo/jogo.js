@@ -35,7 +35,7 @@
   const sorteio = (lista) => lista[Math.floor(Math.random() * lista.length)];
   const embaralhar = (lista) => lista.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
 
-  let jogadores = [], rodada = 0, relogios = [];
+  let jogadores = [], rodada = 0;
   let totalRodadas = 5, partida = [], monte = [];
   let anfitriao = false, espectador = false, criterio = "diferenca";
   // Quem só assiste não está na lista de jogadores, então o id não é a posição.
@@ -44,8 +44,38 @@
   const valor = (v) => (partida[rodada].ano ? String(v) : numero(v));
   let chutes, votos, trouxas, restante;
 
-  const limparRelogios = () => { relogios.forEach(clearTimeout); relogios = []; };
-  const depois = (ms, fn) => relogios.push(setTimeout(fn, ms));
+  // Quem saiu fica guardado, para voltar com os mesmos pontos.
+  let ausentes = [], telaAtual = "entrar", aoSair = null, respostasEncerradas = false;
+  let pausado = false;
+  const pendentes = new Set();
+
+  function agendar(t) {
+    t.inicio = Date.now();
+    t.id = setTimeout(() => { pendentes.delete(t); t.fn(); }, t.falta);
+  }
+  const depois = (ms, fn) => {
+    const t = { fn, falta: ms };
+    pendentes.add(t);
+    if (!pausado) agendar(t);
+  };
+  const limparRelogios = () => { pendentes.forEach((t) => clearTimeout(t.id)); pendentes.clear(); };
+  const avisarPausa = () => document.dispatchEvent(new CustomEvent("pausa", { detail: pausado }));
+
+  function pausar() {
+    if (pausado) return;
+    pausado = true;
+    pendentes.forEach((t) => {
+      clearTimeout(t.id);
+      t.falta = Math.max(0, t.falta - (Date.now() - t.inicio));
+    });
+    avisarPausa();
+  }
+  function retomar() {
+    if (!pausado) return;
+    pausado = false;
+    pendentes.forEach(agendar);
+    avisarPausa();
+  }
 
   /* ---------- Cenas em tela cheia ---------- */
   const fecharCena = () => { $("cena").hidden = true; };
@@ -94,7 +124,13 @@
 
   function mostrar(nome) {
     limparRelogios();
+    retomar();
     fecharCena();
+    $("modal").hidden = true;
+    telaAtual = nome;
+    aoSair = null;
+    $("sair").hidden = ["entrar", "criar"].includes(nome);
+    $("simular-saida").hidden = ["entrar", "criar", "premios"].includes(nome);
     document.querySelectorAll(".tela").forEach((t) => { t.hidden = t.id !== `tela-${nome}`; });
     document.body.classList.remove("tenso", "fim", "acompanhando");
     $("rodada").hidden = ["entrar", "criar", "lobby", "duelo", "premios"].includes(nome);
@@ -182,11 +218,25 @@
     $("resumo-sala").hidden = !anfitriao;
     $("resumo-sala").textContent = `Conhecimentos gerais · ${totalRodadas} rodadas · ` +
       `${criterio === "proporcao" ? "Proporção" : "Diferença"} · Anfitrião ${espectador ? "assistindo" : "jogando"}`;
-    jogadores.forEach((j, i) => depois(i * 500, () => {
-      $("lobby-lista").insertAdjacentHTML("beforeend", `<li>${boneco(j.tipo)}<span class="nome">${j.nome}</span></li>`);
-      $("lobby-contagem").textContent = `${i + 1} de 16 jogadores (mínimo 4)`;
-      $("comecar").disabled = i + 1 < 4;
-    }));
+    $("lobby-contagem").textContent = "";
+    jogadores.forEach((j, i) => depois(i * 500, () => adicionarNoLobby(j)));
+    aoSair = (j) => {
+      $("lobby-lista").querySelector(`[data-id="${j.id}"]`)?.remove();
+      contarLobby();
+    };
+  }
+
+  function contarLobby() {
+    const total = $("lobby-lista").children.length;
+    $("lobby-contagem").textContent = `${total} de 16 jogadores (mínimo 4)`;
+    $("comecar").disabled = total < 4;
+  }
+
+  function adicionarNoLobby(j) {
+    if (!quem(j.id)) return;
+    $("lobby-lista").insertAdjacentHTML("beforeend",
+      `<li data-id="${j.id}">${boneco(j.tipo)}<span class="nome">${j.nome}</span></li>`);
+    contarLobby();
   }
 
   // O link leva o código da sala, para quem recebe digitar só o apelido.
@@ -222,6 +272,7 @@
   }
   $("comecar").addEventListener("click", () => {
     modoTeste = false;
+    ausentes = [];
     jogadores.forEach((j) => Object.assign(j, { pontos: 0, desempate: 0, vezesTrouxa: 0, acertosVoto: 0 }));
     rodada = 0;
     if (monte.length < totalRodadas) monte = embaralhar(PERGUNTAS);
@@ -258,6 +309,7 @@
     mostrar("responder");
     chutes = new Map();
     restante = DURACAO;
+    respostasEncerradas = false;
     document.querySelectorAll("[data-pergunta]").forEach((el) => { el.textContent = p.texto; });
     $("rotulo-palpite").textContent = p.ano ? "Chuta aí o ano!" : `Chuta aí, em ${p.unidade}!`;
     $("form-palpite").reset();
@@ -276,7 +328,7 @@
 
     const palpites = sortearChutes(p);
     // Cada fictício responde num segundo diferente.
-    const horarios = jogadores.map((j) => (j.id === 0 ? null : 3 + Math.floor(Math.random() * 15)));
+    const horarios = new Map(jogadores.filter((j) => j.id !== 0).map((j) => [j.id, 3 + Math.floor(Math.random() * 15)]));
     const atualizar = () => {
       $("tempo").textContent = restante;
       document.body.style.setProperty("--restante", restante / DURACAO);
@@ -286,7 +338,7 @@
     };
     const tique = () => {
       restante -= 1;
-      horarios.forEach((h, i) => { if (h === DURACAO - restante) registrar(jogadores[i].id, palpites[jogadores[i].id - 1]); });
+      horarios.forEach((h, id) => { if (h === DURACAO - restante && quem(id)) registrar(id, palpites[id - 1]); });
       atualizar();
       if (conferirFim()) return;
       musica(restante);
@@ -295,6 +347,12 @@
     atualizar();
     musica(restante);
     depois(1000, tique);
+    aoSair = (j) => {
+      $("mesa").querySelector(`[data-id="${j.id}"]`)?.remove();
+      chutes.delete(j.id);
+      $("mesa-contagem").textContent = `${chutes.size}/${jogadores.length}`;
+      if (!respostasEncerradas) conferirFim();
+    };
   }
 
   function registrar(id, valor) {
@@ -305,7 +363,9 @@
 
   function conferirFim() {
     const todos = chutes.size === jogadores.length;
+    if (respostasEncerradas) return true;
     if (!todos && restante > 0) return false;
+    respostasEncerradas = true;
     limparRelogios();
     musica(restante, todos);
     document.body.classList.remove("tenso");
@@ -353,7 +413,7 @@
         ? `${espectador ? "Votem no celular! " : ""}Falta votar (${faltam.length} de ${jogadores.length}):`
         : "Todo mundo votou!";
       $("faltam").innerHTML = faltam.map((j) =>
-        `<li>${boneco(j.tipo)}<span class="nome">${nomeDe(j)}</span></li>`).join("");
+        `<li data-id="${j.id}">${boneco(j.tipo)}<span class="nome">${nomeDe(j)}</span></li>`).join("");
     };
     contar();
 
@@ -364,15 +424,34 @@
       $("votaveis").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === botao));
       $("votar").disabled = false;
     };
-    const votou = (id, alvo) => {
-      votos.set(id, alvo);
+    let fechada = false;
+    const conferirVotos = () => {
       contar();
-      if (votos.size === jogadores.length) depois(1200, abrirRevelacao);
+      if (!fechada && jogadores.every((j) => votos.has(j.id))) {
+        fechada = true;
+        depois(1200, abrirRevelacao);
+      }
+    };
+    const votou = (id, alvo) => {
+      if (!quem(id)) return; // saiu antes de votar
+      votos.set(id, alvo);
+      conferirVotos();
+    };
+    aoSair = (j) => {
+      chutes.delete(j.id);
+      votos.delete(j.id);
+      $("chutes").innerHTML = embaralhar([...chutes.values()]).map((v) => `<li>${valor(v)}</li>`).join("");
+      $("votaveis").querySelector(`[data-id="${j.id}"]`)?.parentElement.remove();
+      if (escolhido === j.id && !votos.has(0)) {
+        escolhido = null;
+        $("votar").disabled = true;
+      }
+      conferirVotos();
     };
     $("votar").onclick = () => {
       $("votar").hidden = true;
       $("votaveis").hidden = true; // já votou: o destaque passa a ser quem falta
-      $("votar-titulo").textContent = `Você votou em ${jogadores[escolhido].nome.replace(/&#(\d+);/g, (m, c) => String.fromCharCode(c))}`;
+      $("votar-titulo").textContent = `Você votou em ${quem(escolhido).nome.replace(/&#(\d+);/g, (m, c) => String.fromCharCode(c))}`;
       $("votar-titulo").classList.add("votado");
       votou(0, escolhido);
     };
@@ -381,7 +460,7 @@
     const provavel = calcularTrouxas();
     jogadores.filter((j) => j.id !== 0).forEach((j) => depois(1500 + Math.random() * 6000, () => {
       const outros = jogadores.filter((o) => o.id !== j.id).map((o) => o.id);
-      const certeiros = provavel.filter((id) => id !== j.id);
+      const certeiros = provavel.filter((id) => id !== j.id && quem(id));
       votou(j.id, certeiros.length && Math.random() < 0.5 ? sorteio(certeiros) : sorteio(outros));
     }));
   }
@@ -466,7 +545,8 @@
     $("passo-trouxa").hidden = false;
     $("ver-placar").hidden = false;
     $("ver-placar").scrollIntoView({ behavior: "smooth", block: "end" });
-    if (trouxas.length) cenaTrouxa(trouxas); // o cartão já fica pronto por baixo
+    const presentes = trouxas.filter((id) => quem(id));
+    if (presentes.length) cenaTrouxa(presentes); // o cartão já fica pronto por baixo
   });
 
   /* ---------- Placar e prêmios ---------- */
@@ -492,7 +572,7 @@
     return ordem.filter((j) => colocacao(j) >= aPartirDe).map((j) => {
       const posicao = colocacao(j);
       const detalhe = detalhar ? `<small>chutou ${chutes.has(j.id) ? valor(chutes.get(j.id)) : "nada"}${j.motivos ? `: ${j.motivos}` : ""}</small>` : "";
-      return `<li class="${j.id === 0 ? "eu" : ""}"><span>${posicao}º</span>${boneco(j.tipo)}<span>${j.nome}${detalhe}</span><b>${j.pontos}</b></li>`;
+      return `<li data-id="${j.id}" class="${j.id === 0 ? "eu" : ""}"><span>${posicao}º</span>${boneco(j.tipo)}<span>${j.nome}${detalhe}</span><b>${j.pontos}</b></li>`;
     }).join("");
   }
 
@@ -504,9 +584,11 @@
     mostrar("placar");
     $("placar").innerHTML = linhas(true);
     $("proxima").textContent = "Anfitrião: próxima rodada";
+    aoSair = () => { $("placar").innerHTML = linhas(true); };
   });
 
   $("proxima").addEventListener("click", () => {
+    if (jogadores.length < 4) return faltaGente();
     rodada += 1;
     abrirPergunta();
   });
@@ -549,6 +631,33 @@
     $("duelistas").hidden = false;
     desenharDuelistas();
     cenaEmpate(lugar, grupo);
+    aoSair = sairDoDuelo;
+  }
+
+  // Quem sai no meio do duelo fica com a pior posição que restava.
+  function sairDoDuelo(j) {
+    const i = duelo.vivos.indexOf(j);
+    if (i < 0) return;
+    const eraDono = duelo.ativo && i === duelo.vez;
+    duelo.vivos.splice(i, 1);
+    j.desempate = duelo.fora;
+    duelo.fora += 1;
+    if (duelo.vivos.length === 1) {
+      duelo.vivos[0].desempate = duelo.fora;
+      duelo.ativo = false;
+      limparRelogios();
+      musica(0, true);
+      ["form-duelo", "duelo-pergunta", "duelo-chutes", "acender", "duelo-disputa"].forEach((id) => { $(id).hidden = true; });
+      $("duelo-dica").textContent = "";
+      mostrarVencedor(duelo.vivos[0]);
+    } else if (duelo.ativo) {
+      if (i < duelo.vez) duelo.vez -= 1;
+      duelo.vez %= duelo.vivos.length;
+      if (eraDono) novaPergunta(`${j.nome} saiu.`);
+      else desenharDuelistas();
+    } else {
+      desenharDuelistas();
+    }
   }
 
   function desenharDuelistas() {
@@ -689,6 +798,7 @@
       pontos: [9, 9, 7, 6, 4, 3, 2, 1][i],
     }));
     modoTeste = true;
+    ausentes = [];
     definirModo(false, false);
     resolverEmpates();
   });
@@ -708,6 +818,98 @@
   }
 
   $("de-novo").addEventListener("click", () => { rodada = 0; abrirLobby($("lobby-codigo").textContent); });
+
+  /* ---------- Sair, remover e esperar ---------- */
+  // Janela de pergunta: o jogo fica pausado enquanto ela está aberta.
+  function perguntar(texto, opcoes) {
+    pausar();
+    $("modal-texto").textContent = texto;
+    $("modal-botoes").replaceChildren(...opcoes.map(([rotulo, acao]) => {
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.className = "botao";
+      botao.textContent = rotulo;
+      botao.onclick = () => {
+        $("modal").hidden = true;
+        retomar();
+        acao?.();
+      };
+      return botao;
+    }));
+    $("modal").hidden = false;
+  }
+
+  // Apelidos são guardados já escapados; para textContent precisa desfazer.
+  const texto = (t) => t.replace(/&#(\d+);/g, (m, c) => String.fromCharCode(c));
+  const emPartida = () => ["responder", "votar", "revelacao", "placar", "duelo"].includes(telaAtual);
+  const marcarAusente = (j, sim) => $("mesa").querySelector(`[data-id="${j.id}"]`)?.classList.toggle("ausente", sim);
+
+  function retirar(j) {
+    if (!quem(j.id)) return;
+    jogadores = jogadores.filter((o) => o !== j);
+    ausentes.push(j);
+    aoSair?.(j);
+  }
+
+  function esperar(j) {
+    const nome = texto(j.nome);
+    perguntar(`Aguardando ${nome} voltar... O jogo está pausado.`, [
+      [`Simular: ${nome} voltou`, () => marcarAusente(j, false)],
+      [`Continuar sem ${nome}`, () => retirar(j)],
+    ]);
+  }
+
+  // No lobby e no final, quem sai só some. Durante a partida, o anfitrião decide na hora.
+  function alguemSaiu(j) {
+    if (!emPartida()) return retirar(j);
+    marcarAusente(j, true);
+    const nome = texto(j.nome);
+    perguntar(`${nome} saiu da sala. Esperar ou continuar?`, [
+      ["Esperar", () => esperar(j)],
+      [`Continuar sem ${nome}`, () => retirar(j)],
+    ]);
+  }
+
+  $("simular-saida").addEventListener("click", () => {
+    // No duelo, simula a saída de um duelista, que é o caso que interessa testar.
+    const lista = (telaAtual === "duelo" ? duelo.vivos : jogadores).filter((j) => j.id !== 0 && quem(j.id));
+    if (lista.length) alguemSaiu(sorteio(lista));
+  });
+
+  // O anfitrião toca num boneco para remover.
+  document.addEventListener("click", (e) => {
+    if (!anfitriao) return;
+    const alvo = e.target.closest("#lobby-lista [data-id], #mesa [data-id], #faltam [data-id], #placar [data-id]");
+    const j = alvo && quem(Number(alvo.dataset.id));
+    if (!j || j.id === 0) return;
+    perguntar(`Remover ${texto(j.nome)} da sala?`, [["Remover", () => retirar(j)], ["Cancelar"]]);
+  });
+
+  function sairDaSala() {
+    const outros = jogadores.filter((j) => j.id !== 0);
+    const novo = anfitriao && outros.length ? ` O comando passou para ${texto(sorteio(outros).nome)} (sorteado).` : "";
+    musica(0, true);
+    jogadores = [];
+    ausentes = [];
+    definirModo(false, false);
+    mostrar("entrar");
+    $("saida-aviso").textContent = `Você saiu da sala.${novo}`;
+    $("saida-aviso").hidden = false;
+  }
+
+  $("sair").addEventListener("click", () => perguntar("Sair da sala?", [["Sair", sairDaSala], ["Ficar"]]));
+
+  // Menos de 4: volta ao lobby e espera. No protótipo, quem saiu retorna depois de um tempo.
+  function faltaGente() {
+    abrirLobby($("lobby-codigo").textContent);
+    $("resumo-sala").textContent = "Menos de 4 jogadores. Esperando mais gente...";
+    $("resumo-sala").hidden = false;
+    depois(jogadores.length * 500 + 3000, () => {
+      const voltam = ausentes.splice(0);
+      jogadores = [...jogadores, ...voltam].sort((a, b) => a.id - b.id);
+      voltam.forEach(adicionarNoLobby);
+    });
+  }
 
   musica(0); // fora da pergunta a música fica parada
 })();
