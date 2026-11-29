@@ -41,21 +41,29 @@
     botao.setAttribute("aria-pressed", ligado);
   }
 
-  // O som começa ligado, mas o navegador só libera o áudio após o primeiro toque ou tecla.
+  // O som começa ligado, mas o navegador só libera o áudio depois de um toque ou tecla.
+  // No iPhone o toque só vale quando termina (touchend/click), e o áudio pode ser
+  // suspenso de novo ao trocar de app: por isso os ouvintes ficam sempre ativos.
   function destravar() {
-    document.removeEventListener("pointerdown", destravar);
-    document.removeEventListener("keydown", destravar);
-    audio = audio || new AudioContext();
-    audio.resume();
-    batida();
+    if (!ligado) return;
+    const novo = !audio;
+    if (novo) {
+      // Safari 16.4+: toca mesmo com o iPhone no modo silencioso.
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (novo || audio.state !== "running") audio.resume().then(batida);
   }
-  document.addEventListener("pointerdown", destravar);
-  document.addEventListener("keydown", destravar);
+  ["touchend", "click", "keydown"].forEach((evento) => document.addEventListener(evento, destravar, true));
 
   botao.addEventListener("click", () => {
     ligado = !ligado;
-    if (ligado) destravar();
-    else clearTimeout(proximaBatida);
+    if (ligado) {
+      destravar();
+      batida();
+    } else {
+      clearTimeout(proximaBatida);
+    }
     mostrarBotao();
   });
   mostrarBotao();
