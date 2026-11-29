@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quem é o trouxa? — Boteco</title>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  body {
+    font-family: "Patrick Hand", "Comic Sans MS", cursive;
+    font-size: 1.15rem;
+    color: #f6ecd8;
+    background: repeating-linear-gradient(90deg, #4a2c17 0 62px, #3d2412 62px 64px, #53321b 64px 128px, #3d2412 128px 130px) fixed;
+  }
+  h1, h2 { font-family: "Permanent Marker", "Comic Sans MS", cursive; font-weight: 400; }
+  h1 { font-size: 1.35rem; color: #ffd76a; text-shadow: 2px 2px 0 #00000088; text-align: left; line-height: 1.1; }
+  .rodada { background: #b3261e; border-radius: 6px; padding: 4px 10px; transform: rotate(3deg); white-space: nowrap; font-size: 1rem; }
+  .lousa { background: #20362c; border: 10px solid #8a5a2e; border-radius: 8px; box-shadow: 0 8px 18px #0008, inset 0 0 30px #0007; padding: 20px 14px; }
+  .lousa h2 { font-size: 1.45rem; line-height: 1.45; color: #f4f7f2; }
+  .mesa { display: flex; justify-content: center; align-items: center; gap: 18px; }
+  /* O copo esvazia conforme o tempo passa */
+  .copo { width: 62px; height: 92px; border: 4px solid #e9f6ff99; border-top: 0; border-radius: 4px 4px 14px 14px; position: relative; overflow: hidden; background: #ffffff14; }
+  .chope { position: absolute; inset: auto 0 0 0; height: calc(var(--restante) * 100%); background: linear-gradient(90deg, #e89a10, #ffc83d, #e89a10); transition: height 1s linear; border-top: 10px solid #fff8e6; }
+  .fim .chope { border: 0; }
+  .contagem { font: 2.6rem "Permanent Marker", cursive; min-width: 80px; }
+  .contagem small { display: block; font: 1rem "Patrick Hand", cursive; }
+  .tenso .contagem, .fim .contagem { color: #ff8a70; }
+  .tenso .copo { animation: tremer .3s linear infinite; }
+  .guardanapo { background: #fbf6ea; color: #2c2118; padding: 16px; border-radius: 3px; box-shadow: 0 6px 14px #0007; transform: rotate(-1deg); }
+  input { font-family: "Permanent Marker", cursive; color: #1d3a8a; background: transparent; border: 0; border-bottom: 3px dashed #7a6a55; }
+  #enviar { font-family: "Permanent Marker", cursive; color: #fff8e6; background: #b3261e; border: 0; border-radius: 10px; box-shadow: 0 5px 0 #6f130e; }
+  #enviar:active { transform: translateY(4px); box-shadow: 0 1px 0 #6f130e; }
+  #meu-palpite { font: 3rem "Permanent Marker", cursive; color: #1d3a8a; }
+  #erro { color: #ffd0c4; text-shadow: 1px 1px 2px #000; }
+  #respondidos { background: #00000066; border-radius: 99px; padding: 6px 12px; align-self: center; }
+  footer { text-shadow: 1px 1px 2px #000; }
+  @keyframes tremer { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Quem é o<br>trouxa?</h1><span class="rodada">Rodada 1 de 10</span></header>
+  <div class="lousa"><h2>Quantos litros de sangue tem o corpo de um adulto?</h2></div>
+  <div class="mesa" role="timer" aria-label="Segundos restantes">
+    <div class="copo" aria-hidden="true"><div class="chope"></div></div>
+    <p class="contagem"><span id="tempo">30</span><small>segundos</small></p>
+  </div>
+  <div class="guardanapo">
+    <form id="form" novalidate>
+      <label for="palpite">Anota aí no guardanapo (em litros):</label>
+      <input id="palpite" inputmode="decimal" autocomplete="off" placeholder="?">
+      <button id="enviar">Manda!</button>
+    </form>
+    <section id="enviada" hidden>
+      <p>Tá anotado:</p>
+      <p><span id="meu-palpite"></span> litros</p>
+      <p>Agora espera o resto da mesa...</p>
+    </section>
+  </div>
+  <p id="erro" role="alert"></p>
+  <p id="respondidos"></p>
+  <footer><a href="index.html">Trocar visual</a><button id="reiniciar" type="button">Reiniciar tempo</button></footer>
+</main>
+<script src="comum.js"></script>
+</body>
+</html>

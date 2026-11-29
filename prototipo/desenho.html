@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quem é o trouxa? — Desenho animado</title>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  body {
+    --traco: #1b1330;
+    font-family: Fredoka, system-ui, sans-serif;
+    font-weight: 500;
+    color: var(--traco);
+    background: radial-gradient(#ffffff55 3px, transparent 4px) 0 0 / 26px 26px, #38c6f4;
+  }
+  h1 { font: 400 1.7rem/1 "Luckiest Guy", Impact, sans-serif; color: #ffe03d; -webkit-text-stroke: 6px var(--traco); paint-order: stroke fill; text-align: left; transform: rotate(-3deg); }
+  .caixa, input, #enviar, .rodada { border: 4px solid var(--traco); box-shadow: 5px 5px 0 var(--traco); }
+  .rodada { background: #fff; border-radius: 99px; padding: 4px 10px; font-weight: 700; white-space: nowrap; }
+  .caixa { background: #fff; border-radius: 22px; padding: 18px 14px; }
+  .pergunta { font-size: 1.4rem; font-weight: 700; line-height: 1.3; }
+  /* Bomba com pavio que encurta conforme o tempo passa */
+  .bomba-area { display: flex; align-items: center; gap: 0; padding: 0 8px; }
+  .bomba { flex: none; width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #7b6fa0 0 9%, var(--traco) 11%); color: #fff; display: grid; place-items: center; font: 2.5rem "Luckiest Guy", Impact, sans-serif; }
+  .trilho { flex: 1; }
+  .pavio { height: 10px; width: calc(var(--restante) * 100%); background: repeating-linear-gradient(60deg, #8a5a2e 0 6px, #c9904f 6px 12px); border-block: 2px solid var(--traco); position: relative; transition: width 1s linear; }
+  .pavio::after { content: ""; position: absolute; right: -13px; top: -10px; width: 26px; height: 26px; background: radial-gradient(circle, #fff 15%, #ffe03d 40%, #ff6a1f 70%); clip-path: polygon(50% 0, 62% 32%, 98% 22%, 72% 52%, 95% 85%, 60% 70%, 45% 100%, 36% 68%, 2% 76%, 27% 48%, 5% 18%, 40% 30%); animation: faiscar .25s steps(2) infinite; }
+  .fim .pavio::after { display: none; }
+  .tenso .bomba { background: #e5262f; animation: sacudir .25s linear infinite; }
+  .fim .bomba { background: #e5262f; }
+  input { font-family: "Luckiest Guy", Impact, sans-serif; background: #fff; border-radius: 18px; color: var(--traco); }
+  #enviar { font: 1.6rem "Luckiest Guy", Impact, sans-serif; background: #ff5da2; color: var(--traco); border-radius: 18px; }
+  #enviar:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--traco); }
+  label { font-weight: 700; font-size: 1.1rem; }
+  #enviada { background: #b6f26a; }
+  #meu-palpite { font: 3.2rem "Luckiest Guy", Impact, sans-serif; }
+  #erro { font-size: 1.05rem; }
+  #erro:not(:empty) { background: #ffe03d; border: 3px solid var(--traco); border-radius: 12px; padding: 6px; }
+  #respondidos { font-weight: 700; }
+  #som { border: 4px solid var(--traco); border-radius: 99px; background: #fff; color: var(--traco); font-weight: 700; font-size: 1rem; padding: 8px; box-shadow: 4px 4px 0 var(--traco); }
+  #som[aria-pressed="true"] { background: #ffe03d; }
+  #mesa { position: relative; width: 100%; max-width: 360px; aspect-ratio: 1; margin: 0 auto; }
+  .tampo { position: absolute; inset: 24%; border-radius: 50%; border: 4px solid var(--traco); background: #e8a45c; box-shadow: 0 8px 0 var(--traco), inset 0 0 0 8px #c9823d; display: grid; place-items: center; font: 2rem "Luckiest Guy", Impact, sans-serif; }
+  .boneco { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .boneco { --pele: #d5d2de; }
+  .boneco svg { width: 60px; height: 60px; overflow: visible; stroke: var(--traco); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+  .rosto { fill: var(--pele); }
+  .cabelo { fill: #7a4a24; }
+  .laco { fill: #ff5da2; stroke-width: 2.5; }
+  .olho, .boca-feliz, .boca-susto { fill: var(--traco); }
+  .cilios, .boca-seria { fill: none; }
+  .suor { fill: #aee9ff; stroke-width: 2.5; }
+  .boca-feliz, .boca-susto, .suor { display: none; }
+  .nome { font-size: .8rem; font-weight: 700; line-height: 1.3; background: #fff; border: 2px solid var(--traco); border-radius: 99px; padding: 0 7px; max-width: 76px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; position: relative; margin-top: -4px; }
+  /* Sala cheia: bonecos menores para caber */
+  .cheia .boneco svg { width: 42px; height: 42px; }
+  .cheia .nome { font-size: .65rem; max-width: 54px; padding: 0 4px; margin-top: -3px; }
+  .respondeu { --pele: #8ee53f; }
+  .respondeu svg { animation: pular .45s ease-out; }
+  .respondeu .boca-feliz { display: inline; }
+  .respondeu .boca-seria { display: none; }
+  /* Quem demora começa a suar nos últimos 10 segundos */
+  .tenso .boneco:not(.respondeu) { --pele: #ff8a4c; }
+  .tenso .boneco:not(.respondeu) svg { animation: sacudir .3s linear infinite; }
+  .tenso .boneco:not(.respondeu) .suor { display: inline; }
+  .fim .boneco:not(.respondeu) { --pele: #e5262f; }
+  :is(.tenso, .fim) .boneco:not(.respondeu) .boca-susto { display: inline; }
+  :is(.tenso, .fim) .boneco:not(.respondeu) .boca-seria { display: none; }
+  .teste { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: .85rem; }
+  .teste a { color: inherit; background: #fff; border: 2px solid var(--traco); border-radius: 99px; padding: 2px 10px; text-decoration: none; }
+  .teste a[aria-current] { background: #ffe03d; font-weight: 700; }
+  .acompanhando .teste { order: 3; }
+  /* Modo acompanhando: tudo encolhe para a mesa caber sem rolagem */
+  .acompanhando main { gap: 10px; padding-block: 10px; }
+  .acompanhando h1 { font-size: 1.3rem; }
+  .acompanhando .bomba { width: 60px; height: 60px; font-size: 1.6rem; }
+  .acompanhando .pergunta { font-size: .95rem; padding: 8px 10px; border-radius: 14px; }
+  .acompanhando #enviada { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 6px; padding: 6px 10px; border-radius: 14px; }
+  .acompanhando #enviada p:last-child { width: 100%; font-size: .85rem; }
+  .acompanhando #meu-palpite { font-size: 1.4rem; }
+  .acompanhando #erro:empty, .acompanhando #respondidos { display: none; }
+  .acompanhando #mesa { order: 1; max-width: clamp(270px, calc(100dvh - 330px), 420px); }
+  .acompanhando #som { order: 2; width: auto; align-self: center; padding: 4px 14px; font-size: .85rem; }
+  .acompanhando footer { order: 4; }
+  @keyframes pular { 40% { transform: translateY(-14px) scale(1.12); } }
+  @keyframes faiscar { 50% { transform: scale(.7) rotate(25deg); } }
+  @keyframes sacudir { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>QUEM É O<br>TROUXA?</h1><span class="rodada">Rodada 1/10</span></header>
+  <div class="bomba-area" role="timer" aria-label="Segundos restantes">
+    <div class="bomba"><span id="tempo">30</span></div>
+    <div class="trilho" aria-hidden="true"><div class="pavio"></div></div>
+  </div>
+  <p class="caixa pergunta">Quantos litros de sangue tem o corpo de um adulto?</p>
+  <form id="form" novalidate>
+    <label for="palpite">Chuta aí, em litros!</label>
+    <input id="palpite" inputmode="decimal" autocomplete="off" placeholder="?">
+    <button id="enviar">CHUTAR!</button>
+  </form>
+  <section id="enviada" class="caixa" hidden>
+    <p>Boa! Seu chute foi</p>
+    <p><span id="meu-palpite"></span> litros</p>
+    <p>Agora é torcer pra não ser o trouxa...</p>
+  </section>
+  <p id="erro" role="alert"></p>
+  <button id="som" type="button" aria-pressed="false">🔇 Ligar som</button>
+  <div id="mesa" aria-label="Mesa dos jogadores"><div class="tampo" id="mesa-contagem" aria-hidden="true"></div></div>
+  <p id="respondidos"></p>
+  <nav class="teste" aria-label="Opções de teste">
+    <a data-opcao="jogadores=4">4</a><a data-opcao="jogadores=8">8</a><a data-opcao="jogadores=16">16 jogadores</a>
+    <a data-opcao="eu=menino">Sou menino</a><a data-opcao="eu=menina">Sou menina</a>
+  </nav>
+  <footer><a href="index.html">Trocar visual</a><button id="reiniciar" type="button">Reiniciar tempo</button></footer>
+</main>
+<script src="mesa.js"></script>
+<script src="musica.js"></script>
+<script src="comum.js"></script>
+</body>
+</html>

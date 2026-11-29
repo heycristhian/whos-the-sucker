@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quem é o trouxa? — Programa de TV</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  body {
+    font-family: Montserrat, system-ui, sans-serif;
+    color: #fff;
+    background: radial-gradient(ellipse at 50% -10%, #5b2bd6 0%, #1d0f55 45%, #080420 100%) fixed;
+  }
+  h1 { font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 1.5rem; letter-spacing: 1px; color: #ffd23f; text-shadow: 0 0 12px #ffb300; }
+  .rodada { font-size: .75rem; font-weight: 800; border: 2px solid #ffd23f; border-radius: 99px; padding: 4px 10px; white-space: nowrap; }
+  .luzes { height: 10px; background: radial-gradient(circle, #fff 0 3px, #ffd23f 4px, transparent 5px) 0 0 / 22px 10px repeat-x; animation: piscar 1s steps(2) infinite; }
+  .relogio {
+    width: 112px; height: 112px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center;
+    background: conic-gradient(var(--cor, #28e0ff) calc(var(--restante) * 1turn), #ffffff1f 0);
+    box-shadow: 0 0 28px var(--cor, #28e0ff);
+  }
+  .relogio span { width: 88px; height: 88px; border-radius: 50%; background: #120a3d; display: grid; place-items: center; font: 2.8rem Anton, Impact, sans-serif; }
+  .tenso, .fim { --cor: #ff3b6b; }
+  .tenso .relogio { animation: pulsar .6s ease-in-out infinite; }
+  .pergunta {
+    font-size: 1.35rem; font-weight: 800; line-height: 1.35; padding: 20px 16px;
+    background: linear-gradient(180deg, #3b22a8, #22126b); border: 3px solid #ffd23f; border-radius: 18px;
+    box-shadow: 0 0 20px #ffb30066, inset 0 0 24px #00000055;
+  }
+  .unidade { font-weight: 800; color: #28e0ff; text-transform: uppercase; letter-spacing: 3px; font-size: .8rem; }
+  input { color: #fff; background: #0d0733; border: 3px solid #28e0ff; border-radius: 14px; font-weight: 800; }
+  #enviar { font-family: Anton, Impact, sans-serif; letter-spacing: 2px; font-size: 1.5rem; color: #2a1500; background: linear-gradient(180deg, #ffe680, #ffb300); border: 0; border-radius: 99px; box-shadow: 0 5px 0 #a86400; }
+  #enviar:active { transform: translateY(4px); box-shadow: 0 1px 0 #a86400; }
+  #erro { color: #ff8aa8; }
+  #enviada { background: #ffffff14; border-radius: 18px; padding: 20px; }
+  #enviada strong { font: 3rem Anton, Impact, sans-serif; color: #ffd23f; font-weight: 400; }
+  #respondidos { font-size: .9rem; opacity: .85; }
+  @keyframes piscar { 50% { opacity: .35; } }
+  @keyframes pulsar { 50% { transform: scale(1.09); } }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>QUEM É O TROUXA?</h1><span class="rodada">RODADA 1/10</span></header>
+  <div class="luzes" aria-hidden="true"></div>
+  <div class="relogio" role="timer" aria-label="Segundos restantes"><span id="tempo">30</span></div>
+  <p class="pergunta">Quantos litros de sangue tem o corpo de um adulto?</p>
+  <form id="form" novalidate>
+    <label class="unidade" for="palpite">Seu palpite em litros</label>
+    <input id="palpite" inputmode="decimal" autocomplete="off" placeholder="?">
+    <button id="enviar">CRAVAR RESPOSTA</button>
+  </form>
+  <section id="enviada" hidden>
+    <p class="unidade">Resposta cravada</p>
+    <p><strong id="meu-palpite"></strong> litros</p>
+    <p>Segura a emoção, esperando os outros...</p>
+  </section>
+  <p id="erro" role="alert"></p>
+  <p id="respondidos"></p>
+  <footer><a href="index.html">Trocar visual</a><button id="reiniciar" type="button">Reiniciar tempo</button></footer>
+</main>
+<script src="comum.js"></script>
+</body>
+</html>

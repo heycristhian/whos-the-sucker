@@ -1,0 +1,361 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+:root { --traco: #1b1330; }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  font-family: Fredoka, system-ui, sans-serif;
+  font-weight: 500;
+  text-align: center;
+  color: var(--traco);
+  background: radial-gradient(#ffffff55 3px, transparent 4px) 0 0 / 26px 26px, #38c6f4;
+}
+
+header, main, footer { width: 100%; max-width: 440px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+h1 { font: 400 1.3rem/1 "Luckiest Guy", Impact, sans-serif; color: #ffe03d; -webkit-text-stroke: 5px var(--traco); paint-order: stroke fill; text-align: left; transform: rotate(-3deg); }
+h2 { font: 400 1.3rem "Luckiest Guy", Impact, sans-serif; }
+footer { margin-top: auto; font-size: .75rem; }
+ul, ol { list-style: none; }
+
+.tela, .coluna { display: flex; flex-direction: column; gap: 12px; }
+
+button, input { font: inherit; color: var(--traco); }
+button { cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.pilula, #som, .caixa, .botao, input:not([type="radio"]) { border: 3px solid var(--traco); box-shadow: 4px 4px 0 var(--traco); }
+.pilula, #som { background: #fff; border-radius: 99px; padding: 3px 10px; font-size: .85rem; font-weight: 700; white-space: nowrap; }
+#som[aria-pressed="true"] { background: #ffe03d; }
+.caixa { background: #fff; border-radius: 18px; padding: 12px; }
+.verde { background: #b6f26a; }
+.amarela { background: #ffe03d; }
+.rosa { background: #ff9cc8; }
+input:not([type="radio"]) { width: 100%; text-align: center; background: #fff; border-radius: 16px; padding: 8px; font: 1.9rem "Luckiest Guy", Impact, sans-serif; }
+.botao { width: 100%; background: #ff5da2; border-radius: 16px; padding: 12px; font: 1.35rem "Luckiest Guy", Impact, sans-serif; }
+.botao:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--traco); }
+.botao.menor { font-size: 1rem; padding: 6px; background: #fff; }
+.botao.prototipo { background: #fff; border-style: dashed; font: 700 1rem Fredoka, system-ui, sans-serif; }
+.destaque { font-weight: 700; font-size: 1.1rem; }
+.gigante { font: 2.6rem "Luckiest Guy", Impact, sans-serif; }
+.pergunta { font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
+.erro:empty { display: none; }
+.erro { background: #ffe03d; border: 3px solid var(--traco); border-radius: 12px; padding: 6px; font-weight: 700; }
+
+/* Entrada */
+fieldset { border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+legend { margin-bottom: 8px; width: 100%; }
+.escolha { display: flex; flex-direction: column; align-items: center; border: 3px solid var(--traco); border-radius: 16px; padding: 8px; cursor: pointer; --pele: #d5d2de; }
+.escolha input { position: absolute; opacity: 0; }
+.escolha:has(:checked) { background: #ffe03d; --pele: #8ee53f; }
+.escolha:has(:focus-visible) { outline: 3px solid #38c6f4; }
+
+/* Bonecos */
+.figura { width: 54px; height: 54px; overflow: visible; stroke: var(--traco); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+.rosto { fill: var(--pele, #8ee53f); }
+.cabelo { fill: #7a4a24; }
+.laco { fill: #ff5da2; stroke-width: 2.5; }
+.olho, .boca-feliz, .boca-susto { fill: var(--traco); }
+.cilios, .boca-seria { fill: none; }
+.suor { fill: #aee9ff; stroke-width: 2.5; }
+.boca-seria, .boca-susto, .suor { display: none; }
+.nome { font-size: .8rem; font-weight: 700; line-height: 1.3; background: #fff; border: 2px solid var(--traco); border-radius: 99px; padding: 0 7px; margin-top: -4px; position: relative; white-space: nowrap; }
+
+.grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; }
+.grade li, .grade button { display: flex; flex-direction: column; align-items: center; }
+.grade li { animation: surgir .3s ease-out; }
+.grade button { width: 100%; background: #ffffffaa; border: 3px solid transparent; border-radius: 14px; padding: 4px 0; }
+.grade button[aria-pressed="true"] { background: #ffe03d; border-color: var(--traco); }
+
+/* Escolha do número de rodadas */
+.rodadas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-weight: 700; }
+.rodadas span { grid-column: 1 / -1; }
+.rodadas button { background: #fff; border: 3px solid var(--traco); border-radius: 12px; padding: 6px; font-weight: 700; }
+.rodadas button[aria-pressed="true"] { background: #ffe03d; box-shadow: 3px 3px 0 var(--traco); }
+
+/* Avisos do protótipo e link da sala */
+.aviso { background: #fff; border: 3px dashed var(--traco); border-radius: 12px; padding: 6px 10px; font-size: .85rem; }
+.link-sala { margin-top: 8px; font-size: .8rem; overflow-wrap: anywhere; user-select: all; }
+
+/* Bomba */
+.bomba-area { display: flex; align-items: center; padding: 0 8px; }
+.bomba { flex: none; width: 78px; height: 78px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #7b6fa0 0 9%, var(--traco) 11%); color: #fff; display: grid; place-items: center; font: 2.1rem "Luckiest Guy", Impact, sans-serif; }
+.trilho { flex: 1; }
+.pavio { height: 10px; width: calc(var(--restante, 1) * 100%); background: repeating-linear-gradient(60deg, #8a5a2e 0 6px, #c9904f 6px 12px); border-block: 2px solid var(--traco); position: relative; transition: width 1s linear; }
+.pavio::after { content: ""; position: absolute; right: -13px; top: -10px; width: 26px; height: 26px; background: radial-gradient(circle, #fff 15%, #ffe03d 40%, #ff6a1f 70%); clip-path: polygon(50% 0, 62% 32%, 98% 22%, 72% 52%, 95% 85%, 60% 70%, 45% 100%, 36% 68%, 2% 76%, 27% 48%, 5% 18%, 40% 30%); animation: faiscar .25s steps(2) infinite; }
+.tenso .bomba { background: #e5262f; animation: sacudir .25s linear infinite; }
+.fim .bomba { background: #e5262f; }
+.fim .pavio::after { display: none; }
+
+/* Mesa redonda */
+.mesa { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1; margin: 0 auto; }
+.tampo { position: absolute; inset: 25%; border-radius: 50%; border: 4px solid var(--traco); background: #e8a45c; box-shadow: 0 8px 0 var(--traco), inset 0 0 0 8px #c9823d; display: grid; place-items: center; font: 1.8rem "Luckiest Guy", Impact, sans-serif; }
+.lugar { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; --pele: #d5d2de; }
+.lugar .boca-feliz { display: none; }
+.lugar .boca-seria { display: inline; }
+.lugar.respondeu { --pele: #8ee53f; }
+.lugar.respondeu .figura { animation: pular .45s ease-out; }
+.lugar.respondeu .boca-feliz { display: inline; }
+.lugar.respondeu .boca-seria { display: none; }
+.tenso .lugar:not(.respondeu) { --pele: #ff8a4c; }
+.tenso .lugar:not(.respondeu) .figura { animation: sacudir .3s linear infinite; }
+.tenso .lugar:not(.respondeu) .suor { display: inline; }
+.fim .lugar:not(.respondeu) { --pele: #e5262f; }
+:is(.tenso, .fim) .lugar:not(.respondeu) .boca-susto { display: inline; }
+:is(.tenso, .fim) .lugar:not(.respondeu) .boca-seria { display: none; }
+
+/* Depois do chute a mesa vira o destaque */
+.acompanhando .bomba { width: 60px; height: 60px; font-size: 1.6rem; }
+.acompanhando .pergunta { font-size: .95rem; padding: 8px; }
+.acompanhando #tela-responder .mesa { max-width: clamp(270px, calc(100dvh - 330px), 400px); }
+
+/* Votação e revelação */
+.chutes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.chutes li { background: #fff; border: 3px solid var(--traco); border-radius: 12px; padding: 2px 12px; font: 1.4rem "Luckiest Guy", Impact, sans-serif; }
+.barras { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+.barras li { display: grid; grid-template-columns: 70px 1fr 24px; align-items: center; gap: 6px; text-align: left; font-weight: 700; }
+.barra { height: 14px; width: var(--parte); min-width: 6px; background: #ff5da2; border: 2px solid var(--traco); border-radius: 99px; animation: crescer .8s ease-out; }
+.trouxas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 6px; }
+.trouxas > div { display: flex; flex-direction: column; align-items: center; animation: surgir .6s ease-out; }
+.trouxas .figura { width: 100px; height: 100px; animation: sacudir .35s linear 6; }
+.trouxas { --pele: #ff8a4c; }
+.trouxas .boca-susto, .trouxas .suor { display: inline; }
+.trouxas .boca-feliz { display: none; }
+/* Quem votou no trouxa: bonecos pequenos e felizes */
+.trouxas > div { width: 100%; }
+.votantes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 4px; --pele: #8ee53f; }
+.votantes li { display: flex; flex-direction: column; align-items: center; min-width: 52px; }
+.trouxas .votantes .figura { width: 40px; height: 40px; animation: none; }
+.trouxas .votantes :is(.boca-susto, .suor) { display: none; }
+.trouxas .votantes .boca-feliz { display: inline; }
+#passo-resposta, #passo-trouxa { animation: surgir .5s ease-out; }
+
+/* Placar e prêmios */
+.placar { display: flex; flex-direction: column; gap: 8px; }
+.placar li { display: grid; grid-template-columns: 28px 46px 1fr auto; align-items: center; gap: 8px; background: #fff; border: 3px solid var(--traco); border-radius: 14px; padding: 4px 10px; text-align: left; font-weight: 700; }
+.placar li.eu { background: #ffe03d; }
+.placar .figura { width: 42px; height: 42px; }
+.placar small { display: block; font-weight: 500; font-size: .75rem; }
+.placar b { font: 1.5rem "Luckiest Guy", Impact, sans-serif; font-weight: 400; }
+
+/* Chamada da votação: precisa saltar aos olhos */
+.faixa { font-size: 2.3rem; line-height: 1.05; background: #ff5da2; color: #ffe03d; -webkit-text-stroke: 7px var(--traco); paint-order: stroke fill; border: 4px solid var(--traco); border-radius: 18px; box-shadow: 5px 5px 0 var(--traco); padding: 12px 8px; transform: rotate(-2deg); animation: chamar 1.2s ease-in-out infinite; }
+.faixa.votado { font-size: 1.5rem; background: #b6f26a; color: #fff; animation: none; }
+.tela.duas > .faixa { grid-column: 1 / -1; }
+
+/* Quem falta votar */
+.faltam { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; --pele: #d5d2de; }
+.faltam li { display: flex; flex-direction: column; align-items: center; min-width: 52px; }
+.faltam .figura { width: 42px; height: 42px; }
+.faltam .boca-feliz { display: none; }
+.faltam .boca-seria { display: inline; }
+
+/* Vencedor do duelo */
+.vencedor { display: flex; flex-direction: column; align-items: center; gap: 6px; background: #ffe03d; border: 3px solid var(--traco); border-radius: 18px; box-shadow: 4px 4px 0 var(--traco); padding: 18px; animation: surgir .5s ease-out; }
+.vencedor .figura { width: 120px; height: 120px; }
+
+/* Duelo da bomba */
+.duelistas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.duelistas li { display: flex; flex-direction: column; align-items: center; min-width: 90px; padding: 6px; border-radius: 16px; border: 3px solid transparent; position: relative; }
+.duelistas .figura { width: 70px; height: 70px; }
+.duelistas .com-bomba { background: #ffe03d; border-color: var(--traco); --pele: #ff8a4c; animation: sacudir .3s linear infinite; }
+.duelistas .com-bomba::after { content: "💣"; position: absolute; top: -8px; right: -4px; font-size: 2rem; }
+.duelistas .com-bomba .boca-feliz { display: none; }
+.duelistas .com-bomba :is(.boca-susto, .suor) { display: inline; }
+.dica { font: 2rem "Luckiest Guy", Impact, sans-serif; }
+.dica:empty { display: none; }
+/* Chutes da pergunta atual: mais recente em cima, com destaque */
+.tentativas { height: 164px; overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding: 0 4px; }
+.tentativas li { flex: none; display: flex; justify-content: space-between; align-items: center; background: #fff; border: 3px solid var(--traco); border-radius: 12px; padding: 2px 14px; font-weight: 700; transition: opacity .5s, transform .5s; }
+/* Quanto mais antigo, mais apagado e menor */
+.tentativas li:nth-child(2) { opacity: .65; transform: scale(.97); }
+.tentativas li:nth-child(3) { opacity: .4; transform: scale(.93); }
+.tentativas li:nth-child(4) { opacity: .15; transform: scale(.89); }
+.tentativas li:first-child { opacity: 1; font-size: 1.5rem; padding: 8px 14px; animation: surgir .3s ease-out; }
+.tentativas .mais span { color: #0a6b2d; }
+.tentativas .menos span { color: #b0123c; }
+
+/* Cenas em tela cheia */
+#cena { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; overflow: hidden; color: #fff; }
+#cena .figura { width: 90px; height: 90px; }
+#cena .nome { color: var(--traco); font-size: 1rem; }
+
+/* Abertura do empate: tarjas de cinema, título, lutadores e bomba */
+.empate { background: radial-gradient(circle, #4a2a8a 0%, #1b1330 70%); animation: escurecer .4s ease-out; cursor: pointer; }
+.empate::before, .empate::after { content: ""; position: absolute; left: 0; right: 0; height: 8vh; background: #000; animation: tarja .6s ease-out; }
+.empate::before { top: 0; }
+.empate::after { bottom: 0; }
+.titulo-empate, .chamada, .bum { font-family: "Luckiest Guy", Impact, sans-serif; -webkit-text-stroke: 8px var(--traco); paint-order: stroke fill; }
+.titulo-empate { font-size: clamp(3.5rem, 18vw, 6rem); color: #ffe03d; animation: carimbar .5s .3s cubic-bezier(.2, 1.6, .4, 1) backwards; }
+.valendo { font-size: 1.3rem; font-weight: 700; animation: surgir .4s 1s backwards; }
+.arena { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+.lutador { display: flex; flex-direction: column; align-items: center; --pele: #ff8a4c; }
+.lutador.esquerda { animation: da-esquerda .6s 1.5s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.lutador.direita { animation: da-direita .6s 1.5s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.versus { font: 2.6rem "Luckiest Guy", Impact, sans-serif; color: #ff5da2; animation: carimbar .4s 2.2s backwards; }
+.bomba-caindo { font-size: 4rem; animation: cair .8s 2.7s cubic-bezier(.3, 1.5, .5, 1) backwards, sacudir .3s 3.5s linear infinite; }
+.chamada { font-size: 2.2rem; color: #ff5da2; animation: carimbar .5s 3.4s backwards; }
+.empate small { opacity: .7; }
+
+/* Explosão: clarão, onda de choque, estilhaços e tela tremendo */
+.explosao { background: radial-gradient(circle, #ffb300 0%, #e5262f 45%, #1b1330 90%); animation: tremor .12s linear 8; }
+.clarao { position: absolute; inset: 0; background: #fff; opacity: 0; animation: clarao .7s ease-out; }
+.miolo { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.onda { position: absolute; top: 50%; left: 50%; width: 80px; height: 80px; margin: -40px; border-radius: 50%; border: 12px solid #ffe03d; opacity: 0; animation: onda .8s ease-out; }
+.estilhacos { position: absolute; top: 50%; left: 50%; }
+.estilhacos i { position: absolute; width: 18px; height: 18px; background: #ffe03d; border: 3px solid var(--traco); border-radius: 4px; opacity: 0; animation: estilhaco 1.1s ease-out; }
+.estilhacos i:nth-child(even) { background: #ff5da2; }
+.bum { font-size: clamp(5rem, 28vw, 9rem); color: #ffe03d; animation: carimbar .45s cubic-bezier(.2, 1.8, .4, 1); position: relative; }
+.chamuscado { display: flex; flex-direction: column; align-items: center; position: relative; --pele: #6b6478; animation: arremessado 1.4s .5s ease-out backwards; }
+.chamuscado .boca-feliz { display: none; }
+.chamuscado .boca-susto { display: inline; }
+
+/* Revelação do trouxa: escuro, rufar, holofote e chapéu */
+.trouxa { background: #120c24; animation: escurecer .2s ease-out; cursor: pointer; }
+.holofote { position: absolute; top: 0; left: 50%; width: 320px; margin-left: -160px; height: 78%; background: linear-gradient(#fff9c4cc, #fff9c433); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); animation: acender .5s 1.8s backwards; }
+.suspense { position: relative; font: 2.2rem "Luckiest Guy", Impact, sans-serif; color: #fff; -webkit-text-stroke: 6px var(--traco); paint-order: stroke fill; }
+.trouxa .arena { position: relative; min-height: 210px; align-items: flex-end; }
+.coroado { display: flex; flex-direction: column; align-items: center; --pele: #ff8a4c; animation: cair .8s 2.1s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+#cena.trouxa .coroado .figura { width: 130px; height: 130px; }
+.coroado .boca-feliz { display: none; }
+.coroado .boca-susto, .coroado .suor { display: inline; }
+.chapeu { width: 64px; height: 68px; margin-bottom: -20px; position: relative; z-index: 1; transform: rotate(-8deg); fill: #fff; stroke: var(--traco); stroke-width: 4; stroke-linejoin: round; }
+.chapeu text { fill: #e5262f; stroke: none; font: 26px "Luckiest Guy", Impact, sans-serif; text-anchor: middle; }
+@keyframes acender { from { opacity: 0; } }
+
+@keyframes escurecer { from { opacity: 0; } }
+@keyframes tarja { from { height: 0; } }
+@keyframes carimbar { from { opacity: 0; transform: scale(4) rotate(-12deg); } }
+@keyframes da-esquerda { from { opacity: 0; transform: translateX(-100vw); } }
+@keyframes da-direita { from { opacity: 0; transform: translateX(100vw); } }
+@keyframes cair { from { opacity: 0; transform: translateY(-100vh); } }
+@keyframes clarao { from { opacity: 1; } }
+@keyframes onda { from { opacity: 1; transform: scale(0); } to { opacity: 0; transform: scale(9); } }
+@keyframes estilhaco {
+  from { opacity: 1; transform: rotate(var(--angulo)) translateX(0); }
+  to { opacity: 0; transform: rotate(var(--angulo)) translateX(var(--longe)) rotate(300deg); }
+}
+@keyframes tremor { 25% { transform: translate(-10px, 6px); } 75% { transform: translate(10px, -6px); } }
+@keyframes arremessado { from { opacity: 0; transform: translateY(-60px) rotate(-540deg) scale(.2); } }
+
+/* Pódio */
+.podio { display: flex; justify-content: center; align-items: flex-end; gap: 6px; }
+.degrau { flex: 1; max-width: 130px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; animation: surgir .6s ease-out backwards; }
+.degrau ul { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 4px; }
+.degrau li { display: flex; flex-direction: column; align-items: center; }
+.degrau .figura { width: 50px; height: 50px; }
+.lugar1 .figura { width: 66px; height: 66px; }
+.coroa { width: 40px; height: 26px; fill: #ffd21f; stroke: var(--traco); stroke-width: 3; stroke-linejoin: round; margin-bottom: -4px; position: relative; z-index: 1; }
+.bloco { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 3px solid var(--traco); border-radius: 12px 12px 4px 4px; box-shadow: 4px 4px 0 var(--traco); font-weight: 700; }
+.bloco b { font: 400 1.8rem "Luckiest Guy", Impact, sans-serif; }
+.medalha { font-size: 1.8rem; }
+.lugar1 .bloco { min-height: 150px; background: #ffd21f; }
+.lugar2 .bloco { min-height: 128px; background: #dfe6ee; }
+.lugar3 .bloco { min-height: 112px; background: #e09a5b; }
+/* Suspense: 3º aparece primeiro, o campeão por último */
+.lugar2 { animation-delay: .8s; }
+.lugar1 { animation-delay: 1.6s; }
+@keyframes chamar { 50% { transform: rotate(2deg) scale(1.04); } }
+
+/* Tablet, computador e celular deitado */
+@media (min-width: 720px) {
+  header, main, footer { max-width: 860px; }
+  main > .tela:not(.duas) { max-width: 520px; margin: 0 auto; }
+  .tela.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .acompanhando #tela-responder .mesa, .mesa { max-width: min(420px, calc(100dvh - 130px)); min-width: 270px; }
+  h1 { font-size: 1.8rem; }
+}
+
+@keyframes faiscar { 50% { transform: scale(.7) rotate(25deg); } }
+@keyframes sacudir { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+@keyframes pular { 40% { transform: translateY(-14px) scale(1.12); } }
+@keyframes surgir { from { opacity: 0; transform: scale(.6); } }
+@keyframes crescer { from { width: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Criar sala */
+.opcoes { display: flex; flex-direction: column; gap: 8px; border: 3px solid var(--traco); }
+.opcoes legend { float: left; width: 100%; font: 1.2rem "Luckiest Guy", Impact, sans-serif; margin: 0; }
+.opcoes legend + * { clear: both; }
+.opcoes label { cursor: pointer; }
+.opcoes input { position: absolute; opacity: 0; }
+.opcoes label span { display: block; height: 100%; border: 3px solid var(--traco); border-radius: 12px; padding: 8px; }
+.opcoes label span b { display: block; }
+.opcoes input:checked + span { background: #ffe03d; box-shadow: 3px 3px 0 var(--traco); }
+.opcoes input:focus-visible + span { outline: 3px solid #38c6f4; }
+.opcoes.quatro { display: grid; grid-template-columns: repeat(4, 1fr); }
+.opcoes.quatro legend { grid-column: 1 / -1; }
+.opcoes small { font-size: .8rem; }
+
+/* Controles de verdade quando a pessoa é o anfitrião */
+.anfitriao .botao.prototipo { border-style: solid; background: #ffe03d; }
+.anfitriao footer { display: none; }
+
+/* Anfitrião espectador: letras e bonecos grandes para ler na TV espelhada */
+html.espectador { font-size: 19px; }
+.espectador .pergunta { font-size: 1.6rem; }
+.espectador .chutes li { font-size: 2rem; }
+.espectador .nome { font-size: .9rem; }
+.espectador .faltam .figura { width: 54px; height: 54px; }
+.espectador #lobby-codigo { font-size: 4rem; }
+
+/* Celular deitado espelhado: usa a largura da TV em duas colunas */
+@media (orientation: landscape) and (max-height: 560px) {
+  html.espectador { font-size: 16px; }
+  .espectador body { gap: 6px; padding-block: 6px; }
+  .espectador header, .espectador main { max-width: 100%; }
+  .espectador h1 { font-size: 1.1rem; }
+  .espectador .tela.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .espectador .mesa { max-width: calc(100dvh - 80px); min-width: 250px; }
+  .espectador #tela-lobby:not([hidden]) { display: grid; grid-template-columns: 1fr 1.4fr; max-width: 100%; gap: 8px 16px; align-content: start; }
+  .espectador #tela-lobby > .caixa { grid-row: span 3; }
+}
+
+/* Espectador: tudo precisa caber sem rolagem, porque ninguém rola a TV */
+.espectador header h1 { font-size: 1rem; }
+.espectador .pilula, .espectador #som { font-size: .7rem; }
+.espectador .bomba { width: 60px; height: 60px; font-size: 1.6rem; }
+.espectador #tela-responder .pergunta { font-size: 1.35rem; }
+.espectador #enviado { padding: 6px; }
+
+@media (orientation: portrait) {
+  .espectador #tela-responder > .coluna { display: contents; }
+  .espectador #tela-responder .mesa { order: 1; max-width: 330px; }
+  .espectador #erro-palpite { order: 2; }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .espectador .coluna { gap: 8px; }
+  .espectador #tela-responder .pergunta { font-size: 1.2rem; padding: 8px; }
+  .espectador #enviado { display: none; }
+  .espectador .faixa { font-size: 1.5rem; padding: 4px; }
+  .espectador .tela.duas > .faixa { margin-bottom: -6px; }
+  .espectador #tela-votar .pergunta { font-size: 1.1rem; padding: 6px; }
+  .espectador .chutes li { font-size: 1.5rem; padding: 0 10px; }
+  .espectador footer { display: none; }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .espectador #tela-placar { max-width: 100%; width: 100%; gap: 6px; }
+  .espectador #tela-placar .placar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .espectador #tela-placar .placar li { padding: 0 8px; box-shadow: none; }
+  .espectador #tela-placar .figura { width: 32px; height: 32px; }
+  .espectador #tela-placar .botao { padding: 4px; }
+}
+
+/* Espectador em pé: números grandes precisam caber */
+@media (orientation: portrait) {
+  .espectador .chutes li { font-size: 1.4rem; padding: 0 8px; }
+  .espectador #tela-votar .pergunta { font-size: 1.25rem; }
+}

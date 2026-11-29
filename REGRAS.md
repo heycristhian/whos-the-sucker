@@ -1,0 +1,133 @@
+# Quem é o trouxa? — Regras (rascunho)
+
+Memória das decisões antes de começar o Spec Kit.
+
+## Sala
+
+- Jogo web responsivo, pensado primeiro para celular e usável também em telas maiores. Não é um app de loja.
+- Todos no mesmo lugar ou online.
+- De 4 a 16 jogadores. O anfitrião espectador não conta no limite.
+- Entrada por código de 4 letras ou link, só com apelido, sem cadastro.
+- O link da sala já leva o código: quem abre por ele só escolhe apelido e boneco.
+- Apelido com até 8 letras, sem repetir na sala.
+- Ao entrar, cada jogador escolhe o boneco (menino ou menina).
+- No lobby, todos veem quem já entrou.
+- Quem fechar a aba ou perder o sinal pode reconectar.
+
+## Anfitrião
+
+- Cria a sala, escolhe a categoria, o número de rodadas e o critério de distância.
+- Comanda o andamento: começa a partida, pode encerrar a votação, revela o trouxa e passa para a próxima rodada.
+- Não pode encerrar o tempo de resposta: a fase termina quando todos respondem ou os 30 segundos acabam.
+- Pode jogar ou ser só espectador. Como espectador, pode espelhar o celular numa TV. Não há versão do app feita para TV.
+- Rodadas por partida: 3, 5 (padrão), 10 ou 15.
+- A visão do espectador tem letras grandes, funciona em pé ou deitado, mostra a mesa e os botões de controle, e nunca mostra respostas antes da hora.
+- Na criação da sala há um aviso: quem for espelhar na TV deve escolher "Só assistir".
+
+## Rodada
+
+1. Todos recebem a mesma pergunta, com resposta numérica.
+2. Cada um responde em segredo, com cronômetro. Quando todos respondem, a contagem e a música param na hora.
+3. Votação: "Quem é o trouxa?" em destaque no topo, as respostas embaralhadas sem nomes e a lista de jogadores. Não se pode votar em si mesmo.
+4. A votação só avança quando todos votarem ou o anfitrião mandar. Todos veem quem ainda falta votar, mas não em quem cada um votou.
+5. Revelação: primeiro os votos, depois a resposta certa. O trouxa só aparece quando o anfitrião tocar no botão.
+6. Cena do trouxa (cerca de 4,5 segundos, pulável com um toque): tela escura, rufar de tambores, holofote e o trouxa com chapéu de burro.
+7. Resumo na mesma tela: os bonecos de quem votou no trouxa.
+8. Placar, com o motivo dos pontos de cada um. Na última rodada o placar não aparece: vai direto para o duelo (se houver empate) e o pódio, para não estragar a surpresa.
+
+## Trouxa e distância
+
+- **Trouxa:** quem passou mais longe da resposta certa.
+- **Critério de distância:** o anfitrião escolhe entre diferença (padrão) e proporção, e a tela explica cada um com exemplos.
+- O critério escolhido vale para definir o trouxa e também os mais próximos.
+- Em perguntas de ano vale sempre a diferença, mesmo com proporção escolhida.
+
+## Pontuação
+
+| Situação | Pontos |
+|---|---|
+| 1º mais próximo | 3 |
+| 2º mais próximo | 2 |
+| 3º mais próximo | 1 |
+| Acertou o valor exato (bônus) | +1 |
+| Votou em um trouxa | +1 |
+
+O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de proximidade, se estiver entre os três mais próximos.
+
+## Empates e ausências
+
+- Mais próximos empatados: todos recebem os pontos cheios, e as posições seguintes são puladas. Com dois em 1º, cada um ganha 3 pontos e o próximo é o 3º (1 ponto).
+- Quem não respondeu a tempo ainda pode votar.
+- Mais distantes empatados: todos são trouxas, e votar em qualquer um vale.
+- Quem não respondeu não pontua pela resposta e não pode ser o trouxa.
+- Empate no pódio no fim da partida: **Duelo da bomba** só entre os empatados. Do 4º em diante o empate continua.
+
+## Duelo da bomba
+
+### Como funciona
+
+- Resolve primeiro o empate do 3º, depois o do 2º e por último o do 1º.
+- Quem começa com a bomba é sorteado.
+- Quem está com a bomba chuta até acertar; a cada erro aparece "é mais" ou "é menos".
+- Acerto vale com até 10% de margem. A resposta aparece, a bomba passa e vem uma pergunta nova.
+- A bomba explode num momento secreto, entre 40 e 75 segundos. Quem estiver com ela perde.
+- Com três ou mais empatados, quem explode sai com a pior posição e os demais continuam.
+- Só perguntas com resposta inteira, sem perguntas de ano.
+- Os demais jogadores assistem.
+
+### Telas
+
+- **Abertura:** tarjas de cinema, "EMPATE!", o lugar em disputa, os duelistas entrando de lados opostos com "VS" e a bomba caindo. Cerca de 5 segundos, pulável com um toque.
+- **Chutes:** lista da pergunta atual, visível a todos, com o mais recente em cima. Sem barra de rolagem: os antigos vão esmaecendo e só os 4 últimos aparecem.
+- **Explosão:** clarão, tela tremendo, onda de choque, estilhaços, "BUM!" e o boneco de quem perdeu arremessado e chamuscado. Não pode ser pulada.
+- **Fim:** só o vencedor e o lugar conquistado, sem repetir as regras, com o botão para o próximo duelo ou para o pódio.
+
+## Fim da partida
+
+- Pódio com 1º, 2º e 3º: coroa para o campeão e medalhas de ouro, prata e bronze. Aparecem na ordem 3º, 2º e 1º. Os demais ficam em lista abaixo.
+- Prêmios: "Maior trouxa da noite" e "Detector de trouxas" (quem mais acertou votos).
+- Opção de jogar de novo.
+
+## Perguntas
+
+- Banco com resposta numérica, unidade definida e fonte conferida.
+- Salas por categoria. A primeira versão tem só **Conhecimentos gerais**; outras entram depois, quando pedidas.
+- As perguntas vêm só do banco do app. O anfitrião não cadastra perguntas.
+- Banco inicial: pelo menos 200 perguntas por categoria, geradas com IA e conferidas antes de entrar no app.
+- Cronômetro de 30 segundos para responder.
+
+## Som
+
+- Música de suspense que fica mais tensa conforme o tempo acaba.
+- No duelo, a música não pode entregar o momento da explosão.
+- Efeitos sonoros na abertura do duelo e na cena do trouxa.
+- Começa ligado em todos os aparelhos, do anfitrião e dos jogadores.
+- Cada um pode desligar e religar o som no próprio aparelho.
+- As cenas e animações aparecem em todos os celulares.
+
+## Visual
+
+- Estilo desenho animado, com o cronômetro em forma de bomba.
+- Mesa redonda com um boneco por jogador: cinza enquanto não responde, verde ao responder, suando nos últimos 10 segundos e vermelho se o tempo acabar.
+- A mesa aparece para os jogadores; depois do chute, a pergunta encolhe e a mesa ocupa a tela.
+
+## Notas para o Spec Kit
+
+- `prototipo/jogo.html` é referência visual. O código é descartável e as perguntas dele não foram conferidas.
+- No `/speckit-specify`, descrever só o que o jogo faz. A tecnologia fica para o `/speckit-plan`.
+- Ideia para o `/speckit-plan` (não decidida): React com TypeScript e Vite, tempo real com Node.js e Socket.IO.
+- As respostas certas não podem chegar ao celular antes da revelação.
+
+## Em aberto
+
+### Decidir
+
+- [ ] Na proporção, o que fazer com perguntas de resposta zero? (Sugestão: usar a diferença.)
+- [ ] No duelo, se um duelista perder a conexão, a bomba continua contando? (Sugestão: sim.)
+- [ ] O duelo usa um banco de perguntas próprio, de dificuldade parecida? Quantas?
+
+### Fazer
+
+- [ ] Avaliar as telas do anfitrião no protótipo, espelhando numa TV de verdade.
+- [ ] Testar a mesa com 16 jogadores num celular de verdade.
+- [ ] Partida de teste com amigos, para avaliar o ritmo.

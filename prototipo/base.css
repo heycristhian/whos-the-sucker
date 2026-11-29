@@ -1,0 +1,43 @@
+/* Estrutura comum aos três visuais. Cores e formas ficam em cada página. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+}
+
+main {
+  width: 100%;
+  max-width: 480px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: center;
+}
+
+header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+form, #enviada { display: flex; flex-direction: column; gap: 12px; }
+
+input, button { font: inherit; width: 100%; }
+input { text-align: center; font-size: 2.2rem; padding: 10px; }
+button { cursor: pointer; padding: 14px; font-size: 1.25rem; }
+button:disabled, input:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid #3aa0ff; outline-offset: 2px; }
+
+#erro { min-height: 1.4em; font-weight: 700; }
+
+footer { margin-top: auto; display: flex; justify-content: space-between; gap: 8px; font-size: .85rem; }
+footer a, #reiniciar { color: inherit; background: none; border: 0; padding: 4px; width: auto; font-size: inherit; text-decoration: underline; }
+
+/* Celular deitado */
+@media (orientation: landscape) and (max-height: 500px) {
+  main { max-width: 640px; gap: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
