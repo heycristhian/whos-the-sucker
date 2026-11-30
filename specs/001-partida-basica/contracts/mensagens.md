@@ -17,14 +17,14 @@ Toda mensagem recebe resposta: `{ ok: true, ... }` ou `{ ok: false, erro: "texto
 | `votar` | id do votado | jogador | votacao | — |
 | `encerrarVotacao` | — | anfitrião | votacao | — |
 | `revelarTrouxa` | — | anfitrião | revelacao (com chutes) | — |
-| `avancar` | — | anfitrião | trouxa, placar, revelacao (sem chutes) | — |
+| `avancar` | de (a fase que o anfitrião viu; outra fase é recusada, contra toque duplo) | anfitrião | trouxa, placar, revelacao (sem chutes) | — |
 | `jogarDeNovo` | — | anfitrião | fim | — |
 
 O servidor valida tipo e formato de tudo o que chega, e identifica quem pede pela conexão (ligada ao
 token), nunca por um id enviado nos dados.
 
 Erros previstos: sala inexistente, sala cheia, apelido inválido, apelido repetido, partida em
-andamento, menos de 4 jogadores, chute inválido, voto em si mesmo, já enviado, ação fora de fase,
+andamento, menos de 4 jogadores, chute inválido, voto em si mesmo, já enviado, ação fora de fase, só quem joga,
 só o anfitrião.
 
 **Entrada com a partida em andamento:** recusada nesta feature com "A partida já começou". O modo

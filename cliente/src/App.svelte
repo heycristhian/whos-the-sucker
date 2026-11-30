@@ -19,7 +19,7 @@
 
 <header>
   <h1>QUEM É O<br />TROUXA?</h1>
-  {#if !jogo.conectado}
+  {#if !jogo.conectado || jogo.retomando}
     <span class="pilula" role="status">Conectando...</span>
   {/if}
 </header>

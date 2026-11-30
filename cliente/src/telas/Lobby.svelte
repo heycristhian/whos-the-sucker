@@ -16,11 +16,16 @@
   // Copiar só funciona em HTTPS ou localhost (research.md §6); fora disso o botão some.
   const podeCopiar = typeof navigator !== "undefined" && !!navigator.clipboard && window.isSecureContext;
   let copiado = $state(false);
+  let erro = $state("");
 
   async function copiar() {
-    await navigator.clipboard.writeText(link);
-    copiado = true;
-    setTimeout(() => (copiado = false), 2000);
+    try {
+      await navigator.clipboard.writeText(link);
+      copiado = true;
+      setTimeout(() => (copiado = false), 2000);
+    } catch {
+      erro = "Não deu para copiar. Toque no link acima, selecione e copie.";
+    }
   }
 
   // Cópia local das opções, para o anfitrião mexer.
@@ -32,15 +37,18 @@
     criterio = foto.config.criterio;
   });
 
-  let erro = $state("");
-
   async function salvarOpcoes() {
     const resposta = await enviar("configurar", { categoria: "gerais", rodadas, criterio });
     erro = resposta.ok ? "" : resposta.erro;
   }
 
+  let comecando = $state(false); // trava o botão até a resposta, contra toque duplo
+
   async function comecar() {
+    if (comecando) return;
+    comecando = true;
     const resposta = await enviar("comecar", {});
+    comecando = false;
     erro = resposta.ok ? "" : resposta.erro;
   }
 
@@ -72,10 +80,11 @@
     {/if}
   </div>
 
+  <p class="erro" role="alert">{erro}</p>
+
   {#if foto.voce.anfitriao}
     <Opcoes bind:rodadas bind:criterio aoMudar={salvarOpcoes} />
-    <p class="erro" role="alert">{erro}</p>
-    <button class="botao" type="button" disabled={!foto.podeComecar} onclick={comecar}>COMEÇAR</button>
+    <button class="botao" type="button" disabled={!foto.podeComecar || comecando} onclick={comecar}>COMEÇAR</button>
   {:else}
     <p class="caixa">
       {foto.config.rodadas} rodadas · vale a {textoCriterio}

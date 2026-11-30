@@ -101,6 +101,12 @@ export interface Mesa {
   jogadores: CanalFalso[];
 }
 
+/** O anfitrião toca em "seguir" na fase em que a sala está, como faz a tela. */
+export function avancar(mesa: Mesa) {
+  const fase = mesa.salas.buscar(mesa.codigo)!.fase;
+  return mesa.salas.avancar(mesa.anfitriao, { de: fase });
+}
+
 /**
  * Cria uma sala com `total` jogadores no lobby.
  * Se o anfitrião só assiste, ele não entra em `jogadores`.

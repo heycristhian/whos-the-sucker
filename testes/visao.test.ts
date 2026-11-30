@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 import type { Foto, FotoTrouxa, FotoVotacao } from "../compartilhado/mensagens.ts";
 import { DURACAO_CHUTE_MS, PAUSA_FIM_CHUTE_MS } from "../compartilhado/mensagens.ts";
-import { type CanalFalso, type Mesa, montarMesa } from "./apoio.ts";
+import { avancar, type CanalFalso, type Mesa, montarMesa } from "./apoio.ts";
 
 const CERTA = "707707";
 const CHUTES = ["101101", "202202", "303303"];
@@ -156,7 +156,7 @@ describe.each([
     irParaVotacao(mesa);
     votar(mesa);
     mesa.salas.revelarTrouxa(mesa.anfitriao, {});
-    mesa.salas.avancar(mesa.anfitriao, {});
+    avancar(mesa);
     for (const { foto } of fotosDe(olhos)) {
       conferirCampos(foto);
       semTokens(mesa, foto);
@@ -203,9 +203,9 @@ describe("detalhes da foto", () => {
     irParaVotacao(mesa);
     mesa.salas.encerrarVotacao(mesa.anfitriao, {});
     expect(mesa.jogadores[0]!.ultimaFoto()).toMatchObject({ ehUltimaRodada: false });
-    mesa.salas.avancar(mesa.anfitriao, {}); // placar
+    avancar(mesa); // placar
     sala.numeroRodada = 2;
-    mesa.salas.avancar(mesa.anfitriao, {}); // rodada 3
+    avancar(mesa); // rodada 3
     irParaVotacao(mesa);
     mesa.salas.encerrarVotacao(mesa.anfitriao, {});
     expect(mesa.jogadores[0]!.ultimaFoto()).toMatchObject({ ehUltimaRodada: true });

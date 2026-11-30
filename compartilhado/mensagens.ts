@@ -62,6 +62,7 @@ export const ERROS = {
   jaEnviado: "Você já enviou.",
   foraDeFase: "Agora não dá para fazer isso.",
   soAnfitriao: "Só o anfitrião pode fazer isso.",
+  soJogador: "Só quem está jogando pode fazer isso.",
   pedidoInvalido: "Pedido inválido.",
   semSala: "Você não está numa sala.",
 } as const;
@@ -103,7 +104,7 @@ export interface Pedidos {
   votar: [{ id: number }, Resposta];
   encerrarVotacao: [Vazio, Resposta];
   revelarTrouxa: [Vazio, Resposta];
-  avancar: [Vazio, Resposta];
+  avancar: [{ de: Fase }, Resposta]; // a fase que o anfitrião viu ao tocar: evita toque duplo
   jogarDeNovo: [Vazio, Resposta];
 }
 

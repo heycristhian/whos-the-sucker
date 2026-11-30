@@ -4,7 +4,8 @@ import type { Foto, JogadorVisivel, PerguntaVisivel } from "../../compartilhado/
 /** Número no formato brasileiro: 1.500 · 4,5 · 2,725. Anos ficam sem ponto: 1969. */
 export function numero(valor: number, ano = false): string {
   if (ano) return String(valor);
-  return valor.toLocaleString("pt-BR", { maximumFractionDigits: 6 });
+  // Até 15 casas, o mesmo limite de dígitos do chute: dois chutes diferentes nunca aparecem iguais.
+  return valor.toLocaleString("pt-BR", { maximumFractionDigits: 15 });
 }
 
 /** Número com a unidade da pergunta: "206 ossos", "1969". */

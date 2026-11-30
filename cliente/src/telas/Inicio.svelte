@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import type { Boneco, Criterio, Rodadas } from "../../../compartilhado/mensagens.ts";
-  import { MAX_APELIDO } from "../../../compartilhado/mensagens.ts";
+  import { ERROS } from "../../../compartilhado/mensagens.ts";
   import EscolhaBoneco from "../componentes/EscolhaBoneco.svelte";
   import Opcoes from "../componentes/Opcoes.svelte";
   import { enviar, guardarSessao } from "../conexao.svelte.ts";
@@ -24,6 +24,16 @@
 
   let erro = $state("");
   let enviando = $state(false);
+
+  // Com o link da sala, o código vem pronto. Se a sala não existir mais (ou já começou),
+  // o campo do código volta a aparecer para a pessoa tentar outro.
+  let codigoFixo = $state(codigoDoLink !== "");
+  const ERROS_DA_SALA: string[] = [ERROS.salaInexistente, ERROS.partidaEmAndamento, ERROS.salaCheia];
+
+  function esquecerLink() {
+    codigoFixo = false;
+    history.replaceState(null, "", "/"); // tira o ?sala= do endereço
+  }
 
   async function criar(evento: SubmitEvent) {
     evento.preventDefault();
@@ -46,12 +56,17 @@
     const resposta = await enviar("entrarSala", { codigo, apelido, boneco });
     enviando = false;
     if (resposta.ok) guardarSessao({ codigo: resposta.codigo, token: resposta.token });
-    else erro = resposta.erro;
+    else {
+      erro = resposta.erro;
+      if (ERROS_DA_SALA.includes(resposta.erro)) esquecerLink();
+    }
   }
 
   function voltar() {
     modo = "escolher";
     erro = "";
+    codigo = "";
+    esquecerLink();
   }
 </script>
 
@@ -82,7 +97,7 @@
       {#if anfitriaoJoga}
         <label class="campo">
           <span class="destaque">Seu apelido</span>
-          <input bind:value={apelido} maxlength={MAX_APELIDO} autocomplete="off" required />
+          <input bind:value={apelido} autocomplete="off" required />
         </label>
         <EscolhaBoneco bind:valor={boneco} />
       {/if}
@@ -96,8 +111,8 @@
     <form class="tela" onsubmit={entrar}>
       <h2>Entrar na sala</h2>
 
-      {#if codigoDoLink}
-        <p class="caixa destaque">Sala {codigoDoLink}</p>
+      {#if codigoFixo}
+        <p class="caixa destaque">Sala {codigo}</p>
       {:else}
         <label class="campo">
           <span class="destaque">Código da sala</span>
@@ -114,15 +129,13 @@
 
       <label class="campo">
         <span class="destaque">Seu apelido</span>
-        <input bind:value={apelido} maxlength={MAX_APELIDO} autocomplete="off" required />
+        <input bind:value={apelido} autocomplete="off" required />
       </label>
       <EscolhaBoneco bind:valor={boneco} />
 
       <p class="erro" role="alert">{erro}</p>
       <button class="botao" type="submit" disabled={enviando}>ENTRAR</button>
-      {#if !codigoDoLink}
-        <button class="botao menor" type="button" onclick={voltar}>Voltar</button>
-      {/if}
+      <button class="botao menor" type="button" onclick={voltar}>{codigoFixo ? "Outra sala" : "Voltar"}</button>
     </form>
   {/if}
 </section>

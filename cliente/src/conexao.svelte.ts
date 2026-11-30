@@ -22,6 +22,7 @@ export const jogo = $state({
   foto: null as Foto | null, // o que o servidor mandou por último
   conectado: false,
   salaEncerrada: false, // a sala foi apagada (1 h parada)
+  retomando: false, // reconectou e ainda está pedindo o lugar de volta
 });
 
 const socket: Socket<ServidorParaCliente, ClienteParaServidor> = io();
@@ -82,16 +83,36 @@ export async function enviar<E extends NomePedido>(evento: E, dados: Pedidos[E][
 
 /* ---------- Avisos do servidor ---------- */
 
-socket.on("connect", async () => {
+let tentativaAtual = 0; // cada reconexão começa uma rodada nova de tentativas
+
+/**
+ * Pede o mesmo lugar na sala até conseguir. Enquanto não consegue, o servidor não sabe
+ * que esta conexão é deste jogador e não manda mais nada: por isso insiste, esperando
+ * cada vez mais entre as tentativas (1 s, 2 s, 4 s... até 10 s).
+ */
+async function retomarLugar(): Promise<void> {
+  const esta = ++tentativaAtual;
+  jogo.retomando = true;
+  for (let vez = 0; socket.connected && esta === tentativaAtual; vez++) {
+    const sessao = lerSessao();
+    if (!sessao) break;
+    const resposta = await enviar("retomar", sessao);
+    if (resposta.ok) break;
+    if (resposta.erro !== SEM_RESPOSTA) {
+      // A sala não existe mais ou o lugar não vale: volta ao início.
+      esquecerSessao();
+      jogo.foto = null;
+      break;
+    }
+    await new Promise((pronto) => setTimeout(pronto, Math.min(1000 * 2 ** vez, 10_000)));
+  }
+  if (esta === tentativaAtual) jogo.retomando = false;
+}
+
+socket.on("connect", () => {
   jogo.conectado = true;
   // Voltou a conexão (ou a página recarregou): pede o mesmo lugar na sala.
-  const sessao = lerSessao();
-  if (!sessao) return;
-  const resposta = await enviar("retomar", sessao);
-  if (!resposta.ok && resposta.erro !== SEM_RESPOSTA) {
-    esquecerSessao();
-    jogo.foto = null;
-  }
+  void retomarLugar();
 });
 
 socket.on("disconnect", () => {

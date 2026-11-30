@@ -201,7 +201,7 @@ export class Salas {
     const anfitriao = ligacao.token === sala.anfitriaoToken;
     const jogador = sala.jogadores.find((j) => j.token === ligacao.token) ?? null;
     if (regras.anfitriao && !anfitriao) return "soAnfitriao";
-    if (regras.jogador && !jogador) return "foraDeFase";
+    if (regras.jogador && !jogador) return "soJogador";
     if (regras.fases && !regras.fases.includes(sala.fase)) return "foraDeFase";
     return { sala, token: ligacao.token, anfitriao, jogador };
   }
@@ -261,6 +261,7 @@ export class Salas {
 
   criarSala(canal: Canal, dados: unknown): Pedidos["criarSala"][1] {
     if (!ehObjeto(dados)) return falha("pedidoInvalido");
+    this.#liberarLugarAnterior(canal);
     const bruto = dados.config;
     const config = lerConfig(bruto);
     if (!config || !ehObjeto(bruto) || !ehBooleano(bruto.anfitriaoJoga)) return falha("pedidoInvalido");
@@ -288,6 +289,9 @@ export class Salas {
     const sala = typeof dados.codigo === "string" ? this.buscar(dados.codigo) : undefined;
     if (!sala) return falha("salaInexistente");
     if (sala.fase !== "lobby") return falha("partidaEmAndamento");
+    // Este aparelho já tinha um lugar (a resposta anterior demorou e a pessoa tentou de novo):
+    // libera o lugar antigo antes, para não sobrar um jogador sem aparelho travando as rodadas.
+    this.#liberarLugarAnterior(canal);
     if (sala.jogadores.length >= MAX_JOGADORES) return falha("salaCheia");
 
     const apelido = lerApelido(dados.apelido);
@@ -414,10 +418,13 @@ export class Salas {
    * Botão de seguir do anfitrião:
    * trouxa (ou revelação sem chutes) → placar, ou fim na última rodada; placar → próxima rodada.
    */
-  avancar(canal: Canal, _dados: unknown): Pedidos["avancar"][1] {
+  avancar(canal: Canal, dados: unknown): Pedidos["avancar"][1] {
     const contexto = this.exigir(canal, { anfitriao: true, fases: ["trouxa", "placar", "revelacao"] });
     if (typeof contexto === "string") return falha(contexto);
     const { sala } = contexto;
+    // O anfitrião diz de qual fase quer sair. Um segundo toque chega com a fase antiga e é recusado,
+    // em vez de pular o placar ou a rodada seguinte.
+    if (!ehObjeto(dados) || dados.de !== sala.fase) return falha("foraDeFase");
     if (sala.fase === "revelacao" && sala.rodada!.chutes.size > 0) return falha("foraDeFase");
 
     this.tocar(sala);
@@ -491,6 +498,21 @@ export class Salas {
   #pararAlarme(sala: Sala): void {
     sala.cancelarAlarme?.();
     sala.cancelarAlarme = null;
+  }
+
+  /**
+   * Antes de criar ou entrar numa sala, solta o lugar que esta conexão já ocupava.
+   * No lobby, o jogador antigo sai da sala. Com a partida em andamento o lugar fica:
+   * quem cuida disso é a feature "Entradas e saídas".
+   */
+  #liberarLugarAnterior(canal: Canal): void {
+    const anterior = this.exigir(canal);
+    if (typeof anterior === "string") return;
+    this.desligar(canal);
+    const { sala, jogador } = anterior;
+    if (sala.fase !== "lobby" || !jogador) return;
+    sala.jogadores = sala.jogadores.filter((j) => j !== jogador);
+    this.transmitir(sala);
   }
 
   #adicionarJogador(sala: Sala, token: string, apelido: string, boneco: Boneco): Jogador {

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { Config, Foto, FotoChute, FotoLobby, FotoRevelacao, FotoVotacao } from "../compartilhado/mensagens.ts";
 import { DURACAO_CHUTE_MS, ERROS, PAUSA_FIM_CHUTE_MS } from "../compartilhado/mensagens.ts";
 import { type Canal, gerarCodigo, Salas } from "../servidor/salas.ts";
-import { montarMesa } from "./apoio.ts";
+import { avancar, montarMesa } from "./apoio.ts";
 
 /* ---------- Ajudantes ---------- */
 
@@ -156,6 +156,25 @@ describe("entrar na sala", () => {
     expect(entrar(codigo, "  João  ").resposta.ok).toBe(true);
     expect(entrar(codigo, "Fernanda").resposta.ok).toBe(true);
     expect(anfitriao.ultimaFoto().jogadores.map((j) => j.apelido)).toEqual(["Ana", "João", "Fernanda"]);
+  });
+
+  it("a mesma conexão entrando de novo troca de lugar, sem deixar jogador sobrando", () => {
+    const { canal: anfitriao, codigo } = criarComAnfitriao();
+    const canal = novoCanal();
+    expect(entrar(codigo, "Bia", canal).resposta.ok).toBe(true);
+    // A resposta demorou e a pessoa tentou de novo, com o mesmo apelido ou outro.
+    expect(entrar(codigo, "Bia", canal).resposta.ok).toBe(true);
+    expect(entrar(codigo, "Bia2", canal).resposta.ok).toBe(true);
+    expect(anfitriao.ultimaFoto().jogadores.map((j) => j.apelido)).toEqual(["Ana", "Bia2"]);
+    expect(canal.ultimaFoto().voce.id).toBe(salas.buscar(codigo)!.jogadores[1]!.id);
+  });
+
+  it("criar outra sala libera o lugar no lobby da primeira", () => {
+    const { canal: anfitriao, codigo } = criarComAnfitriao();
+    const canal = novoCanal();
+    entrar(codigo, "Bia", canal);
+    salas.criarSala(canal, { config: config(), apelido: "Bia", boneco: "menina" });
+    expect(anfitriao.ultimaFoto().jogadores.map((j) => j.apelido)).toEqual(["Ana"]);
   });
 
   it("recusa apelido repetido, sem diferenciar maiúsculas", () => {
@@ -412,7 +431,7 @@ describe("fase de chute", () => {
   it("o anfitrião que só assiste não chuta", () => {
     const mesa = montarMesa(4, { anfitriaoJoga: false });
     mesa.salas.comecar(mesa.anfitriao, {});
-    expect(mesa.salas.chutar(mesa.anfitriao, { texto: "1" })).toEqual({ ok: false, erro: ERROS.foraDeFase });
+    expect(mesa.salas.chutar(mesa.anfitriao, { texto: "1" })).toEqual({ ok: false, erro: ERROS.soJogador });
   });
 
   it("votar durante o chute é recusado", () => {
@@ -496,14 +515,14 @@ describe("revelação, trouxa e placar", () => {
 
     mesa.salas.revelarTrouxa(mesa.anfitriao, {});
     mesa.salas.retomar(novoCanal(), { codigo: mesa.codigo, token: sala.anfitriaoToken });
-    mesa.salas.avancar(mesa.anfitriao, {});
+    avancar(mesa);
     expect(pontos()).toEqual([0, 2, 3, 4]);
   });
 
   it("só o anfitrião revela o trouxa, e só na revelação", () => {
     const mesa = ateRevelacao();
     expect(mesa.salas.revelarTrouxa(mesa.jogadores[1]!, {})).toEqual({ ok: false, erro: ERROS.soAnfitriao });
-    expect(mesa.salas.avancar(mesa.anfitriao, {})).toEqual({ ok: false, erro: ERROS.foraDeFase });
+    expect(avancar(mesa)).toEqual({ ok: false, erro: ERROS.foraDeFase });
     expect(mesa.salas.revelarTrouxa(mesa.anfitriao, {})).toEqual({ ok: true });
     expect(mesa.salas.buscar(mesa.codigo)!.fase).toBe("trouxa");
     expect(mesa.salas.revelarTrouxa(mesa.anfitriao, {})).toEqual({ ok: false, erro: ERROS.foraDeFase });
@@ -514,13 +533,30 @@ describe("revelação, trouxa e placar", () => {
     const sala = mesa.salas.buscar(mesa.codigo)!;
     const primeira = sala.rodada!.pergunta.id;
     mesa.salas.revelarTrouxa(mesa.anfitriao, {});
-    expect(mesa.salas.avancar(mesa.anfitriao, {})).toEqual({ ok: true });
+    expect(avancar(mesa)).toEqual({ ok: true });
     expect(sala.fase).toBe("placar");
-    expect(mesa.salas.avancar(mesa.anfitriao, {})).toEqual({ ok: true });
+    expect(avancar(mesa)).toEqual({ ok: true });
     expect(sala.fase).toBe("chute");
     expect(sala.numeroRodada).toBe(2);
     expect(sala.rodada!.pergunta.id).not.toBe(primeira);
     expect(sala.rodada!.chutes.size).toBe(0);
+  });
+
+  it("toque duplo em VER PLACAR não pula o placar (a revisão achou isso)", () => {
+    const mesa = ateRevelacao();
+    const sala = mesa.salas.buscar(mesa.codigo)!;
+    mesa.salas.revelarTrouxa(mesa.anfitriao, {});
+    expect(mesa.salas.avancar(mesa.anfitriao, { de: "trouxa" })).toEqual({ ok: true });
+    expect(mesa.salas.avancar(mesa.anfitriao, { de: "trouxa" })).toEqual({ ok: false, erro: ERROS.foraDeFase });
+    expect(sala.fase).toBe("placar");
+    expect(sala.numeroRodada).toBe(1);
+  });
+
+  it("avançar sem dizer de qual fase sai é recusado", () => {
+    const mesa = ateRevelacao();
+    mesa.salas.revelarTrouxa(mesa.anfitriao, {});
+    expect(mesa.salas.avancar(mesa.anfitriao, {} as never)).toEqual({ ok: false, erro: ERROS.foraDeFase });
+    expect(mesa.salas.buscar(mesa.codigo)!.fase).toBe("trouxa");
   });
 
   it("na última rodada, depois do trouxa vai direto ao fim, sem placar", () => {
@@ -532,10 +568,10 @@ describe("revelação, trouxa e placar", () => {
       mesa.relogio.avancar(PAUSA_FIM_CHUTE_MS);
       mesa.jogadores.forEach((c, i) => mesa.salas.votar(c, { id: i === 0 ? 2 : 1 }));
       mesa.salas.revelarTrouxa(mesa.anfitriao, {});
-      mesa.salas.avancar(mesa.anfitriao, {});
+      avancar(mesa);
       if (rodada < 3) {
         expect(sala.fase).toBe("placar");
-        mesa.salas.avancar(mesa.anfitriao, {});
+        avancar(mesa);
       }
     }
     expect(sala.fase).toBe("fim");
@@ -549,7 +585,7 @@ describe("revelação, trouxa e placar", () => {
     expect(foto.fase).toBe("revelacao");
     expect(foto.semChutes).toBe(true);
     expect(mesa.salas.revelarTrouxa(mesa.anfitriao, {})).toEqual({ ok: false, erro: ERROS.foraDeFase });
-    expect(mesa.salas.avancar(mesa.anfitriao, {})).toEqual({ ok: true });
+    expect(avancar(mesa)).toEqual({ ok: true });
     expect(mesa.salas.buscar(mesa.codigo)!.fase).toBe("placar");
     expect(mesa.salas.buscar(mesa.codigo)!.jogadores.every((j) => j.pontos === 0)).toBe(true);
   });
@@ -561,7 +597,7 @@ describe("revelação, trouxa e placar", () => {
     sala.numeroRodada = 3; // atalho: já na última
     mesa.relogio.avancar(DURACAO_CHUTE_MS + PAUSA_FIM_CHUTE_MS);
     mesa.salas.encerrarVotacao(mesa.anfitriao, {});
-    expect(mesa.salas.avancar(mesa.anfitriao, {})).toEqual({ ok: true });
+    expect(avancar(mesa)).toEqual({ ok: true });
     expect(sala.fase).toBe("fim");
   });
 });

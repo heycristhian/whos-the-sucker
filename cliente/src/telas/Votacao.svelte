@@ -29,7 +29,10 @@
   }
 
   async function encerrar() {
+    if (enviando) return;
+    enviando = true;
     const resposta = await enviar("encerrarVotacao", {});
+    enviando = false;
     erro = resposta.ok ? "" : resposta.erro;
   }
 </script>
@@ -87,7 +90,7 @@
     </ul>
 
     {#if foto.voce.anfitriao}
-      <button class="botao anfitriao" type="button" onclick={encerrar}>Anfitrião: encerrar votação</button>
+      <button class="botao anfitriao" type="button" disabled={enviando} onclick={encerrar}>Anfitrião: encerrar votação</button>
     {/if}
   </div>
 </section>

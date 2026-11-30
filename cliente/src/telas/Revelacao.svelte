@@ -41,8 +41,13 @@
   const podeAvancar = $derived(foto.fase === "trouxa" || foto.semChutes);
 
   let erro = $state("");
+  let enviando = $state(false); // trava o botão até a resposta, contra toque duplo
+
   async function pedir(evento: "revelarTrouxa" | "avancar") {
-    const resposta = await enviar(evento, {});
+    if (enviando) return;
+    enviando = true;
+    const resposta = evento === "avancar" ? await enviar("avancar", { de: foto.fase }) : await enviar("revelarTrouxa", {});
+    enviando = false;
     erro = resposta.ok ? "" : resposta.erro;
   }
 </script>
@@ -120,9 +125,9 @@
       <p class="erro" role="alert">{erro}</p>
       {#if foto.voce.anfitriao}
         {#if podeAvancar}
-          <button class="botao" type="button" onclick={() => pedir("avancar")}>{textoAvancar}</button>
+          <button class="botao" type="button" disabled={enviando} onclick={() => pedir("avancar")}>{textoAvancar}</button>
         {:else}
-          <button class="botao anfitriao" type="button" onclick={() => pedir("revelarTrouxa")}>Anfitrião: revelar o trouxa</button>
+          <button class="botao anfitriao" type="button" disabled={enviando} onclick={() => pedir("revelarTrouxa")}>Anfitrião: revelar o trouxa</button>
         {/if}
       {:else if !podeAvancar}
         <p class="destaque">Esperando o anfitrião revelar o trouxa...</p>

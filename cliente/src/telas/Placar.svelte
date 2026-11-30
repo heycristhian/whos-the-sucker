@@ -11,8 +11,13 @@
   let { foto }: { foto: FotoPlacar } = $props();
 
   let erro = $state("");
+  let enviando = $state(false); // trava o botão até a resposta, contra toque duplo
+
   async function proxima() {
-    const resposta = await enviar("avancar", {});
+    if (enviando) return;
+    enviando = true;
+    const resposta = await enviar("avancar", { de: "placar" });
+    enviando = false;
     erro = resposta.ok ? "" : resposta.erro;
   }
 
@@ -42,7 +47,7 @@
 
   <p class="erro" role="alert">{erro}</p>
   {#if foto.voce.anfitriao}
-    <button class="botao" type="button" onclick={proxima}>PRÓXIMA RODADA</button>
+    <button class="botao" type="button" disabled={enviando} onclick={proxima}>PRÓXIMA RODADA</button>
   {:else}
     <p class="destaque">Esperando o anfitrião seguir...</p>
   {/if}
