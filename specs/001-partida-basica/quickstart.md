@@ -5,6 +5,10 @@ Os comandos abaixo passam a existir depois da implementação.
 ## Pré-requisitos
 
 - Node.js 24 ou mais novo (`node --version`).
+- No PowerShell, se aparecer "a execução de scripts foi desabilitada neste sistema", rode uma vez
+  `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` e reabra o terminal. Sem mudar nada, também
+  funciona usar `npm.cmd` no lugar de `npm` (ex.: `npm.cmd run dev`), ou o terminal Command Prompt
+  ou Git Bash do VS Code.
 - Se `npm install` falhar com erro de certificado (antivírus ou proxy inspecionando HTTPS), no
   PowerShell: `$env:NODE_OPTIONS="--use-system-ca"` e tente de novo.
 
