@@ -1,6 +1,6 @@
 # Feature Specification: Partida básica
 
-**Feature Branch**: `001-partida-basica` (sugestão; nenhuma branch foi criada)
+**Feature Branch**: `001-partida-basica`
 
 **Created**: 2026-11-30
 
@@ -46,8 +46,8 @@ aparecem para todos.
    fica verde na mesa de todos, sem revelar o valor.
 3. **Given** a fase de chute, **When** faltam 10 segundos e um jogador ainda não chutou, **Then** o
    boneco dele aparece suando; **When** o tempo acaba, **Then** fica vermelho.
-4. **Given** a fase de chute, **When** todos chutam antes do tempo, **Then** a fase termina na hora e
-   a votação começa.
+4. **Given** a fase de chute, **When** todos chutam antes do tempo, **Then** a contagem para na hora,
+   aparece o aviso "Hora de votar" por cerca de 2,5 s e a votação começa.
 5. **Given** a fase de chute, **When** o anfitrião tenta encerrá-la antes, **Then** não há opção para
    isso.
 6. **Given** a votação aberta, **When** um jogador vê a tela, **Then** vê "Quem é o trouxa?" no topo,
@@ -177,15 +177,17 @@ tela do espectador em pé e deitada, em cada fase.
 ### Edge Cases
 
 - **Ninguém chutou a tempo:** não há trouxa na rodada. A votação acontece normalmente, ninguém ganha
-  ponto por voto, a revelação mostra a resposta certa e avisa que ninguém chutou, e a cena do trouxa
-  não acontece.
+  ponto por voto, a revelação mostra a resposta certa e avisa que ninguém chutou. Não há botão de
+  revelar o trouxa nem cena: o anfitrião avança direto para o placar (na última rodada, para o
+  pódio).
 - **Só um jogador chutou:** ele é ao mesmo tempo o mais próximo (3 pontos) e o trouxa.
 - **Todos chutaram o mesmo valor:** todos empatam como mais próximos e como mais distantes: cada um
   ganha 3 pontos e todos são trouxas.
 - **Anfitrião encerra a votação com votos faltando:** quem não votou não ganha ponto por voto.
 - **Voto em quem não chutou:** é permitido, mas nunca acerta, porque essa pessoa não pode ser trouxa.
 - **Chute inválido:** texto não numérico é recusado com uma mensagem que explica o formato; vírgula é
-  aceita como separador decimal; ponto de milhar não é aceito.
+  aceita como separador decimal; ponto de milhar não é aceito. Ponto seguido de exatamente 3 dígitos
+  é tratado como milhar e recusado ("1.500" e "2.725"); para 3 casas decimais usa-se vírgula.
 - **Chute zero ou negativo no critério proporção:** conta como o mais distante possível.
 - **Código de sala inexistente:** a pessoa vê uma mensagem clara e pode tentar outro código.
 - **Sala cheia (16 jogadores):** quem tenta entrar vê que a sala está cheia.
@@ -219,16 +221,22 @@ tela do espectador em pé e deitada, em cada fase.
 **Rodada**
 
 - **FR-008**: Em cada rodada, todos os jogadores DEVEM receber a mesma pergunta, com unidade.
+- **FR-008a**: Números na tela DEVEM usar o formato brasileiro (ponto de milhar e vírgula decimal),
+  exceto anos, que aparecem sem ponto (ex.: 1969).
 - **FR-009**: Nenhuma pergunta PODE se repetir na mesma partida.
 - **FR-009a**: Na mesma sala, o sorteio DEVE evitar perguntas já usadas em partidas anteriores.
   Quando não restarem perguntas inéditas suficientes, o baralho DEVE recomeçar com todo o banco,
   ainda sem repetir perguntas dentro da partida atual.
 - **FR-010**: A fase de chute DEVE durar no máximo 30 segundos, com cronômetro em forma de bomba, e
   terminar na hora quando todos chutarem. O anfitrião NÃO PODE encerrá-la antes.
+- **FR-010a**: Ao terminar a fase de chute (todos chutaram ou tempo esgotado), a mesa DEVE continuar
+  visível por cerca de 2,5 segundos, com o motivo e o aviso "Hora de votar", antes da votação. Nesse
+  intervalo nenhum chute é aceito.
 - **FR-011**: Cada jogador DEVE poder enviar um chute numérico, que fica em segredo. Depois de
   enviado, o chute NÃO PODE ser trocado.
 - **FR-012**: A mesa DEVE mostrar um boneco por jogador: cinza sem chute, verde com chute, suando nos
   últimos 10 segundos sem chute, vermelho quando o tempo acaba sem chute.
+- **FR-012a**: Depois de enviar o chute, a pergunta DEVE encolher e a mesa ocupar a tela do jogador.
 - **FR-013**: A votação DEVE mostrar "Quem é o trouxa?" em destaque, os chutes sem nomes do menor
   para o maior, o aviso de que a ordem não tem relação com a dos jogadores e a lista dos outros
   jogadores sob "De quem é o pior chute?".
@@ -263,7 +271,8 @@ tela do espectador em pé e deitada, em cada fase.
 
 - **FR-026**: Depois da última rodada, o placar NÃO PODE aparecer; o jogo DEVE ir direto ao pódio.
 - **FR-027**: O pódio DEVE revelar 3º, 2º e 1º, nessa ordem, com bronze, prata, ouro e coroa no
-  campeão, e listar os demais abaixo. Empatados em pontos DEVEM dividir a posição.
+  campeão, e listar os demais abaixo. Empatados em pontos DEVEM dividir a posição. A animação de
+  revelação do pódio DEVE ser pulável com um toque.
 - **FR-028**: O fim DEVE mostrar os prêmios "Maior trouxa da noite" e "Detector de trouxas".
 - **FR-029**: O anfitrião DEVE poder jogar de novo, levando todos ao lobby da mesma sala com os
   pontos zerados.

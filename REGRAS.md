@@ -124,7 +124,7 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 
 - `prototipo/jogo.html` é referência visual. O código é descartável. As perguntas dele não são o banco final: só parte foi conferida (marca `ok` em `prototipo/perguntas.js`).
 - No `/speckit-specify`, descrever só o que o jogo faz. A tecnologia fica para o `/speckit-plan`.
-- Ideia para o `/speckit-plan` (não decidida): React com TypeScript e Vite, tempo real com Node.js e Socket.IO.
+- Decidido no `/speckit-plan`: Svelte com TypeScript e Vite, tempo real com Node.js e Socket.IO (ver `specs/001-partida-basica/plan.md`).
 - As respostas certas não podem chegar ao celular antes da revelação.
 
 ## Em aberto
