@@ -8,7 +8,6 @@ import type {
   Config,
   Encerramento,
   Fase,
-  Motivo,
   NomePedido,
   Pedidos,
   Pergunta,
@@ -24,6 +23,7 @@ import {
   MAX_JOGADORES,
   OPCOES_RODADAS,
 } from "../compartilhado/mensagens.ts";
+import type { ResultadoRodada } from "../compartilhado/regras.ts";
 import { montarFoto } from "./visao.ts";
 
 /** Sala sem nenhuma atividade por este tempo é apagada (FR-006a). */
@@ -41,10 +41,8 @@ export interface Jogador {
   votosCertos: number;
 }
 
-export interface Resultado {
-  trouxas: number[];
-  ganhos: Map<number, Motivo[]>; // id do jogador → pontos da rodada, com o motivo
-}
+/** Trouxas e pontos da rodada, calculados por compartilhado/regras.ts. */
+export type Resultado = ResultadoRodada;
 
 export interface Rodada {
   pergunta: Pergunta;

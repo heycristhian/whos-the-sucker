@@ -90,7 +90,7 @@ Funções puras: recebem dados e devolvem resultado.
 
 | Função | Devolve |
 |---|---|
-| distancia(chute, pergunta, criterio) | diferença: `abs(chute − certa)`. Proporção: `max(chute/certa, certa/chute)`, arredondado a 9 casas; chute ≤ 0 é infinito. Pergunta de ano usa diferença |
+| distancia(chute, pergunta, criterio) | diferença: `abs(chute − certa)`. Proporção: `max(chute/certa, certa/chute)`. As duas arredondadas a 9 casas, para empates com decimais (1,2 e 1,0 em volta de 1,1); chute ≤ 0 é infinito. Pergunta de ano usa diferença |
 | trouxas(chutes, pergunta, criterio) | todos com a maior distância; vazio se não houve chute |
 | pontuarRodada(chutes, votos, pergunta, criterio) | por jogador, lista de (pontos, motivo). Posição = quantos ficaram estritamente mais perto; posições 0, 1, 2 valem 3, 2, 1 |
 | classificar(jogadores) | posições com empate dividido (1º, 1º, 3º) |

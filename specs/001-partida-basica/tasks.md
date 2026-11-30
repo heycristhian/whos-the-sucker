@@ -87,11 +87,11 @@ lobby de todos; começar só com 4 ou mais
 
 > Escrever primeiro e ver falhar
 
-- [ ] T020 [P] [US3] Escrever `testes/regras.test.ts` com os 8 cenários de aceitação da US3, os casos de borda de pontuação da spec (ninguém chutou, um só chute, todos iguais, voto em quem não chutou, chute zero ou negativo na proporção, pergunta de ano) e os exemplos de `lerChute` do data-model.md, incluindo a recusa de `1.500`
+- [X] T020 [P] [US3] Escrever `testes/regras.test.ts` com os 8 cenários de aceitação da US3, os casos de borda de pontuação da spec (ninguém chutou, um só chute, todos iguais, voto em quem não chutou, chute zero ou negativo na proporção, pergunta de ano) e os exemplos de `lerChute` do data-model.md, incluindo a recusa de `1.500`
 
 ### Implementation for User Story 3
 
-- [ ] T021 [US3] Implementar `distancia`, `trouxas`, `pontuarRodada` e `lerChute` em `compartilhado/regras.ts`, conforme a tabela "Regras de cálculo" do data-model.md (data-model.md: `Pergunta.certa`, `Pergunta.ano`, `Jogador.pontos`)
+- [X] T021 [US3] Implementar `distancia`, `trouxas`, `pontuarRodada` e `lerChute` em `compartilhado/regras.ts`, conforme a tabela "Regras de cálculo" do data-model.md (data-model.md: `Pergunta.certa`, `Pergunta.ano`, `Jogador.pontos`)
 
 **Checkpoint**: regras da rodada testadas
 
