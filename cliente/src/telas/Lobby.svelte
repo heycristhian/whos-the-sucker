@@ -55,7 +55,9 @@
   const textoCriterio = $derived(foto.config.criterio === "diferenca" ? "diferença" : "proporção");
 </script>
 
-<section class="tela">
+<!-- Na TV (espectador), duas colunas: código e jogadores de um lado, opções e botão do outro. -->
+<section class="tela" class:duas={foto.voce.espectador}>
+  <div class="coluna">
   <div class="caixa amarela">
     <p class="destaque">Código da sala</p>
     <p class="gigante codigo">{foto.codigo}</p>
@@ -79,18 +81,21 @@
       <p class="falta">Faltam {MIN_JOGADORES - foto.jogadores.length} para começar.</p>
     {/if}
   </div>
+  </div>
 
+  <div class="coluna">
   <p class="erro" role="alert">{erro}</p>
 
   {#if foto.voce.anfitriao}
     <Opcoes bind:rodadas bind:criterio aoMudar={salvarOpcoes} />
-    <button class="botao" type="button" disabled={!foto.podeComecar || comecando} onclick={comecar}>COMEÇAR</button>
+    <button class="botao comando" type="button" disabled={!foto.podeComecar || comecando} onclick={comecar}>COMEÇAR</button>
   {:else}
     <p class="caixa">
       {foto.config.rodadas} rodadas · vale a {textoCriterio}
     </p>
     <p class="destaque">Esperando o anfitrião começar...</p>
   {/if}
+  </div>
 </section>
 
 <style>

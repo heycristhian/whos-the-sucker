@@ -144,6 +144,28 @@ legend { margin-bottom: 8px; width: 100%; }
   h1 { font-size: 1.8rem; }
 }
 
+/* ---------- Modo TV (anfitrião que só assiste, espelhando o celular) ----------
+   A classe "tv" fica no <html> enquanto a tela do espectador está aberta (Espectador.svelte). */
+
+/* Em pé: tudo 15% maior, inclusive bonecos e bomba (zoom aumenta também o que tem tamanho fixo). */
+@media (orientation: portrait) {
+  html.tv #app { zoom: 1.15; }
+}
+
+/* Os botões do anfitrião ficam sempre à vista no rodapé: na TV deitada nem tudo cabe na tela. */
+html.tv .comando { position: sticky; bottom: 8px; z-index: 5; }
+
+/* Deitado (o jeito mais comum de espelhar na TV): duas colunas ocupando a largura toda. */
+@media (orientation: landscape) {
+  html.tv body { padding: 8px 20px; }
+  html.tv #app { max-width: 100%; }
+  html.tv h1 { font-size: 1.1rem; }
+  html.tv main > .tela:not(.duas) { max-width: 760px; width: 100%; margin: 0 auto; }
+  html.tv .tela.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  html.tv .mesa { max-width: min(480px, calc(100dvh - 110px)); }
+  html.tv .pergunta { font-size: 1.5rem; }
+}
+
 /* ---------- Celular deitado ---------- */
 @media (orientation: landscape) and (max-height: 500px) {
   #app { max-width: 720px; gap: 8px; }

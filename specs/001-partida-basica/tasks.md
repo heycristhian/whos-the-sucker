@@ -165,8 +165,8 @@ espectador em pé e deitada em cada fase
 
 ### Implementation for User Story 5
 
-- [ ] T042 [US5] Criar `cliente/src/telas/Espectador.svelte`: versão com letras grandes de cada fase, em pé e deitada, com a mesa e os controles do anfitrião e sem campo de chute ou voto, reaproveitando `Mesa`, `Bomba`, `CenaTrouxa` e `Podio`
-- [ ] T043 [US5] Em `cliente/src/App.svelte`, usar `Espectador` quando `voce.espectador`, e acrescentar em `testes/visao.test.ts` o caso do espectador em cada fase que ainda faltar
+- [X] T042 [US5] Criar `cliente/src/telas/Espectador.svelte`: versão com letras grandes de cada fase, em pé e deitada, com a mesa e os controles do anfitrião e sem campo de chute ou voto, reaproveitando `Mesa`, `Bomba`, `CenaTrouxa` e `Podio`
+- [X] T043 [US5] Em `cliente/src/App.svelte`, usar `Espectador` quando `voce.espectador`, e acrescentar em `testes/visao.test.ts` o caso do espectador em cada fase que ainda faltar
 
 **Checkpoint**: todas as histórias funcionando
 

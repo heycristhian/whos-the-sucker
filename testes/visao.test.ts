@@ -7,7 +7,7 @@
 //   Diferença: o J1 passa mais longe e é o trouxa. Votos: J1→J2, J2→J1, J3→J1, J4→J3.
 import { describe, expect, it } from "vitest";
 import type { Foto, FotoFim, FotoTrouxa, FotoVotacao } from "../compartilhado/mensagens.ts";
-import { DURACAO_CHUTE_MS, PAUSA_FIM_CHUTE_MS } from "../compartilhado/mensagens.ts";
+import { DURACAO_CHUTE_MS, ERROS, PAUSA_FIM_CHUTE_MS } from "../compartilhado/mensagens.ts";
 import { avancar, type CanalFalso, type Mesa, montarMesa } from "./apoio.ts";
 
 const CERTA = "707707";
@@ -173,6 +173,39 @@ describe("detalhes da foto", () => {
     ["50", "-3", "1000", "7,5"].forEach((texto, i) => mesa.salas.chutar(mesa.jogadores[i]!, { texto }));
     mesa.relogio.avancar(PAUSA_FIM_CHUTE_MS);
     expect((mesa.jogadores[0]!.ultimaFoto() as FotoVotacao).chutes).toEqual([-3, 7.5, 50, 1000]);
+  });
+
+  it("o espectador é reconhecido em todas as fases e nunca chuta nem vota (US5)", () => {
+    const { mesa, olhos } = mesaComEspectador(3);
+    const espectador = olhos.espectador;
+    const vistas: string[] = [];
+    const conferir = () => {
+      const foto = espectador.ultimaFoto();
+      vistas.push(foto.fase);
+      expect(foto.voce, foto.fase).toEqual({ anfitriao: true, espectador: true, id: null });
+      if ("seuChute" in foto) expect(foto.seuChute, foto.fase).toBeNull();
+      if ("seuVoto" in foto) expect(foto.seuVoto, foto.fase).toBeNull();
+      semTokens(mesa, foto);
+    };
+
+    conferir(); // lobby
+    mesa.salas.comecar(mesa.anfitriao, {});
+    for (let rodada = 1; rodada <= 3; rodada++) {
+      conferir(); // chute
+      expect(mesa.salas.chutar(espectador, { texto: "1" })).toEqual({ ok: false, erro: ERROS.soJogador });
+      chutar(mesa);
+      irParaVotacao(mesa);
+      conferir(); // votação
+      expect(mesa.salas.votar(espectador, { id: 1 })).toEqual({ ok: false, erro: ERROS.soJogador });
+      votar(mesa);
+      conferir(); // revelação
+      mesa.salas.revelarTrouxa(mesa.anfitriao, {});
+      conferir(); // trouxa
+      avancar(mesa);
+      conferir(); // placar ou fim
+      if (rodada < 3) avancar(mesa);
+    }
+    expect(new Set(vistas)).toEqual(new Set(["lobby", "chute", "votacao", "revelacao", "trouxa", "placar", "fim"]));
   });
 
   it("o espectador não tem chute nem voto", () => {

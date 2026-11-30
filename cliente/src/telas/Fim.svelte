@@ -64,7 +64,7 @@
 
   <p class="erro" role="alert">{erro}</p>
   {#if foto.voce.anfitriao}
-    <button class="botao" type="button" disabled={enviando} onclick={jogarDeNovo}>JOGAR DE NOVO</button>
+    <button class="botao comando" type="button" disabled={enviando} onclick={jogarDeNovo}>JOGAR DE NOVO</button>
   {:else}
     <p class="destaque">Quer mais? Peça ao anfitrião para jogar de novo!</p>
   {/if}

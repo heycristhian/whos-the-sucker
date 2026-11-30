@@ -39,7 +39,8 @@
 
   const jaChutou = $derived(foto.seuChute !== null);
   const podeChutar = $derived(!foto.voce.espectador && !jaChutou && !foto.encerramento);
-  const acompanhando = $derived(jaChutou || foto.encerramento !== null || foto.voce.espectador);
+  // Depois do chute, a mesa vira o destaque. Na TV (espectador) a pergunta continua grande para todos lerem.
+  const acompanhando = $derived(jaChutou || (foto.encerramento !== null && !foto.voce.espectador));
   const rotulo = $derived(foto.pergunta.ano ? "Chuta aí o ano!" : `Chuta aí, em ${foto.pergunta.unidade}!`);
 
   async function chutar(evento: SubmitEvent) {

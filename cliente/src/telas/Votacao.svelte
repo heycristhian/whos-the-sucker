@@ -90,7 +90,7 @@
     </ul>
 
     {#if foto.voce.anfitriao}
-      <button class="botao anfitriao" type="button" disabled={enviando} onclick={encerrar}>Anfitrião: encerrar votação</button>
+      <button class="botao anfitriao comando" type="button" disabled={enviando} onclick={encerrar}>Anfitrião: encerrar votação</button>
     {/if}
   </div>
 </section>

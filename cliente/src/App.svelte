@@ -1,16 +1,12 @@
 <!--
-  Escolhe a tela pela fase que veio do servidor.
-  Sem foto: tela de início. Com foto: a tela da fase atual.
+  Sem foto: tela de início. Com foto: a tela da fase atual (Fase.svelte),
+  ou o modo TV para o anfitrião que só assiste (Espectador.svelte).
 -->
 <script lang="ts">
   import { jogo } from "./conexao.svelte.ts";
-  import Chute from "./telas/Chute.svelte";
-  import Fim from "./telas/Fim.svelte";
+  import Espectador from "./telas/Espectador.svelte";
+  import Fase from "./telas/Fase.svelte";
   import Inicio from "./telas/Inicio.svelte";
-  import Lobby from "./telas/Lobby.svelte";
-  import Placar from "./telas/Placar.svelte";
-  import Revelacao from "./telas/Revelacao.svelte";
-  import Votacao from "./telas/Votacao.svelte";
 
   function voltarAoInicio() {
     jogo.salaEncerrada = false;
@@ -33,19 +29,11 @@
     </section>
   {:else if !jogo.foto}
     <Inicio />
-  {:else if jogo.foto.fase === "lobby"}
-    <Lobby foto={jogo.foto} />
-  {:else if jogo.foto.fase === "chute"}
-    <Chute foto={jogo.foto} />
-  {:else if jogo.foto.fase === "votacao"}
-    <Votacao foto={jogo.foto} />
-  {:else if jogo.foto.fase === "revelacao" || jogo.foto.fase === "trouxa"}
-    <!-- Uma tela só para as duas fases: a cena do trouxa entra por cima, sem recarregar a tela. -->
-    <Revelacao foto={jogo.foto} />
-  {:else if jogo.foto.fase === "placar"}
-    <Placar foto={jogo.foto} />
-  {:else if jogo.foto.fase === "fim"}
-    <Fim foto={jogo.foto} />
+  {:else if jogo.foto.voce.espectador}
+    <!-- Anfitrião que só assiste: a mesma partida, em tamanho de TV. -->
+    <Espectador foto={jogo.foto} />
+  {:else}
+    <Fase foto={jogo.foto} />
   {/if}
 </main>
 

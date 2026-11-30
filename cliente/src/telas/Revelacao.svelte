@@ -125,9 +125,9 @@
       <p class="erro" role="alert">{erro}</p>
       {#if foto.voce.anfitriao}
         {#if podeAvancar}
-          <button class="botao" type="button" disabled={enviando} onclick={() => pedir("avancar")}>{textoAvancar}</button>
+          <button class="botao comando" type="button" disabled={enviando} onclick={() => pedir("avancar")}>{textoAvancar}</button>
         {:else}
-          <button class="botao anfitriao" type="button" disabled={enviando} onclick={() => pedir("revelarTrouxa")}>Anfitrião: revelar o trouxa</button>
+          <button class="botao anfitriao comando" type="button" disabled={enviando} onclick={() => pedir("revelarTrouxa")}>Anfitrião: revelar o trouxa</button>
         {/if}
       {:else if !podeAvancar}
         <p class="destaque">Esperando o anfitrião revelar o trouxa...</p>

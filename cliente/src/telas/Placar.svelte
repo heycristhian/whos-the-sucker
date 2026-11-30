@@ -47,7 +47,7 @@
 
   <p class="erro" role="alert">{erro}</p>
   {#if foto.voce.anfitriao}
-    <button class="botao" type="button" disabled={enviando} onclick={proxima}>PRÓXIMA RODADA</button>
+    <button class="botao comando" type="button" disabled={enviando} onclick={proxima}>PRÓXIMA RODADA</button>
   {:else}
     <p class="destaque">Esperando o anfitrião seguir...</p>
   {/if}
