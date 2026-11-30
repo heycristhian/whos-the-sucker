@@ -208,6 +208,7 @@ export interface LinhaPlacar {
 
 export interface FotoPlacar extends FotoBase {
   fase: "placar";
+  pergunta: PerguntaVisivel; // para mostrar os chutes no formato certo (ano sem ponto)
   linhas: LinhaPlacar[];
 }
 

@@ -54,7 +54,7 @@ Por fase, **somente** o que está abaixo:
 | votacao | pergunta, chutes (**só valores**, do menor para o maior), quemFalta (ids), seuChute, seuVoto |
 | revelacao | pergunta, contagemVotos (id → quantidade), respostaCerta, criterioAplicado, semChutes, ehUltimaRodada |
 | trouxa | o da revelação + trouxas (id, chute, ids de quem votou nele) |
-| placar | linhas: id, posicao, pontos, chute, motivos |
+| placar | pergunta (texto, unidade, ano), linhas: id, posicao, pontos, chute, motivos |
 | fim | podio (posicao, id, pontos), demais, premios |
 
 ## O que nunca sai antes da hora (Princípio IV, FR-031)

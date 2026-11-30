@@ -117,13 +117,13 @@ lobby de todos; começar só com 4 ou mais
 - [X] T026 [US1] Criar `servidor/perguntas.ts` para carregar, validar e sortear (data-model.md: `Sala.perguntasUsadas`, `Rodada.pergunta`)
 - [X] T027 [US1] Implementar em `servidor/salas.ts` os eventos `comecar`, `chutar`, `votar`, `encerrarVotacao`, `revelarTrouxa` e `avancar` o cronômetro de 30 s e a pausa de 2,5 s antes da votação, conforme os estados do data-model.md (data-model.md: `Sala.encerramentoChute`, `Sala.rodada`, `Sala.numeroRodada`, `Rodada.prazo`, `Rodada.chutes`, `Rodada.votos`, `Rodada.resultado`, `Jogador.vezesTrouxa`, `Jogador.votosCertos`)
 - [X] T028 [US1] Acrescentar em `servidor/visao.ts` as fotos de `chute`, `votacao`, `revelacao`, `trouxa` e `placar`, exatamente com os campos de `contracts/mensagens.md`
-- [ ] T029 [P] [US1] Criar `cliente/src/componentes/Bomba.svelte` (cronômetro a partir de `restanteMs`) e `cliente/src/componentes/Mesa.svelte` (mesa redonda: cinza, verde, suando nos últimos 10 s, vermelho), a partir de `prototipo/mesa.js`
-- [ ] T030 [US1] Criar `cliente/src/telas/Chute.svelte`: pergunta com unidade, bomba, campo de chute com a mensagem de erro, mesa; depois de enviado, "seu chute", pergunta encolhida e mesa ocupando a tela; ao encerrar, o motivo e "Hora de votar". Criar `cliente/src/formato.ts` com a exibição de números do data-model.md, usada por todas as telas
-- [ ] T031 [P] [US1] Criar `cliente/src/telas/Votacao.svelte` como na tela de votação de `prototipo/jogo.html`: faixa "QUEM É O TROUXA?", chutes sem nome do menor para o maior com o aviso de ordem, "De quem é o pior chute?" sem o próprio jogador, escolher e confirmar, quem falta votar e botão do anfitrião para encerrar
-- [ ] T032 [P] [US1] Criar `cliente/src/componentes/CenaTrouxa.svelte`: cerca de 4,5 s, pulável com um toque, tela escura, holofote e chapéu de burro, só visual
-- [ ] T033 [US1] Criar `cliente/src/telas/Revelacao.svelte` para as fases `revelacao` e `trouxa`: votos, depois a resposta (cerca de 2,5 s), botão do anfitrião para revelar, cena do trouxa, quem votou nele; quando ninguém chutou, aviso e botão avançar sem revelar nem cena; botão avançar ("VER O PÓDIO" na última rodada)
-- [ ] T034 [P] [US1] Criar `cliente/src/telas/Placar.svelte` com posição, pontos, chute e motivos, e o botão de próxima rodada do anfitrião
-- [ ] T035 [US1] Ligar `Chute`, `Votacao`, `Revelacao` e `Placar` em `cliente/src/App.svelte`
+- [X] T029 [P] [US1] Criar `cliente/src/componentes/Bomba.svelte` (cronômetro a partir de `restanteMs`) e `cliente/src/componentes/Mesa.svelte` (mesa redonda: cinza, verde, suando nos últimos 10 s, vermelho), a partir de `prototipo/mesa.js`
+- [X] T030 [US1] Criar `cliente/src/telas/Chute.svelte`: pergunta com unidade, bomba, campo de chute com a mensagem de erro, mesa; depois de enviado, "seu chute", pergunta encolhida e mesa ocupando a tela; ao encerrar, o motivo e "Hora de votar". Criar `cliente/src/formato.ts` com a exibição de números do data-model.md, usada por todas as telas
+- [X] T031 [P] [US1] Criar `cliente/src/telas/Votacao.svelte` como na tela de votação de `prototipo/jogo.html`: faixa "QUEM É O TROUXA?", chutes sem nome do menor para o maior com o aviso de ordem, "De quem é o pior chute?" sem o próprio jogador, escolher e confirmar, quem falta votar e botão do anfitrião para encerrar
+- [X] T032 [P] [US1] Criar `cliente/src/componentes/CenaTrouxa.svelte`: cerca de 4,5 s, pulável com um toque, tela escura, holofote e chapéu de burro, só visual
+- [X] T033 [US1] Criar `cliente/src/telas/Revelacao.svelte` para as fases `revelacao` e `trouxa`: votos, depois a resposta (cerca de 2,5 s), botão do anfitrião para revelar, cena do trouxa, quem votou nele; quando ninguém chutou, aviso e botão avançar sem revelar nem cena; botão avançar ("VER O PÓDIO" na última rodada)
+- [X] T034 [P] [US1] Criar `cliente/src/telas/Placar.svelte` com posição, pontos, chute e motivos, e o botão de próxima rodada do anfitrião
+- [X] T035 [US1] Ligar `Chute`, `Votacao`, `Revelacao` e `Placar` em `cliente/src/App.svelte`
 
 **Checkpoint**: partida jogável até a última rodada (MVP)
 

@@ -20,7 +20,7 @@ const CAMPOS: Record<Foto["fase"], string[]> = {
   votacao: [...BASE, "chutes", "pergunta", "quemFalta", "seuChute", "seuVoto"],
   revelacao: [...BASE, "contagemVotos", "criterioAplicado", "ehUltimaRodada", "pergunta", "respostaCerta", "semChutes"],
   trouxa: [...BASE, "contagemVotos", "criterioAplicado", "ehUltimaRodada", "pergunta", "respostaCerta", "semChutes", "trouxas"],
-  placar: [...BASE, "linhas"],
+  placar: [...BASE, "linhas", "pergunta"],
   fim: [...BASE, "demais", "podio", "premios"],
 };
 

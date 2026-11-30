@@ -33,13 +33,13 @@ export function montarFoto(sala: Sala, token: string, agora: number): Foto {
     return { ...base, fase: "lobby", podeComecar: total >= MIN_JOGADORES && total <= MAX_JOGADORES };
   }
 
-  if (sala.fase === "placar") return { ...base, fase: "placar", linhas: linhasDoPlacar(sala) };
   if (sala.fase === "fim") return { ...base, fase: "fim", ...classificacaoFinal(sala) };
 
   // Daqui para baixo a partida está numa rodada.
   const rodada = sala.rodada;
   if (!rodada) throw new Error(`A fase "${sala.fase}" precisa de uma rodada.`);
   const pergunta = perguntaSemResposta(rodada);
+  if (sala.fase === "placar") return { ...base, fase: "placar", pergunta, linhas: linhasDoPlacar(sala) };
   const meuId = jogador?.id;
   const seuChute = meuId === undefined ? null : (rodada.chutes.get(meuId) ?? null);
 

@@ -136,6 +136,14 @@ legend { margin-bottom: 8px; width: 100%; }
 @keyframes surgir { from { opacity: 0; transform: scale(.6); } }
 @keyframes chamar { 50% { transform: rotate(2deg) scale(1.04); } }
 
+/* ---------- Tablet, computador e celular deitado: duas colunas ---------- */
+@media (min-width: 720px) {
+  #app { max-width: 860px; }
+  main > .tela:not(.duas) { max-width: 520px; width: 100%; margin: 0 auto; }
+  .tela.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  h1 { font-size: 1.8rem; }
+}
+
 /* ---------- Celular deitado ---------- */
 @media (orientation: landscape) and (max-height: 500px) {
   #app { max-width: 720px; gap: 8px; }
