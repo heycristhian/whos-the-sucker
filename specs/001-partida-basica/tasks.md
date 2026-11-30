@@ -174,11 +174,11 @@ espectador em pé e deitada em cada fase
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T044 [P] Atualizar `REGRAS.md` com os casos listados no plan.md ("REGRAS.md a atualizar na implementação")
-- [ ] T045 [P] Criar `README.md` curto, apontando para `specs/001-partida-basica/quickstart.md`
-- [ ] T046 Rodar os scripts do `package.json` (`npm test`, `npm run check`, `npm run build` e `npm start`) e corrigir o que falhar
-- [ ] T047 Criar `testes/carga.test.ts` simulando 10 salas de 16 jogadores jogando ao mesmo tempo pelo Socket.IO e conferindo que cada `estado` chega em até 1 s (SC-008, SC-003)
-- [ ] T048 Executar os passos 1 a 6, 8 e 10 do roteiro de `specs/001-partida-basica/quickstart.md` com várias abas conferir o passo 7 contra `REGRAS.md` e, com `npm run dev`, confirmar que `servidor/perguntas.json` não é baixável pelo navegador, nem por caminho direto nem por `/@fs/`
+- [X] T044 [P] Atualizar `REGRAS.md` com os casos listados no plan.md ("REGRAS.md a atualizar na implementação")
+- [X] T045 [P] Criar `README.md` curto, apontando para `specs/001-partida-basica/quickstart.md`
+- [X] T046 Rodar os scripts do `package.json` (`npm test`, `npm run check`, `npm run build` e `npm start`) e corrigir o que falhar
+- [X] T047 Criar `testes/carga.test.ts` simulando 10 salas de 16 jogadores jogando ao mesmo tempo pelo Socket.IO e conferindo que cada `estado` chega em até 1 s (SC-008, SC-003)
+- [X] T048 Executar os passos 1 a 6, 8 e 10 do roteiro de `specs/001-partida-basica/quickstart.md` com várias abas conferir o passo 7 contra `REGRAS.md` e, com `npm run dev`, confirmar que `servidor/perguntas.json` não é baixável pelo navegador, nem por caminho direto nem por `/@fs/`
 - [ ] T049 Playtest com celulares de verdade (iPhone e Android) na mesma rede Wi-Fi e numa TV: passos 9 e 11 do quickstart.md e os critérios SC-001, SC-002, SC-006 e SC-007 da spec (tarefa manual, feita pelo dono do projeto)
 
 ---
