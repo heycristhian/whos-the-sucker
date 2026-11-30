@@ -27,7 +27,7 @@ código de interface" do plan.md. A pasta `prototipo/` é só referência e não
 
 **Purpose**: criar o projeto e os comandos
 
-- [X] T001 Criar `package.json` (type module, engines Node >=24) com socket.io, socket.io-client, svelte, vite, @sveltejs/vite-plugin-svelte, sirv, typescript ~6.0, svelte-check, vitest, @types/node e @fontsource/luckiest-guy, nas versões do research.md, e os scripts `dev` (`node --watch servidor/index.ts`), `build` (`vite build`), `start` (`node servidor/index.ts --producao`), `test` (`vitest run`) e `check` (`svelte-check` e `tsc --noEmit`); rodar `npm install`
+- [X] T001 Criar `package.json` (type module, engines Node >=24) com socket.io, socket.io-client, svelte, vite, @sveltejs/vite-plugin-svelte, sirv, typescript ~6.0, svelte-check, vitest, @types/node e @fontsource/luckiest-guy, nas versões do research.md, e os scripts `dev` (`node --watch servidor/index.ts`), `build` (`vite build`), `start` (`node servidor/index.ts --producao`), `test` (`vitest run`) e `check` (`svelte-check`, que também confere os .ts); rodar `npm install`
 - [X] T002 [P] Criar `tsconfig.json` com as opções do research.md §1 e `svelte.config.js`
 - [X] T003 [P] Criar `.gitignore` com `node_modules/`, `dist/`, `.env` e `.claude/settings.local.json`
 - [X] T004 [P] Criar `vite.config.ts` com raiz `cliente/`, saída em `dist/`, `server.fs.allow` restrito a `cliente/`, `compartilhado/` e `node_modules/` (research.md §8) e a configuração do Vitest apontando para `testes/` na raiz do projeto
@@ -41,13 +41,13 @@ código de interface" do plan.md. A pasta `prototipo/` é só referência e não
 
 **⚠️ CRITICAL**: nenhuma história começa antes desta fase
 
-- [ ] T006 Criar `compartilhado/mensagens.ts` com os tipos dos eventos, respostas, erros e da foto por fase de `contracts/mensagens.md`, e os tipos de data-model.md: `Config.categoria`, `Config.rodadas`, `Config.criterio`, `Config.anfitriaoJoga`, `Jogador.boneco`, `Sala.fase`
-- [ ] T007 Criar `servidor/index.ts`: um `node:http` com Socket.IO; Vite em modo middleware no desenvolvimento e `sirv` em `dist/` quando receber o argumento `--producao`; porta 3000, escutando em todas as interfaces e mostrando no terminal o endereço da rede local (research.md §4)
-- [ ] T008 Criar `servidor/salas.ts` com o registro de salas em memória, geração de token (`node:crypto`) e de código, ligação conexão → sala e aparelho, envio individual de `estado` a cada aparelho e recusa de ação fora de fase ou de quem não é anfitrião. Seguir data-model.md: `Sala.codigo`, `Sala.anfitriaoToken`, `Sala.fase`, `Jogador.token`, `Jogador.id`
-- [ ] T009 Criar `servidor/visao.ts` com a função pura que recebe sala e aparelho e devolve a foto, já com os campos sempre presentes de `contracts/mensagens.md` (nunca tokens)
-- [ ] T010 Criar `cliente/src/conexao.ts`: único ponto que fala com o Socket.IO, guarda código e token em `sessionStorage`, envia `retomar` ao reconectar, expõe a foto atual como estado do Svelte e uma função de envio que devolve o erro em português
-- [ ] T011 [P] Criar `cliente/src/estilos.css` adaptado de `prototipo/base.css` e `prototipo/jogo.css`, importando a fonte local
-- [ ] T012 [P] Criar `cliente/src/componentes/Boneco.svelte` (menino ou menina, expressões e cores), a partir dos desenhos em `prototipo/`
+- [X] T006 Criar `compartilhado/mensagens.ts` com os tipos dos eventos, respostas, erros e da foto por fase de `contracts/mensagens.md`, e os tipos de data-model.md: `Config.categoria`, `Config.rodadas`, `Config.criterio`, `Config.anfitriaoJoga`, `Jogador.boneco`, `Sala.fase`
+- [X] T007 Criar `servidor/index.ts`: um `node:http` com Socket.IO; Vite em modo middleware no desenvolvimento e `sirv` em `dist/` quando receber o argumento `--producao`; porta 3000, escutando em todas as interfaces e mostrando no terminal o endereço da rede local (research.md §4)
+- [X] T008 Criar `servidor/salas.ts` com o registro de salas em memória, geração de token (`node:crypto`) e de código, ligação conexão → sala e aparelho, envio individual de `estado` a cada aparelho e recusa de ação fora de fase ou de quem não é anfitrião. Seguir data-model.md: `Sala.codigo`, `Sala.anfitriaoToken`, `Sala.fase`, `Jogador.token`, `Jogador.id`
+- [X] T009 Criar `servidor/visao.ts` com a função pura que recebe sala e aparelho e devolve a foto, já com os campos sempre presentes de `contracts/mensagens.md` (nunca tokens)
+- [X] T010 Criar `cliente/src/conexao.svelte.ts`: único ponto que fala com o Socket.IO, guarda código e token em `sessionStorage`, envia `retomar` ao reconectar, expõe a foto atual como estado do Svelte e uma função de envio que devolve o erro em português
+- [X] T011 [P] Criar `cliente/src/estilos.css` adaptado de `prototipo/base.css` e `prototipo/jogo.css`, importando a fonte local
+- [X] T012 [P] Criar `cliente/src/componentes/Boneco.svelte` (menino ou menina, expressões e cores), a partir dos desenhos em `prototipo/`
 
 **Checkpoint**: `npm run dev` abre uma página vazia conectada ao servidor
 

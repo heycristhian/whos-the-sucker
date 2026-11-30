@@ -1,0 +1,146 @@
+/* Estilo geral do jogo, adaptado de prototipo/base.css e prototipo/jogo.css.
+   Estilos de uma tela só ficam dentro do arquivo .svelte daquela tela. */
+
+/* Fontes locais: funcionam sem internet (research.md §7). */
+@import "@fontsource/luckiest-guy";
+@import "@fontsource/fredoka/500.css";
+@import "@fontsource/fredoka/700.css";
+
+/* ---------- Cores ---------- */
+:root {
+  --traco: #1b1330;      /* contorno e texto */
+  --fundo: #38c6f4;      /* azul do fundo */
+  --branco: #fff;
+  --amarelo: #ffe03d;
+  --rosa: #ff5da2;
+  --rosa-claro: #ff9cc8;
+  --verde: #b6f26a;
+
+  /* Pele dos bonecos, conforme o estado */
+  --pele-verde: #8ee53f;
+  --pele-cinza: #d5d2de;
+  --pele-laranja: #ff8a4c;
+  --pele-vermelha: #e5262f;
+
+  --titulo: "Luckiest Guy", Impact, sans-serif;
+  --texto: Fredoka, system-ui, sans-serif;
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  font-family: var(--texto);
+  font-weight: 500;
+  text-align: center;
+  color: var(--traco);
+  background: radial-gradient(#ffffff55 3px, transparent 4px) 0 0 / 26px 26px, var(--fundo);
+}
+
+#app { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+
+h1 {
+  font: 400 1.3rem/1 var(--titulo);
+  color: var(--amarelo);
+  -webkit-text-stroke: 5px var(--traco);
+  paint-order: stroke fill;
+  text-align: left;
+  transform: rotate(-3deg);
+}
+h2 { font: 400 1.3rem var(--titulo); }
+ul, ol { list-style: none; }
+
+.tela, .coluna { display: flex; flex-direction: column; gap: 12px; }
+
+/* ---------- Botões e campos ---------- */
+button, input { font: inherit; color: var(--traco); }
+button { cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--branco); outline-offset: 2px; }
+
+.pilula, .caixa, .botao, input:not([type="radio"]) { border: 3px solid var(--traco); box-shadow: 4px 4px 0 var(--traco); }
+.pilula { background: var(--branco); border-radius: 99px; padding: 3px 10px; font-size: .85rem; font-weight: 700; white-space: nowrap; }
+.caixa { background: var(--branco); border-radius: 18px; padding: 12px; }
+.verde { background: var(--verde); }
+.amarela { background: var(--amarelo); }
+.rosa { background: var(--rosa-claro); }
+
+input:not([type="radio"]) {
+  width: 100%;
+  text-align: center;
+  background: var(--branco);
+  border-radius: 16px;
+  padding: 8px;
+  font: 1.9rem var(--titulo);
+}
+
+.botao {
+  width: 100%;
+  background: var(--rosa);
+  border-radius: 16px;
+  padding: 12px;
+  font: 1.35rem var(--titulo);
+}
+.botao:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--traco); }
+.botao.menor { font-size: 1rem; padding: 6px; background: var(--branco); }
+.botao.anfitriao { background: var(--branco); border-style: dashed; font: 700 1rem var(--texto); }
+
+/* ---------- Textos ---------- */
+.destaque { font-weight: 700; font-size: 1.1rem; }
+.gigante { font: 2.6rem var(--titulo); }
+.pergunta { font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
+.erro:empty { display: none; }
+.erro { background: var(--amarelo); border: 3px solid var(--traco); border-radius: 12px; padding: 6px; font-weight: 700; }
+.aviso { background: var(--branco); border: 3px dashed var(--traco); border-radius: 12px; padding: 6px 10px; font-size: .85rem; }
+
+/* ---------- Escolha (boneco, opções) ---------- */
+fieldset { border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+legend { margin-bottom: 8px; width: 100%; }
+.escolha { display: flex; flex-direction: column; align-items: center; border: 3px solid var(--traco); border-radius: 16px; padding: 8px; cursor: pointer; }
+.escolha input { position: absolute; opacity: 0; }
+.escolha:has(:checked) { background: var(--amarelo); }
+.escolha:has(:focus-visible) { outline: 3px solid var(--fundo); }
+
+/* ---------- Nome embaixo do boneco ---------- */
+.nome {
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.3;
+  background: var(--branco);
+  border: 2px solid var(--traco);
+  border-radius: 99px;
+  padding: 0 7px;
+  margin-top: -4px;
+  position: relative;
+  white-space: nowrap;
+}
+
+/* Grade de bonecos (lobby, votação) */
+.grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; }
+.grade li, .grade button { display: flex; flex-direction: column; align-items: center; }
+.grade li { animation: surgir .3s ease-out; }
+.grade button { width: 100%; background: #ffffffaa; border: 3px solid transparent; border-radius: 14px; padding: 4px 0; }
+.grade button[aria-pressed="true"] { background: var(--amarelo); border-color: var(--traco); }
+
+/* ---------- Animações usadas em várias telas ---------- */
+@keyframes sacudir { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+@keyframes pular { 40% { transform: translateY(-14px) scale(1.12); } }
+@keyframes surgir { from { opacity: 0; transform: scale(.6); } }
+@keyframes chamar { 50% { transform: rotate(2deg) scale(1.04); } }
+
+/* ---------- Celular deitado ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  #app { max-width: 720px; gap: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

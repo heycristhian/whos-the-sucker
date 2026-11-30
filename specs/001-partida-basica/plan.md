@@ -92,7 +92,7 @@ cliente/
 └── src/
     ├── main.ts
     ├── App.svelte       # escolhe a tela pela fase
-    ├── conexao.ts       # único arquivo que fala com o servidor
+    ├── conexao.svelte.ts # único arquivo que fala com o servidor
     ├── formato.ts       # como os números aparecem na tela
     ├── estilos.css
     ├── telas/           # Inicio, Lobby, Chute, Votacao, Revelacao, Placar, Fim, Espectador

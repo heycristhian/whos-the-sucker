@@ -6,7 +6,8 @@ const caminho = (pasta: string) => fileURLToPath(new URL(pasta, import.meta.url)
 
 export default defineConfig({
   root: caminho("./cliente"),
-  plugins: [svelte()],
+  // A raiz do Vite é cliente/, então o svelte.config.js (na raiz do projeto) é indicado aqui.
+  plugins: [svelte({ configFile: caminho("./svelte.config.js") })],
   build: {
     outDir: caminho("./dist"),
     emptyOutDir: true,
