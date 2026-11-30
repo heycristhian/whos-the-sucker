@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { Config, Foto, FotoChute, FotoLobby, FotoRevelacao, FotoVotacao } from "../compartilhado/mensagens.ts";
 import { DURACAO_CHUTE_MS, ERROS, PAUSA_FIM_CHUTE_MS } from "../compartilhado/mensagens.ts";
 import { type Canal, gerarCodigo, Salas } from "../servidor/salas.ts";
-import { avancar, montarMesa } from "./apoio.ts";
+import { avancar, bancoFalso, montarMesa } from "./apoio.ts";
 
 /* ---------- Ajudantes ---------- */
 
@@ -634,3 +634,64 @@ describe("cronômetro e atividade", () => {
     expect(mesa.salas.buscar(mesa.codigo)!.ultimaAtividade).toBe(mesa.relogio.agora);
   });
 });
+
+/* ======================================================================
+   Fim da partida (tasks.md T037)
+   ====================================================================== */
+
+/** Joga a partida inteira: em cada rodada os jogadores chutam 0, 1, 2, 3 e votam no 1. */
+function jogarAteOFim(mesa: ReturnType<typeof montarMesa>) {
+  const sala = mesa.salas.buscar(mesa.codigo)!;
+  mesa.salas.comecar(mesa.anfitriao, {});
+  for (let rodada = 1; rodada <= sala.config.rodadas; rodada++) {
+    mesa.jogadores.forEach((c, i) => mesa.salas.chutar(c, { texto: String(i) }));
+    mesa.relogio.avancar(PAUSA_FIM_CHUTE_MS);
+    mesa.jogadores.forEach((c, i) => mesa.salas.votar(c, { id: i === 0 ? 2 : 1 }));
+    mesa.salas.revelarTrouxa(mesa.anfitriao, {});
+    avancar(mesa);
+    if (sala.fase === "placar") avancar(mesa);
+  }
+  expect(sala.fase).toBe("fim");
+  return sala;
+}
+
+describe("fim da partida e jogar de novo", () => {
+  it("só o anfitrião joga de novo, e só no fim", () => {
+    const mesa = montarMesa(4);
+    expect(mesa.salas.jogarDeNovo(mesa.anfitriao, {})).toEqual({ ok: false, erro: ERROS.foraDeFase });
+    jogarAteOFim(mesa);
+    expect(mesa.salas.jogarDeNovo(mesa.jogadores[1]!, {})).toEqual({ ok: false, erro: ERROS.soAnfitriao });
+  });
+
+  it("jogar de novo volta ao lobby com pontos e prêmios zerados (FR-029)", () => {
+    const mesa = montarMesa(4);
+    const sala = jogarAteOFim(mesa);
+    expect(sala.jogadores.some((j) => j.pontos > 0)).toBe(true);
+    expect(mesa.salas.jogarDeNovo(mesa.anfitriao, {})).toEqual({ ok: true });
+    expect(sala.fase).toBe("lobby");
+    expect(sala.rodada).toBeNull();
+    expect(sala.numeroRodada).toBe(0);
+    for (const j of sala.jogadores) expect([j.pontos, j.vezesTrouxa, j.votosCertos]).toEqual([0, 0, 0]);
+    expect(mesa.jogadores[2]!.ultimaFoto().fase).toBe("lobby");
+  });
+
+  it("depois de jogar de novo, a partida seguinte traz perguntas novas (FR-009a)", () => {
+    const mesa = montarMesa(4, { rodadas: 3 }, bancoFalso(10));
+    const sala = jogarAteOFim(mesa);
+    const primeira = sala.perguntasDaPartida.map((p) => p.id);
+    mesa.salas.jogarDeNovo(mesa.anfitriao, {});
+    mesa.salas.comecar(mesa.anfitriao, {});
+    const segunda = sala.perguntasDaPartida.map((p) => p.id);
+    expect(segunda.filter((id) => primeira.includes(id))).toEqual([]);
+  });
+
+  it("no lobby depois do fim, novos amigos podem entrar e o anfitrião muda as opções", () => {
+    const mesa = montarMesa(4);
+    jogarAteOFim(mesa);
+    mesa.salas.jogarDeNovo(mesa.anfitriao, {});
+    expect(salasDe(mesa).entrarSala(novoCanal(), { codigo: mesa.codigo, apelido: "Nova", boneco: "menina" }).ok).toBe(true);
+    expect(salasDe(mesa).configurar(mesa.anfitriao, { categoria: "gerais", rodadas: 10, criterio: "proporcao" })).toEqual({ ok: true });
+  });
+});
+
+const salasDe = (mesa: ReturnType<typeof montarMesa>) => mesa.salas;

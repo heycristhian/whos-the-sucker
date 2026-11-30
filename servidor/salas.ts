@@ -254,6 +254,7 @@ export class Salas {
     tratar(canal, "encerrarVotacao", (dados) => this.encerrarVotacao(canal, dados));
     tratar(canal, "revelarTrouxa", (dados) => this.revelarTrouxa(canal, dados));
     tratar(canal, "avancar", (dados) => this.avancar(canal, dados));
+    tratar(canal, "jogarDeNovo", (dados) => this.jogarDeNovo(canal, dados));
   }
 
   /* ---------- Pedidos da sala e do lobby (US2) ---------- */
@@ -435,6 +436,25 @@ export class Salas {
       sala.fase = sala.numeroRodada >= sala.config.rodadas ? "fim" : "placar";
       this.transmitir(sala);
     }
+    return { ok: true };
+  }
+
+  /**
+   * Fim da partida: volta todos ao lobby da mesma sala, com pontos e prêmios zerados (FR-029).
+   * As perguntas usadas continuam marcadas, para a próxima partida trazer outras (FR-009a).
+   */
+  jogarDeNovo(canal: Canal, _dados: unknown): Pedidos["jogarDeNovo"][1] {
+    const contexto = this.exigir(canal, { anfitriao: true, fases: ["fim"] });
+    if (typeof contexto === "string") return falha(contexto);
+    const { sala } = contexto;
+    for (const j of sala.jogadores) Object.assign(j, { pontos: 0, vezesTrouxa: 0, votosCertos: 0 });
+    sala.fase = "lobby";
+    sala.rodada = null;
+    sala.numeroRodada = 0;
+    sala.perguntasDaPartida = [];
+    sala.encerramentoChute = null;
+    this.tocar(sala);
+    this.transmitir(sala);
     return { ok: true };
   }
 

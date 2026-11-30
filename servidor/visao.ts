@@ -8,6 +8,7 @@
 import type {
   Colocado,
   Foto,
+  FotoFim,
   FotoRevelacao,
   JogadorVisivel,
   LinhaPlacar,
@@ -15,7 +16,7 @@ import type {
   Voce,
 } from "../compartilhado/mensagens.ts";
 import { MAX_JOGADORES, MIN_JOGADORES } from "../compartilhado/mensagens.ts";
-import { criterioAplicado } from "../compartilhado/regras.ts";
+import { classificar, criterioAplicado, premios } from "../compartilhado/regras.ts";
 import type { Rodada, Sala } from "./salas.ts";
 
 export function montarFoto(sala: Sala, token: string, agora: number): Foto {
@@ -103,17 +104,9 @@ function revelacao(sala: Sala, rodada: Rodada, pergunta: PerguntaVisivel): Omit<
   };
 }
 
-/** Posição de cada um: 1 + quantos têm mais pontos. Empatados dividem a posição. */
-function posicoes(sala: Sala): Colocado[] {
-  return sala.jogadores
-    .map((j) => ({ id: j.id, pontos: j.pontos }))
-    .map((j, _, todos) => ({ ...j, posicao: 1 + todos.filter((o) => o.pontos > j.pontos).length }))
-    .sort((a, b) => a.posicao - b.posicao || a.id - b.id);
-}
-
 function linhasDoPlacar(sala: Sala): LinhaPlacar[] {
   const rodada = sala.rodada;
-  return posicoes(sala).map(({ id, posicao, pontos }) => ({
+  return classificar(sala.jogadores).map(({ id, posicao, pontos }) => ({
     id,
     posicao,
     pontos,
@@ -122,8 +115,12 @@ function linhasDoPlacar(sala: Sala): LinhaPlacar[] {
   }));
 }
 
-// O pódio com os prêmios é completado na história do fim da partida (tasks.md T038 e T039).
-function classificacaoFinal(sala: Sala): { podio: Colocado[]; demais: Colocado[]; premios: [] } {
-  const todos = posicoes(sala);
-  return { podio: todos.filter((c) => c.posicao <= 3), demais: todos.filter((c) => c.posicao > 3), premios: [] };
+/** Pódio (1º a 3º, com empates), os demais em lista e os prêmios da noite (FR-027, FR-028). */
+function classificacaoFinal(sala: Sala): Pick<FotoFim, "podio" | "demais" | "premios"> {
+  const todos: Colocado[] = classificar(sala.jogadores);
+  return {
+    podio: todos.filter((c) => c.posicao <= 3),
+    demais: todos.filter((c) => c.posicao > 3),
+    premios: premios(sala.jogadores),
+  };
 }

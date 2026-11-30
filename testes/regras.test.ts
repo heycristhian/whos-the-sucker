@@ -1,7 +1,7 @@
 // Testes das regras de pontuação (tasks.md T020).
 // Exemplos da spec (US3 e casos de borda) e do data-model.md ("Regras de cálculo").
 import { describe, expect, it } from "vitest";
-import { distancia, lerChute, pontuarRodada, trouxas } from "../compartilhado/regras.ts";
+import { classificar, distancia, lerChute, pontuarRodada, premios, trouxas } from "../compartilhado/regras.ts";
 
 /* ---------- Ajudantes ---------- */
 
@@ -207,5 +207,66 @@ describe("lerChute", () => {
   it("recusa o que não é texto", () => {
     expect(lerChute(42 as never)).toEqual({ ok: false, erro: "chuteInvalido" });
     expect(lerChute(null as never)).toEqual({ ok: false, erro: "chuteInvalido" });
+  });
+});
+
+/* ---------- Fim da partida (tasks.md T036) ---------- */
+
+describe("classificar (FR-027)", () => {
+  const com = (...pontos: number[]) => pontos.map((p, i) => ({ id: i + 1, pontos: p }));
+
+  it("ordena por pontos, do maior para o menor", () => {
+    expect(classificar(com(3, 9, 5))).toEqual([
+      { id: 2, pontos: 9, posicao: 1 },
+      { id: 3, pontos: 5, posicao: 2 },
+      { id: 1, pontos: 3, posicao: 3 },
+    ]);
+  });
+
+  it("empatados dividem a posição e a seguinte é pulada (1º, 1º, 3º)", () => {
+    expect(classificar(com(7, 7, 4, 1)).map((c) => c.posicao)).toEqual([1, 1, 3, 4]);
+  });
+
+  it("mais de 3 empatados ficam todos na mesma posição", () => {
+    expect(classificar(com(5, 5, 5, 5, 2)).map((c) => c.posicao)).toEqual([1, 1, 1, 1, 5]);
+  });
+
+  it("empate no meio da tabela", () => {
+    expect(classificar(com(9, 4, 4, 1)).map((c) => c.posicao)).toEqual([1, 2, 2, 4]);
+  });
+
+  it("todos zerados empatam em 1º", () => {
+    expect(classificar(com(0, 0, 0, 0)).map((c) => c.posicao)).toEqual([1, 1, 1, 1]);
+  });
+
+  it("empatados aparecem na ordem de entrada (id)", () => {
+    expect(classificar(com(2, 8, 8)).map((c) => c.id)).toEqual([2, 3, 1]);
+  });
+});
+
+describe("premios (FR-028)", () => {
+  const jogadores = (...valores: [number, number][]) =>
+    valores.map(([vezesTrouxa, votosCertos], i) => ({ id: i + 1, vezesTrouxa, votosCertos }));
+
+  it("maior trouxa é quem foi trouxa mais vezes; detector, quem mais acertou votos", () => {
+    expect(premios(jogadores([3, 0], [1, 4], [0, 2]))).toEqual([
+      { tipo: "maiorTrouxa", ids: [1], quantidade: 3 },
+      { tipo: "detector", ids: [2], quantidade: 4 },
+    ]);
+  });
+
+  it("empatados recebem o prêmio juntos", () => {
+    expect(premios(jogadores([2, 1], [2, 1], [0, 0]))).toEqual([
+      { tipo: "maiorTrouxa", ids: [1, 2], quantidade: 2 },
+      { tipo: "detector", ids: [1, 2], quantidade: 1 },
+    ]);
+  });
+
+  it("ninguém acertou voto: não há detector", () => {
+    expect(premios(jogadores([1, 0], [0, 0]))).toEqual([{ tipo: "maiorTrouxa", ids: [1], quantidade: 1 }]);
+  });
+
+  it("ninguém foi trouxa (nenhum chute na partida): não há maior trouxa", () => {
+    expect(premios(jogadores([0, 0], [0, 0]))).toEqual([]);
   });
 });

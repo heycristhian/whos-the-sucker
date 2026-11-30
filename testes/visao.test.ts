@@ -6,7 +6,7 @@
 //   resposta certa 707707; chutes 101101 (J1), 202202 (J2), 303303 (J3); J4 não chuta.
 //   Diferença: o J1 passa mais longe e é o trouxa. Votos: J1→J2, J2→J1, J3→J1, J4→J3.
 import { describe, expect, it } from "vitest";
-import type { Foto, FotoTrouxa, FotoVotacao } from "../compartilhado/mensagens.ts";
+import type { Foto, FotoFim, FotoTrouxa, FotoVotacao } from "../compartilhado/mensagens.ts";
 import { DURACAO_CHUTE_MS, PAUSA_FIM_CHUTE_MS } from "../compartilhado/mensagens.ts";
 import { avancar, type CanalFalso, type Mesa, montarMesa } from "./apoio.ts";
 
@@ -209,5 +209,59 @@ describe("detalhes da foto", () => {
     irParaVotacao(mesa);
     mesa.salas.encerrarVotacao(mesa.anfitriao, {});
     expect(mesa.jogadores[0]!.ultimaFoto()).toMatchObject({ ehUltimaRodada: true });
+  });
+});
+
+/* ---------- Fim da partida (tasks.md T037) ---------- */
+
+describe("o fim guarda a surpresa", () => {
+  /** Leva até a revelação da última rodada (3 rodadas; chutes 0..3; votos no 1). */
+  function ateUltimaRevelacao() {
+    const { mesa, olhos } = mesaComEspectador(3);
+    const sala = mesa.salas.buscar(mesa.codigo)!;
+    mesa.salas.comecar(mesa.anfitriao, {});
+    for (let rodada = 1; rodada <= 3; rodada++) {
+      mesa.jogadores.forEach((c, i) => mesa.salas.chutar(c, { texto: String(i) }));
+      mesa.relogio.avancar(PAUSA_FIM_CHUTE_MS);
+      mesa.jogadores.forEach((c, i) => mesa.salas.votar(c, { id: i === 0 ? 2 : 1 }));
+      if (rodada < 3) {
+        mesa.salas.revelarTrouxa(mesa.anfitriao, {});
+        avancar(mesa);
+        avancar(mesa);
+      }
+    }
+    expect(sala.fase).toBe("revelacao");
+    return { mesa, olhos, sala };
+  }
+
+  it("na última rodada, revelação e trouxa não trazem totais de pontos", () => {
+    const { mesa, olhos } = ateUltimaRevelacao();
+    for (const { foto } of fotosDe(olhos)) expect(JSON.stringify(foto)).not.toContain('"pontos"');
+    mesa.salas.revelarTrouxa(mesa.anfitriao, {});
+    for (const { foto } of fotosDe(olhos)) {
+      expect(foto.fase).toBe("trouxa");
+      expect(JSON.stringify(foto)).not.toContain('"pontos"');
+    }
+  });
+
+  it("depois do trouxa da última rodada vem o fim, com pódio, demais e prêmios", () => {
+    const { mesa, olhos, sala } = ateUltimaRevelacao();
+    mesa.salas.revelarTrouxa(mesa.anfitriao, {});
+    avancar(mesa);
+    for (const { foto } of fotosDe(olhos)) {
+      conferirCampos(foto);
+      semTokens(mesa, foto);
+      const fim = foto as FotoFim;
+      expect(fim.fase).toBe("fim");
+      expect([...fim.podio, ...fim.demais].map((c) => c.id).sort()).toEqual([1, 2, 3, 4]);
+      expect(fim.podio.every((c) => c.posicao <= 3)).toBe(true);
+      expect(fim.demais.every((c) => c.posicao > 3)).toBe(true);
+    }
+    // Chutes 0..3 com resposta 707707: o 4 é sempre o mais perto e o 1 é sempre o trouxa.
+    const fim = olhos.j1.ultimaFoto() as FotoFim;
+    expect(fim.podio[0]).toMatchObject({ id: 4, posicao: 1 });
+    expect(fim.premios).toContainEqual({ tipo: "maiorTrouxa", ids: [1], quantidade: 3 });
+    expect(fim.premios).toContainEqual({ tipo: "detector", ids: [2, 3, 4], quantidade: 3 });
+    expect(sala.jogadores.find((j) => j.id === 4)!.pontos).toBe(fim.podio[0]!.pontos);
   });
 });

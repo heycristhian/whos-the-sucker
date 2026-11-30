@@ -5,6 +5,7 @@
 <script lang="ts">
   import { jogo } from "./conexao.svelte.ts";
   import Chute from "./telas/Chute.svelte";
+  import Fim from "./telas/Fim.svelte";
   import Inicio from "./telas/Inicio.svelte";
   import Lobby from "./telas/Lobby.svelte";
   import Placar from "./telas/Placar.svelte";
@@ -43,11 +44,8 @@
     <Revelacao foto={jogo.foto} />
   {:else if jogo.foto.fase === "placar"}
     <Placar foto={jogo.foto} />
-  {:else}
-    <!-- O pódio entra na próxima etapa (tasks.md T040 e T041). -->
-    <section class="tela">
-      <p class="caixa destaque">Fim da partida! O pódio aparece na próxima versão.</p>
-    </section>
+  {:else if jogo.foto.fase === "fim"}
+    <Fim foto={jogo.foto} />
   {/if}
 </main>
 

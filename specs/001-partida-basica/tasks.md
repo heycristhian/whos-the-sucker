@@ -140,15 +140,15 @@ reinício
 
 ### Tests for User Story 4
 
-- [ ] T036 [P] [US4] Acrescentar em `testes/regras.test.ts` os casos de `classificar` e `premios`: empates divididos (1º, 1º, 3º), mais de 3 na mesma posição, prêmio empatado e prêmio ausente quando o máximo é zero
-- [ ] T037 [P] [US4] Acrescentar em `testes/salas.test.ts` e `testes/visao.test.ts`: última rodada sem placar nem totais antes de `fim`, e `jogarDeNovo` voltando ao lobby com pontos e prêmios zerados e perguntas usadas mantidas
+- [X] T036 [P] [US4] Acrescentar em `testes/regras.test.ts` os casos de `classificar` e `premios`: empates divididos (1º, 1º, 3º), mais de 3 na mesma posição, prêmio empatado e prêmio ausente quando o máximo é zero
+- [X] T037 [P] [US4] Acrescentar em `testes/salas.test.ts` e `testes/visao.test.ts`: última rodada sem placar nem totais antes de `fim`, e `jogarDeNovo` voltando ao lobby com pontos e prêmios zerados e perguntas usadas mantidas
 
 ### Implementation for User Story 4
 
-- [ ] T038 [US4] Implementar `classificar` e `premios` em `compartilhado/regras.ts`
-- [ ] T039 [US4] Implementar a fase `fim` e o evento `jogarDeNovo` em `servidor/salas.ts` e a foto de `fim` em `servidor/visao.ts` (data-model.md: `Jogador.pontos`, `Jogador.vezesTrouxa`, `Jogador.votosCertos`, `Sala.perguntasUsadas`)
-- [ ] T040 [P] [US4] Criar `cliente/src/componentes/Podio.svelte`: 3º, 2º e 1º nessa ordem, medalhas, coroa, empatados no mesmo degrau e animação pulável com um toque
-- [ ] T041 [US4] Criar `cliente/src/telas/Fim.svelte` (pódio, demais em lista, "Maior trouxa da noite", "Detector de trouxas", jogar de novo) e ligá-la em `cliente/src/App.svelte`
+- [X] T038 [US4] Implementar `classificar` e `premios` em `compartilhado/regras.ts`
+- [X] T039 [US4] Implementar a fase `fim` e o evento `jogarDeNovo` em `servidor/salas.ts` e a foto de `fim` em `servidor/visao.ts` (data-model.md: `Jogador.pontos`, `Jogador.vezesTrouxa`, `Jogador.votosCertos`, `Sala.perguntasUsadas`)
+- [X] T040 [P] [US4] Criar `cliente/src/componentes/Podio.svelte`: 3º, 2º e 1º nessa ordem, medalhas, coroa, empatados no mesmo degrau e animação pulável com um toque
+- [X] T041 [US4] Criar `cliente/src/telas/Fim.svelte` (pódio, demais em lista, "Maior trouxa da noite", "Detector de trouxas", jogar de novo) e ligá-la em `cliente/src/App.svelte`
 
 **Checkpoint**: partida completa do lobby ao pódio
 

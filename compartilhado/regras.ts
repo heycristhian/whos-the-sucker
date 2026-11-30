@@ -3,7 +3,7 @@
 //
 // Funções puras: recebem dados e devolvem resultado, sem rede, tela ou relógio.
 // Por isso são fáceis de testar (testes/regras.test.ts), como pede a constituição.
-import type { CodigoErro, Criterio, Motivo, Pergunta } from "./mensagens.ts";
+import type { CodigoErro, Criterio, Motivo, Pergunta, Premio } from "./mensagens.ts";
 
 /** O que as regras precisam saber da pergunta (data-model.md: Pergunta.certa, Pergunta.ano). */
 export type PerguntaDaConta = Pick<Pergunta, "certa" | "ano">;
@@ -106,4 +106,33 @@ export function lerChute(texto: unknown): ChuteLido {
   if (COM_MILHAR.test(limpo)) return { ok: false, erro: "chuteComMilhar" };
   if (!NUMERO.test(limpo) || limpo.replace(/\D/g, "").length > MAX_DIGITOS) return { ok: false, erro: "chuteInvalido" };
   return { ok: true, valor: Number(limpo.replace(",", ".")) };
+}
+
+/* ---------- Fim da partida ---------- */
+
+/**
+ * Classificação por pontos (FR-027). Posição = 1 + quantos têm mais pontos:
+ * empatados dividem a posição e a seguinte é pulada (1º, 1º, 3º). Empatados ficam na ordem de entrada.
+ */
+export function classificar<T extends { id: number; pontos: number }>(jogadores: readonly T[]): (Pick<T, "id" | "pontos"> & { posicao: number })[] {
+  return jogadores
+    .map((j) => ({ id: j.id, pontos: j.pontos, posicao: 1 + jogadores.filter((o) => o.pontos > j.pontos).length }))
+    .sort((a, b) => a.posicao - b.posicao || a.id - b.id);
+}
+
+/**
+ * Prêmios da noite (FR-028): "Maior trouxa" (quem foi trouxa mais vezes) e "Detector de trouxas"
+ * (quem mais acertou votos). Empatados ganham juntos. Sem ninguém com pelo menos 1, o prêmio não aparece.
+ */
+export function premios(jogadores: readonly { id: number; vezesTrouxa: number; votosCertos: number }[]): Premio[] {
+  const lista: Premio[] = [];
+  const campos = [["maiorTrouxa", "vezesTrouxa"], ["detector", "votosCertos"]] as const;
+  for (const [tipo, campo] of campos) {
+    const quantidade = Math.max(0, ...jogadores.map((j) => j[campo]));
+    if (quantidade > 0) {
+      const ids = jogadores.filter((j) => j[campo] === quantidade).map((j) => j.id).sort((a, b) => a - b);
+      lista.push({ tipo, ids, quantidade });
+    }
+  }
+  return lista;
 }
