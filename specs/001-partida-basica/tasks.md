@@ -27,11 +27,11 @@ código de interface" do plan.md. A pasta `prototipo/` é só referência e não
 
 **Purpose**: criar o projeto e os comandos
 
-- [ ] T001 Criar `package.json` (type module, engines Node >=24) com socket.io, socket.io-client, svelte, vite, @sveltejs/vite-plugin-svelte, sirv, typescript ~6.0, svelte-check, vitest, @types/node e @fontsource/luckiest-guy, nas versões do research.md, e os scripts `dev` (`node --watch servidor/index.ts`), `build` (`vite build`), `start` (`node servidor/index.ts --producao`), `test` (`vitest run`) e `check` (`svelte-check` e `tsc --noEmit`); rodar `npm install`
-- [ ] T002 [P] Criar `tsconfig.json` com as opções do research.md §1 e `svelte.config.js`
-- [ ] T003 [P] Criar `.gitignore` com `node_modules/`, `dist/`, `.env` e `.claude/settings.local.json`
-- [ ] T004 [P] Criar `vite.config.ts` com raiz `cliente/`, saída em `dist/`, `server.fs.allow` restrito a `cliente/`, `compartilhado/` e `node_modules/` (research.md §8) e a configuração do Vitest apontando para `testes/` na raiz do projeto
-- [ ] T005 [P] Criar `cliente/index.html` (lang pt-BR, viewport de celular), `cliente/src/main.ts` e um `cliente/src/App.svelte` mínimo
+- [X] T001 Criar `package.json` (type module, engines Node >=24) com socket.io, socket.io-client, svelte, vite, @sveltejs/vite-plugin-svelte, sirv, typescript ~6.0, svelte-check, vitest, @types/node e @fontsource/luckiest-guy, nas versões do research.md, e os scripts `dev` (`node --watch servidor/index.ts`), `build` (`vite build`), `start` (`node servidor/index.ts --producao`), `test` (`vitest run`) e `check` (`svelte-check` e `tsc --noEmit`); rodar `npm install`
+- [X] T002 [P] Criar `tsconfig.json` com as opções do research.md §1 e `svelte.config.js`
+- [X] T003 [P] Criar `.gitignore` com `node_modules/`, `dist/`, `.env` e `.claude/settings.local.json`
+- [X] T004 [P] Criar `vite.config.ts` com raiz `cliente/`, saída em `dist/`, `server.fs.allow` restrito a `cliente/`, `compartilhado/` e `node_modules/` (research.md §8) e a configuração do Vitest apontando para `testes/` na raiz do projeto
+- [X] T005 [P] Criar `cliente/index.html` (lang pt-BR, viewport de celular), `cliente/src/main.ts` e um `cliente/src/App.svelte` mínimo
 
 ---
 
