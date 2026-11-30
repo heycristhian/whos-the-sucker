@@ -19,6 +19,7 @@ export function montarFoto(sala: Sala, token: string, agora: number): Foto {
 
   switch (sala.fase) {
     case "lobby": {
+      // Começar exige de 4 a 16 jogadores; o anfitrião espectador não conta (FR-007).
       const total = sala.jogadores.length;
       return { ...base, fase: "lobby", podeComecar: total >= MIN_JOGADORES && total <= MAX_JOGADORES };
     }

@@ -15,8 +15,19 @@ import type {
   Resposta,
   ServidorParaCliente,
 } from "../compartilhado/mensagens.ts";
-import { ERROS } from "../compartilhado/mensagens.ts";
+import {
+  BONECOS,
+  CATEGORIAS,
+  CRITERIOS,
+  ERROS,
+  MAX_APELIDO,
+  MAX_JOGADORES,
+  OPCOES_RODADAS,
+} from "../compartilhado/mensagens.ts";
 import { montarFoto } from "./visao.ts";
+
+/** Sala sem nenhuma atividade por este tempo é apagada (FR-006a). */
+export const TEMPO_MAXIMO_PARADA_MS = 60 * 60 * 1000;
 
 /* ---------- Modelo (data-model.md) ---------- */
 
@@ -188,14 +199,160 @@ export class Salas {
     this.salas.delete(sala.codigo);
   }
 
+  /** Envia a foto só para uma conexão (quem acabou de retomar). */
+  #enviarPara(canal: Canal, sala: Sala, token: string): void {
+    canal.emit("estado", montarFoto(sala, token, this.agora()));
+  }
+
+  /** Apaga as salas sem atividade há 1 hora ou mais (FR-006a). */
+  limparParadas(): void {
+    const agora = this.agora();
+    for (const sala of [...this.salas.values()]) {
+      if (agora - sala.ultimaAtividade >= TEMPO_MAXIMO_PARADA_MS) this.encerrar(sala);
+    }
+  }
+
   /**
    * Prepara uma conexão nova. Cada pedido é atendido por `tratar`, que
    * garante uma resposta mesmo quando os dados chegam errados.
    */
   atender(canal: CanalComPedidos): void {
     canal.on("disconnect", () => this.desligar(canal));
-    // Os pedidos do jogo entram aqui nas próximas fases (tasks.md T014 em diante).
+    tratar(canal, "criarSala", (dados) => this.criarSala(canal, dados));
+    tratar(canal, "entrarSala", (dados) => this.entrarSala(canal, dados));
+    tratar(canal, "retomar", (dados) => this.retomar(canal, dados));
+    tratar(canal, "configurar", (dados) => this.configurar(canal, dados));
   }
+
+  /* ---------- Pedidos da sala e do lobby (US2) ---------- */
+  // Os dados chegam da rede: são `unknown` até serem conferidos.
+
+  criarSala(canal: Canal, dados: unknown): Pedidos["criarSala"][1] {
+    if (!ehObjeto(dados)) return falha("pedidoInvalido");
+    const bruto = dados.config;
+    const config = lerConfig(bruto);
+    if (!config || !ehObjeto(bruto) || !ehBooleano(bruto.anfitriaoJoga)) return falha("pedidoInvalido");
+    const anfitriaoJoga = bruto.anfitriaoJoga;
+
+    let apelido: string | null = null;
+    let boneco: Boneco | null = null;
+    if (anfitriaoJoga) {
+      apelido = lerApelido(dados.apelido);
+      if (!apelido) return falha("apelidoInvalido");
+      boneco = lerBoneco(dados.boneco);
+      if (!boneco) return falha("pedidoInvalido");
+    }
+
+    const token = gerarToken();
+    const sala = this.novaSala({ ...config, anfitriaoJoga }, token);
+    if (apelido && boneco) this.#adicionarJogador(sala, token, apelido, boneco);
+    this.ligar(canal, sala, token);
+    this.transmitir(sala);
+    return { ok: true, codigo: sala.codigo, token };
+  }
+
+  entrarSala(canal: Canal, dados: unknown): Pedidos["entrarSala"][1] {
+    if (!ehObjeto(dados)) return falha("pedidoInvalido");
+    const sala = typeof dados.codigo === "string" ? this.buscar(dados.codigo) : undefined;
+    if (!sala) return falha("salaInexistente");
+    if (sala.fase !== "lobby") return falha("partidaEmAndamento");
+    if (sala.jogadores.length >= MAX_JOGADORES) return falha("salaCheia");
+
+    const apelido = lerApelido(dados.apelido);
+    if (!apelido) return falha("apelidoInvalido");
+    const igual = (outro: string) => outro.toLocaleLowerCase("pt-BR") === apelido.toLocaleLowerCase("pt-BR");
+    if (sala.jogadores.some((j) => igual(j.apelido))) return falha("apelidoRepetido");
+    const boneco = lerBoneco(dados.boneco);
+    if (!boneco) return falha("pedidoInvalido");
+
+    const token = gerarToken();
+    this.#adicionarJogador(sala, token, apelido, boneco);
+    this.ligar(canal, sala, token);
+    this.tocar(sala);
+    this.transmitir(sala);
+    return { ok: true, codigo: sala.codigo, token };
+  }
+
+  /** Volta ao mesmo lugar depois que a conexão caiu ou a página recarregou (research.md §5). */
+  retomar(canal: Canal, dados: unknown): Pedidos["retomar"][1] {
+    if (!ehObjeto(dados) || typeof dados.codigo !== "string" || typeof dados.token !== "string") {
+      return falha("pedidoInvalido");
+    }
+    const sala = this.buscar(dados.codigo);
+    if (!sala) return falha("salaInexistente");
+    const token = dados.token;
+    const temLugar = token === sala.anfitriaoToken || sala.jogadores.some((j) => j.token === token);
+    if (!temLugar) return falha("semSala");
+
+    this.ligar(canal, sala, token);
+    this.tocar(sala);
+    this.#enviarPara(canal, sala, token);
+    return { ok: true };
+  }
+
+  configurar(canal: Canal, dados: unknown): Pedidos["configurar"][1] {
+    const contexto = this.exigir(canal, { anfitriao: true, fases: ["lobby"] });
+    if (typeof contexto === "string") return falha(contexto);
+    const config = lerConfig(dados);
+    if (!config) return falha("pedidoInvalido");
+
+    const { sala } = contexto;
+    sala.config = { ...config, anfitriaoJoga: sala.config.anfitriaoJoga };
+    this.tocar(sala);
+    this.transmitir(sala);
+    return { ok: true };
+  }
+
+  #adicionarJogador(sala: Sala, token: string, apelido: string, boneco: Boneco): Jogador {
+    const jogador: Jogador = {
+      id: sala.proximoId++,
+      token,
+      apelido,
+      boneco,
+      pontos: 0,
+      vezesTrouxa: 0,
+      votosCertos: 0,
+    };
+    sala.jogadores.push(jogador);
+    return jogador;
+  }
+}
+
+/* ---------- Conferência dos dados que chegam da rede ---------- */
+
+function ehObjeto(valor: unknown): valor is Record<string, unknown> {
+  return typeof valor === "object" && valor !== null && !Array.isArray(valor);
+}
+
+function ehBooleano(valor: unknown): valor is boolean {
+  return typeof valor === "boolean";
+}
+
+function umDe<T>(opcoes: readonly T[], valor: unknown): valor is T {
+  return opcoes.includes(valor as T);
+}
+
+/** Categoria, rodadas e critério válidos (data-model.md: Config). */
+function lerConfig(valor: unknown): Omit<Config, "anfitriaoJoga"> | null {
+  if (!ehObjeto(valor)) return null;
+  const { categoria, rodadas, criterio } = valor;
+  if (!umDe(CATEGORIAS, categoria) || !umDe(OPCOES_RODADAS, rodadas) || !umDe(CRITERIOS, criterio)) return null;
+  return { categoria, rodadas, criterio };
+}
+
+/** Apelido de 1 a 8 caracteres, sem espaços nas pontas (data-model.md: Jogador.apelido). */
+function lerApelido(valor: unknown): string | null {
+  if (typeof valor !== "string") return null;
+  const apelido = valor.trim().replace(/\s+/g, " ");
+  // Conta letras de verdade: "ç" e emojis valem um caractere cada.
+  const tamanho = [...new Intl.Segmenter("pt-BR").segment(apelido)].length;
+  if (tamanho < 1 || tamanho > MAX_APELIDO) return null;
+  if (/[\p{Cc}\p{Cf}]/u.test(apelido)) return null; // caracteres invisíveis ou de controle
+  return apelido;
+}
+
+function lerBoneco(valor: unknown): Boneco | null {
+  return umDe(BONECOS, valor) ? valor : null;
 }
 
 /* ---------- Ajudantes para tratar pedidos ---------- */

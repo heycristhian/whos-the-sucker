@@ -96,7 +96,7 @@ cliente/
     ├── formato.ts       # como os números aparecem na tela
     ├── estilos.css
     ├── telas/           # Inicio, Lobby, Chute, Votacao, Revelacao, Placar, Fim, Espectador
-    └── componentes/     # Boneco, Mesa, Bomba, CenaTrouxa, Podio
+    └── componentes/     # Boneco, EscolhaBoneco, Opcoes, Mesa, Bomba, CenaTrouxa, Podio
 
 testes/
 ├── regras.test.ts

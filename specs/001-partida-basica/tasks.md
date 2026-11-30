@@ -62,16 +62,16 @@ lobby de todos; começar só com 4 ou mais
 
 ### Tests for User Story 2
 
-- [ ] T013 [P] [US2] Escrever `testes/salas.test.ts` para criação, entrada e lobby: código único, apelido inválido ou repetido, sala inexistente, 17º jogador recusado, espectador fora do limite, começar com menos de 4 recusado, entrada com partida em andamento recusada, `retomar` devolvendo o mesmo lugar (e recusando token errado) e sala apagada após 1 h parada (com relógio falso)
+- [X] T013 [P] [US2] Escrever `testes/salas.test.ts` para criação, entrada e lobby: código único, apelido inválido ou repetido, sala inexistente, 17º jogador recusado, espectador fora do limite, começar só liberado com 4 ou mais (`podeComecar`; a recusa do pedido `comecar` fica na T024), entrada com partida em andamento recusada, `retomar` devolvendo o mesmo lugar (e recusando token errado) e sala apagada após 1 h parada (com relógio falso)
 
 ### Implementation for User Story 2
 
-- [ ] T014 [US2] Implementar em `servidor/salas.ts` os eventos `criarSala`, `entrarSala`, `retomar` e `configurar`, validando tipo e formato de tudo o que chega, conforme data-model.md: `Sala.codigo`, `Sala.config`, `Sala.jogadores`, `Config.categoria`, `Config.rodadas`, `Config.criterio`, `Config.anfitriaoJoga`, `Jogador.apelido`, `Jogador.boneco`
-- [ ] T015 [US2] Implementar em `servidor/salas.ts` a limpeza periódica de salas paradas, com o evento `salaEncerrada` (data-model.md: `Sala.ultimaAtividade`)
-- [ ] T016 [US2] Acrescentar em `servidor/visao.ts` os campos da fase `lobby`
-- [ ] T017 [US2] Criar `cliente/src/telas/Inicio.svelte`: criar sala (categoria, rodadas, critério com explicação e exemplos, jogar ou "Só assistir" com o aviso da TV) e entrar (código, apelido, boneco); com `?sala=ABCD` pede só apelido e boneco; mostrar os erros em português
-- [ ] T018 [US2] Criar `cliente/src/telas/Lobby.svelte`: código, link como texto selecionável, botão copiar só quando `navigator.clipboard` existir, lista de jogadores, opções editáveis pelo anfitrião e botão começar habilitado conforme `podeComecar`
-- [ ] T019 [US2] Ligar `Inicio` e `Lobby` em `cliente/src/App.svelte`, incluindo o aviso de sala encerrada
+- [X] T014 [US2] Implementar em `servidor/salas.ts` os eventos `criarSala`, `entrarSala`, `retomar` e `configurar`, validando tipo e formato de tudo o que chega, conforme data-model.md: `Sala.codigo`, `Sala.config`, `Sala.jogadores`, `Config.categoria`, `Config.rodadas`, `Config.criterio`, `Config.anfitriaoJoga`, `Jogador.apelido`, `Jogador.boneco`
+- [X] T015 [US2] Implementar em `servidor/salas.ts` a limpeza periódica de salas paradas, com o evento `salaEncerrada` (data-model.md: `Sala.ultimaAtividade`)
+- [X] T016 [US2] Acrescentar em `servidor/visao.ts` os campos da fase `lobby`
+- [X] T017 [US2] Criar `cliente/src/telas/Inicio.svelte`: criar sala (categoria, rodadas, critério com explicação e exemplos, jogar ou "Só assistir" com o aviso da TV) e entrar (código, apelido, boneco); com `?sala=ABCD` pede só apelido e boneco; mostrar os erros em português
+- [X] T018 [US2] Criar `cliente/src/telas/Lobby.svelte`: código, link como texto selecionável, botão copiar só quando `navigator.clipboard` existir, lista de jogadores, opções editáveis pelo anfitrião e botão começar habilitado conforme `podeComecar`
+- [X] T019 [US2] Ligar `Inicio` e `Lobby` em `cliente/src/App.svelte`, incluindo o aviso de sala encerrada
 
 **Checkpoint**: sala e lobby funcionando em várias abas
 
@@ -109,7 +109,7 @@ lobby de todos; começar só com 4 ou mais
 
 - [ ] T022 [P] [US1] Escrever `testes/perguntas.test.ts`: recusa pergunta sem algum campo ou com `certa` ≤ 0 ou `fonte` que não seja URL, ids únicos, pelo menos 15 perguntas com algumas de ano, sorteio sem repetir na partida e recomeço do baralho entre partidas
 - [ ] T023 [P] [US1] Escrever `testes/visao.test.ts`: para cada fase e para jogador, anfitrião e espectador, conferir que a foto não contém nada da tabela "O que nunca sai antes da hora" de `contracts/mensagens.md` e que os chutes anônimos vêm ordenados por valor
-- [ ] T024 [US1] Acrescentar em `testes/salas.test.ts` as transições de fase do data-model.md: fim do chute por todos ou por 30 s, pausa de 2,5 s sem aceitar chute, rodada sem nenhum chute indo da revelação ao placar ou ao fim, `retomar` no meio da partida, sem troca de chute ou voto, sem voto em si, anfitrião sem como encerrar o chute, encerrar votação, pontos somados uma única vez e ação fora de fase recusada
+- [ ] T024 [US1] Acrescentar em `testes/salas.test.ts` as transições de fase do data-model.md: `comecar` recusado com menos de 4 jogadores, fim do chute por todos ou por 30 s, pausa de 2,5 s sem aceitar chute, rodada sem nenhum chute indo da revelação ao placar ou ao fim, `retomar` no meio da partida, sem troca de chute ou voto, sem voto em si, anfitrião sem como encerrar o chute, encerrar votação, pontos somados uma única vez e ação fora de fase recusada
 
 ### Implementation for User Story 1
 

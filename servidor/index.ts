@@ -48,6 +48,9 @@ const io = new Server<ClienteParaServidor, ServidorParaCliente>(http, {
 const salas = new Salas();
 io.on("connection", (socket) => salas.atender(socket));
 
+// A cada minuto, apaga as salas paradas há 1 hora (FR-006a).
+setInterval(() => salas.limparParadas(), 60_000).unref();
+
 /** Endereços IPv4 desta máquina na rede local, para abrir nos celulares. */
 function enderecosNaRede(): string[] {
   return Object.values(networkInterfaces())
