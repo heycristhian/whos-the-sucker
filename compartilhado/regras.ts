@@ -25,6 +25,11 @@ function arredondar(valor: number): number {
   return Number.isFinite(valor) ? Number(valor.toFixed(9)) : valor;
 }
 
+/** O critério que vale nesta pergunta: ano (ou resposta zero) usa sempre a diferença. */
+export function criterioAplicado(pergunta: PerguntaDaConta, criterio: Criterio): Criterio {
+  return criterio === "proporcao" && !pergunta.ano && pergunta.certa > 0 ? "proporcao" : "diferenca";
+}
+
 /**
  * Quão longe o chute ficou da resposta certa (FR-021).
  * - diferença: quanto faltou ou sobrou;
@@ -32,8 +37,7 @@ function arredondar(valor: number): number {
  * Pergunta de ano usa sempre a diferença. Resposta zero também, porque não há proporção.
  */
 export function distancia(chute: number, pergunta: PerguntaDaConta, criterio: Criterio): number {
-  const usaProporcao = criterio === "proporcao" && !pergunta.ano && pergunta.certa > 0;
-  if (!usaProporcao) return arredondar(Math.abs(chute - pergunta.certa));
+  if (criterioAplicado(pergunta, criterio) === "diferenca") return arredondar(Math.abs(chute - pergunta.certa));
   if (chute <= 0) return Infinity;
   return arredondar(Math.max(chute / pergunta.certa, pergunta.certa / chute));
 }

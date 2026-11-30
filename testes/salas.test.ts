@@ -1,9 +1,10 @@
 // Testes da sala e do lobby (tasks.md T013).
 // Os pedidos são chamados direto na classe Salas, com conexões falsas no lugar do Socket.IO.
 import { beforeEach, describe, expect, it } from "vitest";
-import type { Config, Foto, FotoLobby } from "../compartilhado/mensagens.ts";
-import { ERROS } from "../compartilhado/mensagens.ts";
+import type { Config, Foto, FotoChute, FotoLobby, FotoRevelacao, FotoVotacao } from "../compartilhado/mensagens.ts";
+import { DURACAO_CHUTE_MS, ERROS, PAUSA_FIM_CHUTE_MS } from "../compartilhado/mensagens.ts";
 import { type Canal, gerarCodigo, Salas } from "../servidor/salas.ts";
+import { montarMesa } from "./apoio.ts";
 
 /* ---------- Ajudantes ---------- */
 
@@ -45,7 +46,7 @@ let salas: Salas;
 
 beforeEach(() => {
   agora = 1_000_000;
-  salas = new Salas(() => agora);
+  salas = new Salas({ agora: () => agora });
 });
 
 /** Cria uma sala com o anfitrião jogando e devolve o código e a conexão dele. */
@@ -308,5 +309,292 @@ describe("sala parada por 1 hora (FR-006a)", () => {
     salas.limparParadas();
     expect(gerarCodigo((c) => salas.salas.has(c))).toHaveLength(4);
     expect(salas.salas.has(codigo)).toBe(false);
+  });
+});
+
+/* ======================================================================
+   Rodada (tasks.md T024): fases, cronômetro, chutes, votos e pontos.
+   ====================================================================== */
+
+describe("começar a partida", () => {
+  it("recusa com menos de 4 jogadores", () => {
+    const mesa = montarMesa(3);
+    expect(mesa.salas.comecar(mesa.anfitriao, {})).toEqual({ ok: false, erro: ERROS.poucosJogadores });
+    expect(mesa.salas.buscar(mesa.codigo)!.fase).toBe("lobby");
+  });
+
+  it("só o anfitrião começa", () => {
+    const mesa = montarMesa(4);
+    expect(mesa.salas.comecar(mesa.jogadores[1]!, {})).toEqual({ ok: false, erro: ERROS.soAnfitriao });
+  });
+
+  it("abre a rodada 1 com a pergunta e o cronômetro", () => {
+    const mesa = montarMesa(4);
+    expect(mesa.salas.comecar(mesa.anfitriao, {})).toEqual({ ok: true });
+    const foto = mesa.jogadores[2]!.ultimaFoto() as FotoChute;
+    expect(foto.fase).toBe("chute");
+    expect(foto.numeroRodada).toBe(1);
+    expect(foto.totalRodadas).toBe(3);
+    expect(foto.restanteMs).toBe(DURACAO_CHUTE_MS);
+    expect(foto.encerramento).toBeNull();
+  });
+
+  it("não começa duas vezes", () => {
+    const mesa = montarMesa(4);
+    mesa.salas.comecar(mesa.anfitriao, {});
+    expect(mesa.salas.comecar(mesa.anfitriao, {})).toEqual({ ok: false, erro: ERROS.foraDeFase });
+  });
+});
+
+describe("fase de chute", () => {
+  function emChute(total = 4) {
+    const mesa = montarMesa(total);
+    mesa.salas.comecar(mesa.anfitriao, {});
+    return mesa;
+  }
+
+  it("aceita um chute por jogador, sem troca", () => {
+    const mesa = emChute();
+    const [j1] = mesa.jogadores;
+    expect(mesa.salas.chutar(j1!, { texto: "4,5" })).toEqual({ ok: true });
+    expect(mesa.salas.chutar(j1!, { texto: "10" })).toEqual({ ok: false, erro: ERROS.jaEnviado });
+    expect((j1!.ultimaFoto() as FotoChute).seuChute).toBe(4.5);
+  });
+
+  it("recusa chute inválido ou com ponto de milhar, sem gastar a vez", () => {
+    const mesa = emChute();
+    const [j1] = mesa.jogadores;
+    expect(mesa.salas.chutar(j1!, { texto: "abc" })).toEqual({ ok: false, erro: ERROS.chuteInvalido });
+    expect(mesa.salas.chutar(j1!, { texto: "1.500" })).toEqual({ ok: false, erro: ERROS.chuteComMilhar });
+    expect(mesa.salas.chutar(j1!, { texto: "1500" })).toEqual({ ok: true });
+  });
+
+  it("todos chutaram: a contagem para, há a pausa de 2,5 s e só então a votação", () => {
+    const mesa = emChute();
+    mesa.relogio.avancar(5_000);
+    mesa.jogadores.forEach((c, i) => mesa.salas.chutar(c, { texto: String(i + 1) }));
+    const foto = mesa.jogadores[0]!.ultimaFoto() as FotoChute;
+    expect(foto.fase).toBe("chute");
+    expect(foto.encerramento).toBe("todos");
+    expect(foto.restanteMs).toBe(25_000); // congelado onde parou
+
+    mesa.relogio.avancar(PAUSA_FIM_CHUTE_MS - 1);
+    expect(mesa.salas.buscar(mesa.codigo)!.fase).toBe("chute");
+    mesa.relogio.avancar(1);
+    expect(mesa.salas.buscar(mesa.codigo)!.fase).toBe("votacao");
+  });
+
+  it("o tempo acaba aos 30 s, com a pausa antes da votação", () => {
+    const mesa = emChute();
+    mesa.salas.chutar(mesa.jogadores[0]!, { texto: "1" });
+    mesa.relogio.avancar(DURACAO_CHUTE_MS);
+    const foto = mesa.jogadores[1]!.ultimaFoto() as FotoChute;
+    expect(foto.encerramento).toBe("tempo");
+    expect(foto.restanteMs).toBe(0);
+    mesa.relogio.avancar(PAUSA_FIM_CHUTE_MS);
+    expect(mesa.salas.buscar(mesa.codigo)!.fase).toBe("votacao");
+  });
+
+  it("durante a pausa, ninguém chuta mais", () => {
+    const mesa = emChute();
+    mesa.relogio.avancar(DURACAO_CHUTE_MS);
+    expect(mesa.salas.chutar(mesa.jogadores[0]!, { texto: "1" })).toEqual({ ok: false, erro: ERROS.foraDeFase });
+  });
+
+  it("o anfitrião não tem como encerrar o chute antes da hora", () => {
+    const mesa = emChute();
+    for (const pedido of ["encerrarVotacao", "revelarTrouxa", "avancar"] as const) {
+      expect(mesa.salas[pedido](mesa.anfitriao, {})).toEqual({ ok: false, erro: ERROS.foraDeFase });
+    }
+    expect(mesa.salas.buscar(mesa.codigo)!.fase).toBe("chute");
+  });
+
+  it("o anfitrião que só assiste não chuta", () => {
+    const mesa = montarMesa(4, { anfitriaoJoga: false });
+    mesa.salas.comecar(mesa.anfitriao, {});
+    expect(mesa.salas.chutar(mesa.anfitriao, { texto: "1" })).toEqual({ ok: false, erro: ERROS.foraDeFase });
+  });
+
+  it("votar durante o chute é recusado", () => {
+    const mesa = emChute();
+    expect(mesa.salas.votar(mesa.jogadores[0]!, { id: 2 })).toEqual({ ok: false, erro: ERROS.foraDeFase });
+  });
+});
+
+/** Leva a mesa até a votação com os chutes dados (null = não chutou). */
+function ateVotacao(mesa: ReturnType<typeof montarMesa>, chutes: (string | null)[]) {
+  mesa.salas.comecar(mesa.anfitriao, {});
+  chutes.forEach((texto, i) => {
+    if (texto !== null) mesa.salas.chutar(mesa.jogadores[i]!, { texto });
+  });
+  mesa.relogio.avancar(DURACAO_CHUTE_MS + PAUSA_FIM_CHUTE_MS);
+  expect(mesa.salas.buscar(mesa.codigo)!.fase).toBe("votacao");
+}
+
+describe("votação", () => {
+  it("um voto por jogador, sem troca e nunca em si mesmo", () => {
+    const mesa = montarMesa(4);
+    ateVotacao(mesa, ["1", "2", "3", "4"]);
+    const [j1] = mesa.jogadores;
+    expect(mesa.salas.votar(j1!, { id: 1 })).toEqual({ ok: false, erro: ERROS.votoEmSiMesmo });
+    expect(mesa.salas.votar(j1!, { id: 99 })).toEqual({ ok: false, erro: ERROS.pedidoInvalido });
+    expect(mesa.salas.votar(j1!, { id: "2" } as never)).toEqual({ ok: false, erro: ERROS.pedidoInvalido });
+    expect(mesa.salas.votar(j1!, { id: 2 })).toEqual({ ok: true });
+    expect(mesa.salas.votar(j1!, { id: 3 })).toEqual({ ok: false, erro: ERROS.jaEnviado });
+    expect((j1!.ultimaFoto() as FotoVotacao).seuVoto).toBe(2);
+  });
+
+  it("quem não chutou também vota", () => {
+    const mesa = montarMesa(4);
+    ateVotacao(mesa, ["1", "2", "3", null]);
+    expect(mesa.salas.votar(mesa.jogadores[3]!, { id: 1 })).toEqual({ ok: true });
+  });
+
+  it("todos votaram: vai para a revelação", () => {
+    const mesa = montarMesa(4);
+    ateVotacao(mesa, ["1", "2", "3", "4"]);
+    mesa.jogadores.forEach((c, i) => mesa.salas.votar(c, { id: i === 0 ? 2 : 1 }));
+    expect(mesa.salas.buscar(mesa.codigo)!.fase).toBe("revelacao");
+  });
+
+  it("o anfitrião encerra com votos faltando; quem não votou fica sem o ponto", () => {
+    const mesa = montarMesa(4);
+    ateVotacao(mesa, ["100", "200", "300", "900"]); // resposta 707707: o trouxa é o 1
+    mesa.salas.votar(mesa.jogadores[1]!, { id: 1 });
+    expect(mesa.salas.encerrarVotacao(mesa.jogadores[1]!, {})).toEqual({ ok: false, erro: ERROS.soAnfitriao });
+    expect(mesa.salas.encerrarVotacao(mesa.anfitriao, {})).toEqual({ ok: true });
+    const sala = mesa.salas.buscar(mesa.codigo)!;
+    expect(sala.fase).toBe("revelacao");
+    expect(sala.jogadores[1]!.votosCertos).toBe(1);
+    expect(sala.jogadores[2]!.votosCertos).toBe(0);
+  });
+
+  it("chutar durante a votação é recusado", () => {
+    const mesa = montarMesa(4);
+    ateVotacao(mesa, ["1", "2", "3", null]);
+    expect(mesa.salas.chutar(mesa.jogadores[3]!, { texto: "5" })).toEqual({ ok: false, erro: ERROS.foraDeFase });
+  });
+});
+
+describe("revelação, trouxa e placar", () => {
+  /** Rodada completa: resposta 707707; o jogador 1 chuta mais longe e é o trouxa. */
+  function ateRevelacao(total = 4, extra: Partial<Config> = {}) {
+    const mesa = montarMesa(total, extra);
+    ateVotacao(mesa, mesa.jogadores.map((_, i) => String(707707 - (total - i) * 100)));
+    mesa.jogadores.forEach((c, i) => mesa.salas.votar(c, { id: i === 0 ? 2 : 1 }));
+    return mesa;
+  }
+
+  it("soma os pontos uma única vez, ao entrar na revelação", () => {
+    const mesa = ateRevelacao();
+    const sala = mesa.salas.buscar(mesa.codigo)!;
+    const pontos = () => sala.jogadores.map((j) => j.pontos);
+    // Distâncias 400, 300, 200, 100: o 4 é o 1º (3), o 3 é o 2º (2), o 2 é o 3º (1).
+    // Votos: 2, 3 e 4 votaram no 1, que é o trouxa (+1 cada).
+    expect(pontos()).toEqual([0, 2, 3, 4]);
+    expect(sala.jogadores[0]!.vezesTrouxa).toBe(1);
+
+    mesa.salas.revelarTrouxa(mesa.anfitriao, {});
+    mesa.salas.retomar(novoCanal(), { codigo: mesa.codigo, token: sala.anfitriaoToken });
+    mesa.salas.avancar(mesa.anfitriao, {});
+    expect(pontos()).toEqual([0, 2, 3, 4]);
+  });
+
+  it("só o anfitrião revela o trouxa, e só na revelação", () => {
+    const mesa = ateRevelacao();
+    expect(mesa.salas.revelarTrouxa(mesa.jogadores[1]!, {})).toEqual({ ok: false, erro: ERROS.soAnfitriao });
+    expect(mesa.salas.avancar(mesa.anfitriao, {})).toEqual({ ok: false, erro: ERROS.foraDeFase });
+    expect(mesa.salas.revelarTrouxa(mesa.anfitriao, {})).toEqual({ ok: true });
+    expect(mesa.salas.buscar(mesa.codigo)!.fase).toBe("trouxa");
+    expect(mesa.salas.revelarTrouxa(mesa.anfitriao, {})).toEqual({ ok: false, erro: ERROS.foraDeFase });
+  });
+
+  it("depois do trouxa vem o placar, e do placar a rodada seguinte com outra pergunta", () => {
+    const mesa = ateRevelacao();
+    const sala = mesa.salas.buscar(mesa.codigo)!;
+    const primeira = sala.rodada!.pergunta.id;
+    mesa.salas.revelarTrouxa(mesa.anfitriao, {});
+    expect(mesa.salas.avancar(mesa.anfitriao, {})).toEqual({ ok: true });
+    expect(sala.fase).toBe("placar");
+    expect(mesa.salas.avancar(mesa.anfitriao, {})).toEqual({ ok: true });
+    expect(sala.fase).toBe("chute");
+    expect(sala.numeroRodada).toBe(2);
+    expect(sala.rodada!.pergunta.id).not.toBe(primeira);
+    expect(sala.rodada!.chutes.size).toBe(0);
+  });
+
+  it("na última rodada, depois do trouxa vai direto ao fim, sem placar", () => {
+    const mesa = montarMesa(4, { rodadas: 3 });
+    const sala = mesa.salas.buscar(mesa.codigo)!;
+    mesa.salas.comecar(mesa.anfitriao, {});
+    for (let rodada = 1; rodada <= 3; rodada++) {
+      mesa.jogadores.forEach((c, i) => mesa.salas.chutar(c, { texto: String(i) }));
+      mesa.relogio.avancar(PAUSA_FIM_CHUTE_MS);
+      mesa.jogadores.forEach((c, i) => mesa.salas.votar(c, { id: i === 0 ? 2 : 1 }));
+      mesa.salas.revelarTrouxa(mesa.anfitriao, {});
+      mesa.salas.avancar(mesa.anfitriao, {});
+      if (rodada < 3) {
+        expect(sala.fase).toBe("placar");
+        mesa.salas.avancar(mesa.anfitriao, {});
+      }
+    }
+    expect(sala.fase).toBe("fim");
+  });
+
+  it("rodada sem nenhum chute: sem trouxa, e o anfitrião avança direto da revelação", () => {
+    const mesa = montarMesa(4);
+    ateVotacao(mesa, [null, null, null, null]);
+    mesa.jogadores.forEach((c, i) => mesa.salas.votar(c, { id: i === 0 ? 2 : 1 }));
+    const foto = mesa.jogadores[0]!.ultimaFoto() as FotoRevelacao;
+    expect(foto.fase).toBe("revelacao");
+    expect(foto.semChutes).toBe(true);
+    expect(mesa.salas.revelarTrouxa(mesa.anfitriao, {})).toEqual({ ok: false, erro: ERROS.foraDeFase });
+    expect(mesa.salas.avancar(mesa.anfitriao, {})).toEqual({ ok: true });
+    expect(mesa.salas.buscar(mesa.codigo)!.fase).toBe("placar");
+    expect(mesa.salas.buscar(mesa.codigo)!.jogadores.every((j) => j.pontos === 0)).toBe(true);
+  });
+
+  it("rodada sem chutes na última rodada vai ao fim", () => {
+    const mesa = montarMesa(4, { rodadas: 3 });
+    const sala = mesa.salas.buscar(mesa.codigo)!;
+    mesa.salas.comecar(mesa.anfitriao, {});
+    sala.numeroRodada = 3; // atalho: já na última
+    mesa.relogio.avancar(DURACAO_CHUTE_MS + PAUSA_FIM_CHUTE_MS);
+    mesa.salas.encerrarVotacao(mesa.anfitriao, {});
+    expect(mesa.salas.avancar(mesa.anfitriao, {})).toEqual({ ok: true });
+    expect(sala.fase).toBe("fim");
+  });
+});
+
+describe("retomar no meio da partida", () => {
+  it("volta à fase atual com o próprio chute", () => {
+    const mesa = montarMesa(4);
+    mesa.salas.comecar(mesa.anfitriao, {});
+    expect(mesa.salas.chutar(mesa.jogadores[2]!, { texto: "42" })).toEqual({ ok: true });
+    const sala = mesa.salas.buscar(mesa.codigo)!;
+    const nova = novoCanal();
+    mesa.salas.desligar(mesa.jogadores[2]!);
+    expect(mesa.salas.retomar(nova, { codigo: mesa.codigo, token: sala.jogadores[2]!.token })).toEqual({ ok: true });
+    const foto = nova.ultimaFoto() as FotoChute;
+    expect(foto.fase).toBe("chute");
+    expect(foto.seuChute).toBe(42);
+    expect(foto.voce.id).toBe(3);
+  });
+});
+
+describe("cronômetro e atividade", () => {
+  it("apagar a sala no meio do chute cancela o cronômetro", () => {
+    const mesa = montarMesa(4);
+    mesa.salas.comecar(mesa.anfitriao, {});
+    mesa.salas.encerrar(mesa.salas.buscar(mesa.codigo)!);
+    expect(mesa.relogio.pendentes()).toBe(0);
+  });
+
+  it("chutar conta como atividade", () => {
+    const mesa = montarMesa(4);
+    mesa.salas.comecar(mesa.anfitriao, {});
+    mesa.relogio.avancar(10_000);
+    mesa.salas.chutar(mesa.jogadores[0]!, { texto: "1" });
+    expect(mesa.salas.buscar(mesa.codigo)!.ultimaAtividade).toBe(mesa.relogio.agora);
   });
 });

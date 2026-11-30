@@ -15,6 +15,7 @@ Tudo vive na memória do servidor. Nada é gravado em disco.
 | rodada | Rodada ou nada | existe fora do lobby |
 | numeroRodada | 1 a config.rodadas | |
 | perguntasUsadas | conjunto de ids | mantido entre partidas da mesma sala (FR-009a) |
+| perguntasDaPartida | sorteadas ao começar (uma por rodada), sem repetir |
 | ultimaAtividade | horário | atualizado a cada ação; 1 h parada apaga a sala (FR-006a) |
 
 ## Config
@@ -60,6 +61,7 @@ O anfitrião espectador não é um Jogador.
 | chutes | jogador → número; um por jogador, sem troca |
 | votos | jogador → jogador votado; um por jogador, nunca em si mesmo, sem troca |
 | resultado | calculado ao entrar na revelação: trouxas e pontos com motivos |
+| restanteAoEncerrar | onde o cronômetro parou quando o chute terminou; a foto mostra esse valor congelado |
 
 ## Estados da sala
 

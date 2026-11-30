@@ -18,12 +18,16 @@ import {
   BONECOS,
   CATEGORIAS,
   CRITERIOS,
+  DURACAO_CHUTE_MS,
   ERROS,
   MAX_APELIDO,
   MAX_JOGADORES,
+  MIN_JOGADORES,
   OPCOES_RODADAS,
+  PAUSA_FIM_CHUTE_MS,
 } from "../compartilhado/mensagens.ts";
-import type { ResultadoRodada } from "../compartilhado/regras.ts";
+import { lerChute, pontuarRodada, type ResultadoRodada } from "../compartilhado/regras.ts";
+import { BANCO, sortear } from "./perguntas.ts";
 import { montarFoto } from "./visao.ts";
 
 /** Sala sem nenhuma atividade por este tempo é apagada (FR-006a). */
@@ -50,6 +54,7 @@ export interface Rodada {
   chutes: Map<number, number>; // id do jogador → valor
   votos: Map<number, number>; // id de quem votou → id do votado
   resultado: Resultado | null;
+  restanteAoEncerrar: number | null; // onde o cronômetro parou, para mostrar congelado
 }
 
 export interface Sala {
@@ -64,6 +69,22 @@ export interface Sala {
   ultimaAtividade: number;
   encerramentoChute: Encerramento | null;
   proximoId: number;
+  perguntasDaPartida: Pergunta[]; // sorteadas ao começar, uma por rodada
+  cancelarAlarme: (() => void) | null; // cronômetro em andamento (fim do chute ou da pausa)
+}
+
+/** Agenda uma ação para daqui a `ms` e devolve como cancelar. Nos testes, um relógio falso. */
+export type Agendar = (ms: number, acao: () => void) => () => void;
+
+const agendarDeVerdade: Agendar = (ms, acao) => {
+  const id = setTimeout(acao, ms);
+  return () => clearTimeout(id);
+};
+
+export interface OpcoesSalas {
+  agora?: () => number;
+  agendar?: Agendar;
+  banco?: readonly Pergunta[];
 }
 
 /* ---------- Identificadores ---------- */
@@ -121,9 +142,13 @@ export class Salas {
   readonly salas = new Map<string, Sala>();
   readonly #ligacoes = new Map<string, Ligacao>(); // por id da conexão
   readonly agora: () => number;
+  readonly #agendar: Agendar;
+  readonly #banco: readonly Pergunta[];
 
-  constructor(agora: () => number = Date.now) {
-    this.agora = agora;
+  constructor(opcoes: OpcoesSalas = {}) {
+    this.agora = opcoes.agora ?? Date.now;
+    this.#agendar = opcoes.agendar ?? agendarDeVerdade;
+    this.#banco = opcoes.banco ?? BANCO;
   }
 
   /** Cria a sala no lobby. Quem a criou vira anfitrião. */
@@ -140,6 +165,8 @@ export class Salas {
       ultimaAtividade: this.agora(),
       encerramentoChute: null,
       proximoId: 1,
+      perguntasDaPartida: [],
+      cancelarAlarme: null,
     };
     this.salas.set(sala.codigo, sala);
     return sala;
@@ -189,6 +216,7 @@ export class Salas {
 
   /** Apaga a sala e avisa quem estava nela. */
   encerrar(sala: Sala): void {
+    this.#pararAlarme(sala);
     for (const [id, ligacao] of this.#ligacoes) {
       if (ligacao.codigo !== sala.codigo) continue;
       ligacao.canal.emit("salaEncerrada");
@@ -220,6 +248,12 @@ export class Salas {
     tratar(canal, "entrarSala", (dados) => this.entrarSala(canal, dados));
     tratar(canal, "retomar", (dados) => this.retomar(canal, dados));
     tratar(canal, "configurar", (dados) => this.configurar(canal, dados));
+    tratar(canal, "comecar", (dados) => this.comecar(canal, dados));
+    tratar(canal, "chutar", (dados) => this.chutar(canal, dados));
+    tratar(canal, "votar", (dados) => this.votar(canal, dados));
+    tratar(canal, "encerrarVotacao", (dados) => this.encerrarVotacao(canal, dados));
+    tratar(canal, "revelarTrouxa", (dados) => this.revelarTrouxa(canal, dados));
+    tratar(canal, "avancar", (dados) => this.avancar(canal, dados));
   }
 
   /* ---------- Pedidos da sala e do lobby (US2) ---------- */
@@ -299,6 +333,164 @@ export class Salas {
     this.tocar(sala);
     this.transmitir(sala);
     return { ok: true };
+  }
+
+  /* ---------- Pedidos da rodada (US1) ---------- */
+  // Estados e transições: data-model.md, seção "Estados da sala".
+
+  comecar(canal: Canal, _dados: unknown): Pedidos["comecar"][1] {
+    const contexto = this.exigir(canal, { anfitriao: true, fases: ["lobby"] });
+    if (typeof contexto === "string") return falha(contexto);
+    const { sala } = contexto;
+    const total = sala.jogadores.length;
+    if (total < MIN_JOGADORES || total > MAX_JOGADORES) return falha("poucosJogadores");
+
+    for (const j of sala.jogadores) Object.assign(j, { pontos: 0, vezesTrouxa: 0, votosCertos: 0 });
+    sala.perguntasDaPartida = sortear(this.#banco, sala.config.rodadas, sala.perguntasUsadas);
+    sala.numeroRodada = 1;
+    this.tocar(sala);
+    this.#abrirRodada(sala);
+    return { ok: true };
+  }
+
+  chutar(canal: Canal, dados: unknown): Pedidos["chutar"][1] {
+    const contexto = this.exigir(canal, { jogador: true, fases: ["chute"] });
+    if (typeof contexto === "string") return falha(contexto);
+    const { sala } = contexto;
+    const jogador = contexto.jogador!;
+    const rodada = sala.rodada!;
+    if (sala.encerramentoChute) return falha("foraDeFase"); // na pausa antes da votação
+    if (rodada.chutes.has(jogador.id)) return falha("jaEnviado");
+
+    const lido = lerChute(ehObjeto(dados) ? dados.texto : undefined);
+    if (!lido.ok) return falha(lido.erro);
+
+    rodada.chutes.set(jogador.id, lido.valor);
+    this.tocar(sala);
+    if (rodada.chutes.size === sala.jogadores.length) this.#encerrarChute(sala, "todos");
+    else this.transmitir(sala);
+    return { ok: true };
+  }
+
+  votar(canal: Canal, dados: unknown): Pedidos["votar"][1] {
+    const contexto = this.exigir(canal, { jogador: true, fases: ["votacao"] });
+    if (typeof contexto === "string") return falha(contexto);
+    const { sala } = contexto;
+    const jogador = contexto.jogador!;
+    const rodada = sala.rodada!;
+    if (rodada.votos.has(jogador.id)) return falha("jaEnviado");
+
+    const alvo = ehObjeto(dados) ? dados.id : undefined;
+    if (alvo === jogador.id) return falha("votoEmSiMesmo");
+    if (typeof alvo !== "number" || !sala.jogadores.some((j) => j.id === alvo)) return falha("pedidoInvalido");
+
+    rodada.votos.set(jogador.id, alvo);
+    this.tocar(sala);
+    if (rodada.votos.size === sala.jogadores.length) this.#abrirRevelacao(sala);
+    else this.transmitir(sala);
+    return { ok: true };
+  }
+
+  encerrarVotacao(canal: Canal, _dados: unknown): Pedidos["encerrarVotacao"][1] {
+    const contexto = this.exigir(canal, { anfitriao: true, fases: ["votacao"] });
+    if (typeof contexto === "string") return falha(contexto);
+    this.tocar(contexto.sala);
+    this.#abrirRevelacao(contexto.sala);
+    return { ok: true };
+  }
+
+  revelarTrouxa(canal: Canal, _dados: unknown): Pedidos["revelarTrouxa"][1] {
+    const contexto = this.exigir(canal, { anfitriao: true, fases: ["revelacao"] });
+    if (typeof contexto === "string") return falha(contexto);
+    const { sala } = contexto;
+    if (sala.rodada!.chutes.size === 0) return falha("foraDeFase"); // sem chutes não há trouxa
+    sala.fase = "trouxa";
+    this.tocar(sala);
+    this.transmitir(sala);
+    return { ok: true };
+  }
+
+  /**
+   * Botão de seguir do anfitrião:
+   * trouxa (ou revelação sem chutes) → placar, ou fim na última rodada; placar → próxima rodada.
+   */
+  avancar(canal: Canal, _dados: unknown): Pedidos["avancar"][1] {
+    const contexto = this.exigir(canal, { anfitriao: true, fases: ["trouxa", "placar", "revelacao"] });
+    if (typeof contexto === "string") return falha(contexto);
+    const { sala } = contexto;
+    if (sala.fase === "revelacao" && sala.rodada!.chutes.size > 0) return falha("foraDeFase");
+
+    this.tocar(sala);
+    if (sala.fase === "placar") {
+      sala.numeroRodada += 1;
+      this.#abrirRodada(sala);
+    } else {
+      sala.fase = sala.numeroRodada >= sala.config.rodadas ? "fim" : "placar";
+      this.transmitir(sala);
+    }
+    return { ok: true };
+  }
+
+  /* ---------- Passagem de fase ---------- */
+
+  #abrirRodada(sala: Sala): void {
+    const pergunta = sala.perguntasDaPartida[sala.numeroRodada - 1];
+    if (!pergunta) throw new Error(`Rodada ${sala.numeroRodada} sem pergunta sorteada`);
+    sala.rodada = {
+      pergunta,
+      prazo: this.agora() + DURACAO_CHUTE_MS,
+      chutes: new Map(),
+      votos: new Map(),
+      resultado: null,
+      restanteAoEncerrar: null,
+    };
+    sala.fase = "chute";
+    sala.encerramentoChute = null;
+    this.#armarAlarme(sala, DURACAO_CHUTE_MS, () => this.#encerrarChute(sala, "tempo"));
+    this.transmitir(sala);
+  }
+
+  /** Fim do chute: congela o cronômetro, mostra o motivo e espera 2,5 s antes da votação (FR-010a). */
+  #encerrarChute(sala: Sala, motivo: Encerramento): void {
+    const rodada = sala.rodada!;
+    rodada.restanteAoEncerrar = Math.max(0, rodada.prazo - this.agora());
+    sala.encerramentoChute = motivo;
+    this.#armarAlarme(sala, PAUSA_FIM_CHUTE_MS, () => this.#abrirVotacao(sala));
+    this.transmitir(sala);
+  }
+
+  #abrirVotacao(sala: Sala): void {
+    sala.fase = "votacao";
+    sala.encerramentoChute = null;
+    this.transmitir(sala);
+  }
+
+  /** Calcula o resultado e soma os pontos. Só acontece uma vez por rodada, ao sair da votação. */
+  #abrirRevelacao(sala: Sala): void {
+    const rodada = sala.rodada!;
+    const resultado = pontuarRodada(rodada.chutes, rodada.votos, rodada.pergunta, sala.config.criterio);
+    rodada.resultado = resultado;
+    for (const jogador of sala.jogadores) {
+      const motivos = resultado.ganhos.get(jogador.id) ?? [];
+      jogador.pontos += motivos.reduce((soma, m) => soma + m.pontos, 0);
+      if (motivos.some((m) => m.texto === "achou o trouxa")) jogador.votosCertos += 1;
+      if (resultado.trouxas.includes(jogador.id)) jogador.vezesTrouxa += 1;
+    }
+    sala.fase = "revelacao";
+    this.transmitir(sala);
+  }
+
+  #armarAlarme(sala: Sala, ms: number, acao: () => void): void {
+    this.#pararAlarme(sala);
+    sala.cancelarAlarme = this.#agendar(ms, () => {
+      sala.cancelarAlarme = null;
+      if (this.salas.get(sala.codigo) === sala) acao(); // a sala pode ter sido apagada
+    });
+  }
+
+  #pararAlarme(sala: Sala): void {
+    sala.cancelarAlarme?.();
+    sala.cancelarAlarme = null;
   }
 
   #adicionarJogador(sala: Sala, token: string, apelido: string, boneco: Boneco): Jogador {
