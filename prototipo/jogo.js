@@ -394,11 +394,17 @@
   });
 
   /* ---------- Votar ---------- */
+  // Chutes do menor para o maior: a ordem não pode lembrar a ordem dos jogadores.
+  function listarChutes() {
+    $("chutes").innerHTML = [...chutes.values()].sort((a, b) => a - b)
+      .map((v) => `<li><span aria-hidden="true">?</span>${valor(v)}</li>`).join("");
+  }
+
   function abrirVotacao() {
     mostrar("votar");
     votos = new Map();
     let escolhido = null;
-    $("chutes").innerHTML = embaralhar([...chutes.values()]).map((v) => `<li>${valor(v)}</li>`).join("");
+    listarChutes();
     $("votar-titulo").textContent = "QUEM É O TROUXA?";
     $("votar-titulo").classList.remove("votado");
     $("votar").hidden = espectador;
@@ -406,6 +412,7 @@
     $("votaveis").innerHTML = jogadores.filter((j) => j.id !== 0).map((j) =>
       `<li><button type="button" data-id="${j.id}" aria-pressed="false">${boneco(j.tipo)}<span class="nome">${j.nome}</span></button></li>`).join("");
     $("votaveis").hidden = espectador;
+    $("votaveis-titulo").hidden = espectador;
     // Mostra quem falta votar (nunca em quem cada um votou), para a galera cobrar.
     const contar = () => {
       const faltam = jogadores.filter((j) => !votos.has(j.id));
@@ -440,7 +447,7 @@
     aoSair = (j) => {
       chutes.delete(j.id);
       votos.delete(j.id);
-      $("chutes").innerHTML = embaralhar([...chutes.values()]).map((v) => `<li>${valor(v)}</li>`).join("");
+      listarChutes();
       $("votaveis").querySelector(`[data-id="${j.id}"]`)?.parentElement.remove();
       if (escolhido === j.id && !votos.has(0)) {
         escolhido = null;
@@ -451,6 +458,7 @@
     $("votar").onclick = () => {
       $("votar").hidden = true;
       $("votaveis").hidden = true; // já votou: o destaque passa a ser quem falta
+      $("votaveis-titulo").hidden = true;
       $("votar-titulo").textContent = `Você votou em ${quem(escolhido).nome.replace(/&#(\d+);/g, (m, c) => String.fromCharCode(c))}`;
       $("votar-titulo").classList.add("votado");
       votou(0, escolhido);

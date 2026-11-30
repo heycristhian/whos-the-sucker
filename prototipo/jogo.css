@@ -119,7 +119,10 @@ legend { margin-bottom: 8px; width: 100%; }
 
 /* Votação e revelação */
 .chutes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.chutes li { background: #fff; border: 3px solid var(--traco); border-radius: 12px; padding: 2px 12px; font: 1.4rem "Luckiest Guy", Impact, sans-serif; }
+.chutes li { display: flex; align-items: center; gap: 6px; background: #fff; border: 3px dashed var(--traco); border-radius: 12px; padding: 2px 12px 2px 6px; font: 1.4rem "Luckiest Guy", Impact, sans-serif; }
+/* "?" no lugar do dono: o chute é anônimo */
+.chutes li > span { display: grid; place-items: center; width: 1.2em; height: 1.2em; border-radius: 50%; background: #d5d2de; border: 2px solid var(--traco); font-size: .7em; }
+.aviso-ordem { font-size: .85rem; font-weight: 600; opacity: .8; margin-top: -4px; }
 .barras { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
 .barras li { display: grid; grid-template-columns: 70px 1fr 24px; align-items: center; gap: 6px; text-align: left; font-weight: 700; }
 .barra { height: 14px; width: var(--parte); min-width: 6px; background: #ff5da2; border: 2px solid var(--traco); border-radius: 99px; animation: crescer .8s ease-out; }

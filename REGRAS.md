@@ -37,7 +37,7 @@ Memória das decisões antes de começar o Spec Kit.
 
 1. Todos recebem a mesma pergunta, com resposta numérica.
 2. Cada um responde em segredo, com cronômetro de 30 segundos. Quando todos respondem, a contagem e a música param na hora.
-3. Votação: "Quem é o trouxa?" em destaque no topo, as respostas embaralhadas sem nomes e a lista de jogadores. Não se pode votar em si mesmo.
+3. Votação: "Quem é o trouxa?" em destaque no topo, as respostas sem nomes, em ordem do menor para o maior (com um aviso de que essa ordem não tem relação com a dos jogadores), e a lista de jogadores com a pergunta "De quem é o pior chute?". Não se pode votar em si mesmo.
 4. A votação só avança quando todos votarem ou o anfitrião mandar. Todos veem quem ainda falta votar, mas não em quem cada um votou.
 5. Revelação: primeiro os votos, depois a resposta certa. O trouxa só aparece quando o anfitrião tocar no botão.
 6. Cena do trouxa (cerca de 4,5 segundos, pulável com um toque): tela escura, rufar de tambores, holofote e o trouxa com chapéu de burro.
