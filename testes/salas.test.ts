@@ -177,6 +177,42 @@ describe("entrar na sala", () => {
     expect(anfitriao.ultimaFoto().jogadores.map((j) => j.apelido)).toEqual(["Ana"]);
   });
 
+  it("pedido recusado não tira a pessoa do lugar que ela já tinha (revisão)", () => {
+    const { canal: anfitriao, codigo } = criarComAnfitriao();
+    const canal = novoCanal();
+    entrar(codigo, "Bia", canal);
+    expect(entrar(codigo, "Ana", canal).resposta).toEqual({ ok: false, erro: ERROS.apelidoRepetido });
+    expect(entrar(codigo, "Nome Longo Demais", canal).resposta).toEqual({ ok: false, erro: ERROS.apelidoInvalido });
+    expect(salas.criarSala(canal, { config: { ...config(), rodadas: 4 } } as never)).toEqual({ ok: false, erro: ERROS.pedidoInvalido });
+    expect(anfitriao.ultimaFoto().jogadores.map((j) => j.apelido)).toEqual(["Ana", "Bia"]);
+    expect(salas.exigir(canal)).not.toBe("semSala"); // continua ligada à sala
+  });
+
+  it("a mesma conexão tentando de novo com o mesmo apelido não esbarra no próprio lugar", () => {
+    const { codigo } = criarComAnfitriao();
+    const canal = novoCanal();
+    entrar(codigo, "Bia", canal);
+    expect(entrar(codigo, "BIA", canal).resposta.ok).toBe(true);
+    expect(salas.buscar(codigo)!.jogadores.map((j) => j.apelido)).toEqual(["Ana", "BIA"]);
+  });
+
+  it("anfitrião que cria outra sala passa o comando para quem entrou primeiro (revisão)", () => {
+    const { canal: anfitriao, codigo } = criarComAnfitriao();
+    const { canal: bia } = entrar(codigo, "Bia");
+    entrar(codigo, "Caio");
+    salas.criarSala(anfitriao, { config: config(), apelido: "Ana", boneco: "menina" });
+    const sala = salas.buscar(codigo)!;
+    expect(sala.jogadores.map((j) => j.apelido)).toEqual(["Bia", "Caio"]);
+    expect(bia.ultimaFoto().voce).toEqual({ anfitriao: true, espectador: false, id: 2 });
+    expect(salas.configurar(bia, { categoria: "gerais", rodadas: 3, criterio: "diferenca" })).toEqual({ ok: true });
+  });
+
+  it("anfitrião sozinho que cria outra sala encerra a primeira", () => {
+    const { canal: anfitriao, codigo } = criarComAnfitriao();
+    salas.criarSala(anfitriao, { config: config(), apelido: "Ana", boneco: "menina" });
+    expect(salas.buscar(codigo)).toBeUndefined();
+  });
+
   it("recusa apelido repetido, sem diferenciar maiúsculas", () => {
     const { codigo } = criarComAnfitriao();
     expect(entrar(codigo, "ANA").resposta).toEqual({ ok: false, erro: ERROS.apelidoRepetido });
@@ -695,3 +731,13 @@ describe("fim da partida e jogar de novo", () => {
 });
 
 const salasDe = (mesa: ReturnType<typeof montarMesa>) => mesa.salas;
+
+describe("categoria da sala (revisão)", () => {
+  it("o sorteio só usa perguntas da categoria da sala", () => {
+    const banco = [...bancoFalso(5), ...bancoFalso(10).map((p) => ({ ...p, id: `outra-${p.id}`, categoria: "outra" as never }))];
+    const mesa = montarMesa(4, { rodadas: 5 }, banco);
+    mesa.salas.comecar(mesa.anfitriao, {});
+    const sala = mesa.salas.buscar(mesa.codigo)!;
+    expect(sala.perguntasDaPartida.every((p) => p.categoria === "gerais")).toBe(true);
+  });
+});

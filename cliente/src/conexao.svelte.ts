@@ -81,6 +81,26 @@ export async function enviar<E extends NomePedido>(evento: E, dados: Pedidos[E][
   }
 }
 
+/**
+ * Como `enviar`, mas sem desistir depois de 8 s: espera a resposta enquanto a conexão estiver de pé.
+ * Usado para criar e entrar na sala. Se a resposta chegasse depois de desistir, a pessoa ficaria
+ * na sala sem a sessão guardada e não conseguiria voltar ao lugar ao recarregar.
+ */
+export function enviarSemDesistir<E extends "criarSala" | "entrarSala">(evento: E, dados: Pedidos[E][0]): Promise<Pedidos[E][1]> {
+  // A falha também é uma resposta válida de criar e entrar; o TypeScript só não deduz isso sozinho.
+  const semResposta = { ok: false, erro: SEM_RESPOSTA } as Pedidos[E][1];
+  return new Promise((pronto) => {
+    if (!socket.connected) return pronto(semResposta);
+    const caiu = () => pronto(semResposta);
+    socket.once("disconnect", caiu);
+    const semTipo = socket as unknown as { emit(evento: string, dados: unknown, responder: (r: Pedidos[E][1]) => void): void };
+    semTipo.emit(evento, dados, (resposta) => {
+      socket.off("disconnect", caiu);
+      pronto(resposta);
+    });
+  });
+}
+
 /* ---------- Avisos do servidor ---------- */
 
 let tentativaAtual = 0; // cada reconexão começa uma rodada nova de tentativas

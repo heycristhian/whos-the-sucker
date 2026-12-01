@@ -189,6 +189,9 @@ describe("lerChute", () => {
     ["0", 0],
     ["0,5", 0.5],
     ["1969", 1969],
+    ["0.125", 0.125],
+    ["0.500", 0.5],
+    ["-0.250", -0.25],
   ])("aceita %j como %d", (texto, valor) => {
     expect(lerChute(texto)).toEqual({ ok: true, valor });
   });

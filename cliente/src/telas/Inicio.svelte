@@ -7,7 +7,7 @@
   import { ERROS } from "../../../compartilhado/mensagens.ts";
   import EscolhaBoneco from "../componentes/EscolhaBoneco.svelte";
   import Opcoes from "../componentes/Opcoes.svelte";
-  import { enviar, guardarSessao } from "../conexao.svelte.ts";
+  import { enviarSemDesistir, guardarSessao } from "../conexao.svelte.ts";
 
   // Código vindo do link da sala, se houver.
   const codigoDoLink = (new URLSearchParams(location.search).get("sala") ?? "").trim().toUpperCase();
@@ -24,6 +24,19 @@
 
   let erro = $state("");
   let enviando = $state(false);
+  let demorando = $state(false); // a resposta passou de 8 s: avisa, mas continua esperando
+
+  /** Envia criar ou entrar e avisa se demorar; nunca desiste antes da resposta. */
+  async function pedir<E extends "criarSala" | "entrarSala">(evento: E, dados: Parameters<typeof enviarSemDesistir<E>>[1]) {
+    enviando = true;
+    erro = "";
+    const aviso = setTimeout(() => (demorando = true), 8000);
+    const resposta = await enviarSemDesistir(evento, dados);
+    clearTimeout(aviso);
+    demorando = false;
+    enviando = false;
+    return resposta;
+  }
 
   // Com o link da sala, o código vem pronto. Se a sala não existir mais (ou já começou),
   // o campo do código volta a aparecer para a pessoa tentar outro.
@@ -37,13 +50,10 @@
 
   async function criar(evento: SubmitEvent) {
     evento.preventDefault();
-    enviando = true;
-    erro = "";
-    const resposta = await enviar("criarSala", {
+    const resposta = await pedir("criarSala", {
       config: { categoria: "gerais", rodadas, criterio, anfitriaoJoga },
       ...(anfitriaoJoga ? { apelido, boneco } : {}),
     });
-    enviando = false;
     if (resposta.ok) guardarSessao({ codigo: resposta.codigo, token: resposta.token });
     else erro = resposta.erro;
     // Deu certo: o servidor manda a foto do lobby e o App troca de tela sozinho.
@@ -51,10 +61,7 @@
 
   async function entrar(evento: SubmitEvent) {
     evento.preventDefault();
-    enviando = true;
-    erro = "";
-    const resposta = await enviar("entrarSala", { codigo, apelido, boneco });
-    enviando = false;
+    const resposta = await pedir("entrarSala", { codigo, apelido, boneco });
     if (resposta.ok) guardarSessao({ codigo: resposta.codigo, token: resposta.token });
     else {
       erro = resposta.erro;
@@ -103,6 +110,7 @@
       {/if}
 
       <p class="erro" role="alert">{erro}</p>
+      {#if demorando}<p class="aviso" role="status">Demorando mais que o normal... esperando o servidor.</p>{/if}
       <button class="botao" type="submit" disabled={enviando}>CRIAR</button>
       <button class="botao menor" type="button" onclick={voltar}>Voltar</button>
     </form>
@@ -134,6 +142,7 @@
       <EscolhaBoneco bind:valor={boneco} />
 
       <p class="erro" role="alert">{erro}</p>
+      {#if demorando}<p class="aviso" role="status">Demorando mais que o normal... esperando o servidor.</p>{/if}
       <button class="botao" type="submit" disabled={enviando}>ENTRAR</button>
       <button class="botao menor" type="button" onclick={voltar}>{codigoFixo ? "Outra sala" : "Voltar"}</button>
     </form>

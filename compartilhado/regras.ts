@@ -90,8 +90,9 @@ export type ChuteLido = { ok: true; valor: number } | { ok: false; erro: Extract
 
 // Número com sinal opcional e decimal com vírgula ou ponto: 4 · 4,5 · 4.5 · -3
 const NUMERO = /^-?\d+(?:[.,]\d+)?$/;
-// Ponto seguido de exatamente 3 dígitos é milhar: 1.500 · 1.500,5 · 12.345.678
-const COM_MILHAR = /^-?\d{1,3}(?:\.\d{3})+(?:,\d+)?$/;
+// Ponto seguido de exatamente 3 dígitos é milhar: 1.500 · 1.500,5 · 12.345.678.
+// Começando com zero não pode ser milhar: 0.125 é decimal.
+const COM_MILHAR = /^-?[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?$/;
 // Mais que isso não é chute, é tecla presa.
 const MAX_DIGITOS = 15;
 

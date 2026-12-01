@@ -262,7 +262,6 @@ export class Salas {
 
   criarSala(canal: Canal, dados: unknown): Pedidos["criarSala"][1] {
     if (!ehObjeto(dados)) return falha("pedidoInvalido");
-    this.#liberarLugarAnterior(canal);
     const bruto = dados.config;
     const config = lerConfig(bruto);
     if (!config || !ehObjeto(bruto) || !ehBooleano(bruto.anfitriaoJoga)) return falha("pedidoInvalido");
@@ -277,6 +276,8 @@ export class Salas {
       if (!boneco) return falha("pedidoInvalido");
     }
 
+    // Tudo certo: só agora solta o lugar que esta conexão tinha em outra sala.
+    this.#liberarLugarAnterior(canal);
     const token = gerarToken();
     const sala = this.novaSala({ ...config, anfitriaoJoga }, token);
     if (apelido && boneco) this.#adicionarJogador(sala, token, apelido, boneco);
@@ -290,18 +291,22 @@ export class Salas {
     const sala = typeof dados.codigo === "string" ? this.buscar(dados.codigo) : undefined;
     if (!sala) return falha("salaInexistente");
     if (sala.fase !== "lobby") return falha("partidaEmAndamento");
-    // Este aparelho já tinha um lugar (a resposta anterior demorou e a pessoa tentou de novo):
-    // libera o lugar antigo antes, para não sobrar um jogador sem aparelho travando as rodadas.
-    this.#liberarLugarAnterior(canal);
-    if (sala.jogadores.length >= MAX_JOGADORES) return falha("salaCheia");
+
+    // Se este aparelho já tem um lugar nesta sala (a resposta anterior demorou e a pessoa tentou
+    // de novo), esse lugar não conta: ele vai ser trocado pelo novo.
+    const meu = this.exigir(canal);
+    const outros = sala.jogadores.filter((j) => typeof meu === "string" || meu.sala !== sala || j !== meu.jogador);
+    if (outros.length >= MAX_JOGADORES) return falha("salaCheia");
 
     const apelido = lerApelido(dados.apelido);
     if (!apelido) return falha("apelidoInvalido");
     const igual = (outro: string) => outro.toLocaleLowerCase("pt-BR") === apelido.toLocaleLowerCase("pt-BR");
-    if (sala.jogadores.some((j) => igual(j.apelido))) return falha("apelidoRepetido");
+    if (outros.some((j) => igual(j.apelido))) return falha("apelidoRepetido");
     const boneco = lerBoneco(dados.boneco);
     if (!boneco) return falha("pedidoInvalido");
 
+    // Tudo certo: só agora solta o lugar antigo, para não sobrar jogador sem aparelho.
+    this.#liberarLugarAnterior(canal);
     const token = gerarToken();
     this.#adicionarJogador(sala, token, apelido, boneco);
     this.ligar(canal, sala, token);
@@ -351,7 +356,8 @@ export class Salas {
     if (total < MIN_JOGADORES || total > MAX_JOGADORES) return falha("poucosJogadores");
 
     for (const j of sala.jogadores) Object.assign(j, { pontos: 0, vezesTrouxa: 0, votosCertos: 0 });
-    sala.perguntasDaPartida = sortear(this.#banco, sala.config.rodadas, sala.perguntasUsadas);
+    const daCategoria = this.#banco.filter((p) => p.categoria === sala.config.categoria);
+    sala.perguntasDaPartida = sortear(daCategoria, sala.config.rodadas, sala.perguntasUsadas);
     sala.numeroRodada = 1;
     this.tocar(sala);
     this.#abrirRodada(sala);
@@ -529,9 +535,17 @@ export class Salas {
     const anterior = this.exigir(canal);
     if (typeof anterior === "string") return;
     this.desligar(canal);
-    const { sala, jogador } = anterior;
-    if (sala.fase !== "lobby" || !jogador) return;
-    sala.jogadores = sala.jogadores.filter((j) => j !== jogador);
+    const { sala, jogador, anfitriao } = anterior;
+    if (sala.fase !== "lobby") return;
+    if (jogador) sala.jogadores = sala.jogadores.filter((j) => j !== jogador);
+    if (anfitriao) {
+      // O anfitrião foi para outra sala: o comando passa para quem entrou primeiro.
+      // Sem ninguém na sala, ela é encerrada.
+      const proximo = sala.jogadores[0];
+      if (!proximo) return this.encerrar(sala);
+      sala.anfitriaoToken = proximo.token;
+      sala.config.anfitriaoJoga = true;
+    }
     this.transmitir(sala);
   }
 
