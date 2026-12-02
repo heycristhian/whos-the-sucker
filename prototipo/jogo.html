@@ -120,11 +120,13 @@
     <h2 class="faixa" id="votar-titulo" aria-live="polite"></h2>
     <div class="coluna">
       <p class="caixa pergunta" data-pergunta></p>
-      <p class="destaque">Os chutes da mesa:</p>
-      <ul class="chutes" id="chutes"></ul>
+      <p class="destaque">Os chutes da mesa, sem nome:</p>
+      <p class="aviso-ordem">Do menor para o maior. A ordem não tem nada a ver com a ordem dos jogadores.</p>
+      <ul class="chutes" id="chutes" aria-label="Chutes sem nome, do menor para o maior"></ul>
     </div>
     <div class="coluna">
-      <ul class="grade" id="votaveis"></ul>
+      <p class="destaque" id="votaveis-titulo">De quem é o pior chute?</p>
+      <ul class="grade" id="votaveis" aria-labelledby="votaveis-titulo"></ul>
       <button class="botao" id="votar" type="button" disabled>VOTAR</button>
       <p class="destaque" id="votos-contagem" aria-live="polite"></p>
       <ul class="faltam" id="faltam" aria-label="Quem ainda não votou"></ul>

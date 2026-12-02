@@ -1,0 +1,25 @@
+// Como números e nomes aparecem na tela (FR-008a, data-model.md "Exibição de números").
+import type { Foto, JogadorVisivel, PerguntaVisivel } from "../../compartilhado/mensagens.ts";
+
+/** Número no formato brasileiro: 1.500 · 4,5 · 2,725. Anos ficam sem ponto: 1969. */
+export function numero(valor: number, ano = false): string {
+  if (ano) return String(valor);
+  // Até 15 casas, o mesmo limite de dígitos do chute: dois chutes diferentes nunca aparecem iguais.
+  return valor.toLocaleString("pt-BR", { maximumFractionDigits: 15 });
+}
+
+/** Número com a unidade da pergunta: "206 ossos", "1969". */
+export function comUnidade(valor: number, pergunta: PerguntaVisivel): string {
+  const texto = numero(valor, pergunta.ano);
+  return pergunta.unidade ? `${texto} ${pergunta.unidade}` : texto;
+}
+
+/** O jogador com esse id, ou um substituto se ele não estiver mais na foto. */
+export function jogadorDe(foto: Foto, id: number): JogadorVisivel {
+  return foto.jogadores.find((j) => j.id === id) ?? { id, apelido: "?", boneco: "menino" };
+}
+
+/** Apelido para mostrar: "Você" quando é a própria pessoa. */
+export function nomeDe(foto: Foto, id: number): string {
+  return id === foto.voce.id ? "Você" : jogadorDe(foto, id).apelido;
+}

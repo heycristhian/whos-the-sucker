@@ -1,0 +1,151 @@
+// Único arquivo que conversa com o servidor.
+// As telas leem `jogo.foto` para desenhar e chamam `enviar(...)` para agir.
+//
+// O nome termina em .svelte.ts porque usa `$state`: assim, quando a foto muda,
+// todas as telas que a leem se redesenham sozinhas.
+import { io, type Socket } from "socket.io-client";
+import type {
+  ClienteParaServidor,
+  Foto,
+  NomePedido,
+  Pedidos,
+  ServidorParaCliente,
+  Sessao,
+} from "../../compartilhado/mensagens.ts";
+
+const SEM_RESPOSTA = "Sem resposta do servidor. Confira a conexão e tente de novo.";
+const CHAVE_SESSAO = "quem-e-o-trouxa:sessao";
+const ESPERA_MS = 8000;
+
+/** Estado que as telas leem. */
+export const jogo = $state({
+  foto: null as Foto | null, // o que o servidor mandou por último
+  conectado: false,
+  salaEncerrada: false, // a sala foi apagada (1 h parada)
+  retomando: false, // reconectou e ainda está pedindo o lugar de volta
+});
+
+const socket: Socket<ServidorParaCliente, ClienteParaServidor> = io();
+
+/* ---------- Sessão: o lugar deste aparelho na sala ---------- */
+// Fica no sessionStorage, que é separado por aba: cada aba é um jogador (research.md §5).
+
+export function lerSessao(): Sessao | null {
+  try {
+    const texto = sessionStorage.getItem(CHAVE_SESSAO);
+    const sessao: unknown = texto ? JSON.parse(texto) : null;
+    if (
+      sessao && typeof sessao === "object" &&
+      "codigo" in sessao && typeof sessao.codigo === "string" &&
+      "token" in sessao && typeof sessao.token === "string"
+    ) {
+      return { codigo: sessao.codigo, token: sessao.token };
+    }
+  } catch {
+    // Sem acesso ao armazenamento (janela anônima restrita): segue sem sessão.
+  }
+  return null;
+}
+
+export function guardarSessao(sessao: Sessao): void {
+  try {
+    sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify(sessao));
+  } catch {
+    // Sem armazenamento, o jogo funciona, mas não volta ao lugar se a conexão cair.
+  }
+}
+
+export function esquecerSessao(): void {
+  try {
+    sessionStorage.removeItem(CHAVE_SESSAO);
+  } catch {
+    // nada a fazer
+  }
+}
+
+/* ---------- Pedidos ao servidor ---------- */
+
+/**
+ * Envia um pedido e espera a resposta.
+ * Nunca quebra: se o servidor não responder, devolve um erro em português.
+ */
+export async function enviar<E extends NomePedido>(evento: E, dados: Pedidos[E][0]): Promise<Pedidos[E][1]> {
+  // O Socket.IO não consegue conferir o tipo de um evento genérico; os tipos de `Pedidos` garantem.
+  const comPrazo = socket.timeout(ESPERA_MS) as unknown as {
+    emitWithAck(evento: string, dados: unknown): Promise<Pedidos[E][1]>;
+  };
+  try {
+    return await comPrazo.emitWithAck(evento, dados);
+  } catch {
+    return { ok: false, erro: SEM_RESPOSTA };
+  }
+}
+
+/**
+ * Como `enviar`, mas sem desistir depois de 8 s: espera a resposta enquanto a conexão estiver de pé.
+ * Usado para criar e entrar na sala. Se a resposta chegasse depois de desistir, a pessoa ficaria
+ * na sala sem a sessão guardada e não conseguiria voltar ao lugar ao recarregar.
+ */
+export function enviarSemDesistir<E extends "criarSala" | "entrarSala">(evento: E, dados: Pedidos[E][0]): Promise<Pedidos[E][1]> {
+  // A falha também é uma resposta válida de criar e entrar; o TypeScript só não deduz isso sozinho.
+  const semResposta = { ok: false, erro: SEM_RESPOSTA } as Pedidos[E][1];
+  return new Promise((pronto) => {
+    if (!socket.connected) return pronto(semResposta);
+    const caiu = () => pronto(semResposta);
+    socket.once("disconnect", caiu);
+    const semTipo = socket as unknown as { emit(evento: string, dados: unknown, responder: (r: Pedidos[E][1]) => void): void };
+    semTipo.emit(evento, dados, (resposta) => {
+      socket.off("disconnect", caiu);
+      pronto(resposta);
+    });
+  });
+}
+
+/* ---------- Avisos do servidor ---------- */
+
+let tentativaAtual = 0; // cada reconexão começa uma rodada nova de tentativas
+
+/**
+ * Pede o mesmo lugar na sala até conseguir. Enquanto não consegue, o servidor não sabe
+ * que esta conexão é deste jogador e não manda mais nada: por isso insiste, esperando
+ * cada vez mais entre as tentativas (1 s, 2 s, 4 s... até 10 s).
+ */
+async function retomarLugar(): Promise<void> {
+  const esta = ++tentativaAtual;
+  jogo.retomando = true;
+  for (let vez = 0; socket.connected && esta === tentativaAtual; vez++) {
+    const sessao = lerSessao();
+    if (!sessao) break;
+    const resposta = await enviar("retomar", sessao);
+    if (resposta.ok) break;
+    if (resposta.erro !== SEM_RESPOSTA) {
+      // A sala não existe mais ou o lugar não vale: volta ao início.
+      esquecerSessao();
+      jogo.foto = null;
+      break;
+    }
+    await new Promise((pronto) => setTimeout(pronto, Math.min(1000 * 2 ** vez, 10_000)));
+  }
+  if (esta === tentativaAtual) jogo.retomando = false;
+}
+
+socket.on("connect", () => {
+  jogo.conectado = true;
+  // Voltou a conexão (ou a página recarregou): pede o mesmo lugar na sala.
+  void retomarLugar();
+});
+
+socket.on("disconnect", () => {
+  jogo.conectado = false;
+});
+
+socket.on("estado", (foto) => {
+  jogo.foto = foto;
+  jogo.salaEncerrada = false;
+});
+
+socket.on("salaEncerrada", () => {
+  esquecerSessao();
+  jogo.foto = null;
+  jogo.salaEncerrada = true;
+});

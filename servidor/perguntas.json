@@ -1,0 +1,173 @@
+[
+  {
+    "id": "ossos-adulto",
+    "texto": "Quantos ossos tem o corpo de um adulto?",
+    "unidade": "ossos",
+    "certa": 206,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://jornal.usp.br/?p=215970"
+  },
+  {
+    "id": "ossos-mao",
+    "texto": "Quantos ossos tem uma mão humana?",
+    "unidade": "ossos",
+    "certa": 27,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://www.kenhub.com/pt/library/anatomia/anatomia-da-mao"
+  },
+  {
+    "id": "coracoes-polvo",
+    "texto": "Quantos corações tem um polvo?",
+    "unidade": "corações",
+    "certa": 3,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://www.livescience.com/how-many-hearts-does-an-octopus-have"
+  },
+  {
+    "id": "altura-torre-eiffel",
+    "texto": "Quantos metros de altura tem a Torre Eiffel, contando as antenas?",
+    "unidade": "metros",
+    "certa": 330,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://sete.toureiffel.paris/sites/default/files/2022-03/La_Torre_Eiffel_Gana_En_Altura_COMUNICADO%20DE%20PRENSA.pdf"
+  },
+  {
+    "id": "altura-everest",
+    "texto": "Quantos metros de altura tem o Monte Everest?",
+    "unidade": "metros",
+    "certa": 8849,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://www.aljazeera.com/news/2020/12/8/mt-everest-nepal-china-announce-revised-height-at-8848-metres"
+  },
+  {
+    "id": "altura-burj-khalifa",
+    "texto": "Quantos metros de altura tem o Burj Khalifa, em Dubai?",
+    "unidade": "metros",
+    "certa": 828,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://www.burjkhalifa.ae/en/the-tower/facts-figures"
+  },
+  {
+    "id": "altura-cristo-redentor",
+    "texto": "Quantos metros de altura tem a estátua do Cristo Redentor, sem o pedestal?",
+    "unidade": "metros",
+    "certa": 30,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://www.nationalgeographicbrasil.com/historia/2023/07/presente-da-franca-confira-essa-e-outras-curiosidades-sobre-o-cristo-redentor"
+  },
+  {
+    "id": "distancia-maratona",
+    "texto": "Quantos metros tem uma maratona?",
+    "unidade": "metros",
+    "certa": 42195,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://worldathletics.org/disciplines/road-running/marathon"
+  },
+  {
+    "id": "largura-gol",
+    "texto": "Quantos metros de largura tem um gol de futebol oficial?",
+    "unidade": "metros",
+    "certa": 7.32,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://www.bundesliga.com/en/faq/what-are-the-rules-and-regulations-of-soccer/goal-size-31010"
+  },
+  {
+    "id": "senadores-brasil",
+    "texto": "Quantos senadores tem o Brasil?",
+    "unidade": "senadores",
+    "certa": 81,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://www12.senado.leg.br/perguntas-frequentes/canais-de-atendimento/o-senado-federal/quantos-senadores-tem-o-senado-federal"
+  },
+  {
+    "id": "ministros-stf",
+    "texto": "Quantos ministros tem o Supremo Tribunal Federal?",
+    "unidade": "ministros",
+    "certa": 11,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://portal.stf.jus.br/textos/verTexto.asp?servico=sobreStfConhecaStfInstitucional"
+  },
+  {
+    "id": "constelacoes",
+    "texto": "Quantas constelações são reconhecidas oficialmente?",
+    "unidade": "constelações",
+    "certa": 88,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://www.iau.org/IAU/IAU/Astronomy-FAQs/Constellations.aspx"
+  },
+  {
+    "id": "teclas-piano",
+    "texto": "Quantas teclas tem um piano comum?",
+    "unidade": "teclas",
+    "certa": 88,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://www.britannica.com/art/How-many-keys-does-a-standard-modern-piano-have"
+  },
+  {
+    "id": "ano-chegada-lua",
+    "texto": "Em que ano o ser humano pisou na Lua pela primeira vez?",
+    "unidade": "",
+    "certa": 1969,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://www.nasa.gov/image-article/explorers-on-the-moon-apollo-11-landing/"
+  },
+  {
+    "id": "ano-muro-berlim",
+    "texto": "Em que ano caiu o Muro de Berlim?",
+    "unidade": "",
+    "certa": 1989,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://www.britannica.com/topic/Berlin-Wall"
+  },
+  {
+    "id": "ano-lei-aurea",
+    "texto": "Em que ano foi assinada a Lei Áurea?",
+    "unidade": "",
+    "certa": 1888,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://www.gov.br/arquivonacional/pt-br/canais_atendimento/imprensa/copy_of_noticias/voce-sabia-que-a-lei-aurea-faz-parte-do-acervo-do-arquivo-nacional"
+  },
+  {
+    "id": "ano-titanic",
+    "texto": "Em que ano o Titanic afundou?",
+    "unidade": "",
+    "certa": 1912,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://www.britannica.com/topic/Titanic"
+  },
+  {
+    "id": "ano-brasilia",
+    "texto": "Em que ano Brasília foi inaugurada?",
+    "unidade": "",
+    "certa": 1960,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://cidades.ibge.gov.br/brasil/df/brasilia/historico"
+  },
+  {
+    "id": "ano-primeira-copa",
+    "texto": "Em que ano aconteceu a primeira Copa do Mundo de futebol?",
+    "unidade": "",
+    "certa": 1930,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://www.fifa.com/en/tournaments/mens/worldcup/uruguay-1930"
+  }
+]

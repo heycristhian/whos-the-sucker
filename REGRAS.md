@@ -12,6 +12,8 @@ Memória das decisões antes de começar o Spec Kit.
 - Apelido com até 8 letras, sem repetir na sala.
 - Ao entrar, cada jogador escolhe o boneco (menino ou menina).
 - No lobby, todos veem quem já entrou.
+- Uma sala sem nenhuma atividade por 1 hora é apagada. Depois disso o código e o link levam à mensagem de sala inexistente, e o código pode ser usado por outra sala.
+- Quem abre um link de sala que não existe mais (ou cheia, ou com a partida em andamento) vê o motivo e pode digitar outro código.
 - Quem fechar a aba ou perder o sinal pode reconectar.
 - Perda de sinal não é o mesmo que sair: o jogo segue e o anfitrião só é perguntado se a pessoa não voltar em cerca de 15 segundos. Vale também no duelo.
 - Quem chega pela primeira vez com a partida em andamento fica como espectador até ela acabar.
@@ -36,9 +38,11 @@ Memória das decisões antes de começar o Spec Kit.
 ## Rodada
 
 1. Todos recebem a mesma pergunta, com resposta numérica.
-2. Cada um responde em segredo, com cronômetro de 30 segundos. Quando todos respondem, a contagem e a música param na hora.
-3. Votação: "Quem é o trouxa?" em destaque no topo, as respostas embaralhadas sem nomes e a lista de jogadores. Não se pode votar em si mesmo.
-4. A votação só avança quando todos votarem ou o anfitrião mandar. Todos veem quem ainda falta votar, mas não em quem cada um votou.
+2. Cada um responde em segredo, com cronômetro de 30 segundos. Quando todos respondem, a contagem e a música param na hora. Depois de enviado, o chute não pode ser trocado.
+   - O chute aceita inteiros e decimais, com vírgula ou ponto decimal (4,5 ou 4.5). Ponto de milhar é recusado com um aviso: "1.500" seria lido como 1,5. Para três casas decimais usa-se vírgula (2,725).
+   - Ao terminar (todos responderam ou o tempo acabou), a mesa fica na tela por cerca de 2,5 segundos com o motivo e o aviso "Hora de votar". Nesse intervalo ninguém chuta mais.
+3. Votação: "Quem é o trouxa?" em destaque no topo, as respostas sem nomes, em ordem do menor para o maior (com um aviso de que essa ordem não tem relação com a dos jogadores), e a lista de jogadores com a pergunta "De quem é o pior chute?". Não se pode votar em si mesmo.
+4. A votação só avança quando todos votarem ou o anfitrião mandar. Todos veem quem ainda falta votar, mas não em quem cada um votou. O jogador escolhe e confirma; depois de confirmado, o voto não pode ser trocado.
 5. Revelação: primeiro os votos, depois a resposta certa. O trouxa só aparece quando o anfitrião tocar no botão.
 6. Cena do trouxa (cerca de 4,5 segundos, pulável com um toque): tela escura, rufar de tambores, holofote e o trouxa com chapéu de burro.
 7. Resumo na mesma tela: os bonecos de quem votou no trouxa.
@@ -68,7 +72,11 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 - Mais próximos empatados: todos recebem os pontos cheios, e as posições seguintes são puladas. Com dois em 1º, cada um ganha 3 pontos e o próximo é o 3º (1 ponto).
 - Quem não respondeu a tempo ainda pode votar.
 - Mais distantes empatados: todos são trouxas, e votar em qualquer um vale.
-- Quem não respondeu não pontua pela resposta e não pode ser o trouxa.
+- Quem não respondeu não pontua pela resposta e não pode ser o trouxa. Votar em quem não respondeu é permitido, mas nunca acerta.
+- **Ninguém respondeu:** não há trouxa. A votação acontece, ninguém ganha ponto por voto, a revelação mostra a resposta e avisa que ninguém chutou, sem cena do trouxa; o anfitrião segue direto para o placar (ou para o pódio, na última rodada).
+- **Só um respondeu:** ele é o mais próximo (3 pontos) e também o trouxa.
+- **Todos chutaram o mesmo valor:** todos empatam como mais próximos (3 pontos cada) e todos são trouxas.
+- Se o anfitrião encerrar a votação com votos faltando, quem não votou só perde o ponto do voto.
 - Empate no pódio no fim da partida: **Duelo da bomba** só entre os empatados. Do 4º em diante o empate continua.
 
 ## Duelo da bomba
@@ -95,14 +103,16 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 ## Fim da partida
 
 - Pódio com 1º, 2º e 3º: coroa para o campeão e medalhas de ouro, prata e bronze. Aparecem na ordem 3º, 2º e 1º. Os demais ficam em lista abaixo.
-- Prêmios: "Maior trouxa da noite" e "Detector de trouxas" (quem mais acertou votos).
-- Opção de jogar de novo.
+- A animação do pódio pode ser pulada com um toque.
+- Prêmios: "Maior trouxa da noite" (quem foi trouxa mais vezes) e "Detector de trouxas" (quem mais acertou votos). Empatados recebem o prêmio juntos. Se ninguém foi trouxa ou ninguém acertou voto, aquele prêmio não aparece.
+- Opção de jogar de novo: todos voltam ao lobby da mesma sala, com os pontos zerados, e o anfitrião pode mudar as opções antes de começar.
 
 ## Perguntas
 
 - Banco com resposta numérica, unidade definida e fonte conferida.
 - Salas por categoria. A primeira versão tem só **Conhecimentos gerais**; outras entram depois, quando pedidas.
 - As perguntas vêm só do banco do app. O anfitrião não cadastra perguntas.
+- Nenhuma pergunta se repete na mesma partida. Ao jogar de novo na mesma sala, o sorteio evita as já usadas; quando acabam as inéditas, o baralho recomeça.
 - Banco inicial: pelo menos 200 perguntas por categoria, geradas com IA e conferidas antes de entrar no app.
 
 ## Som
@@ -116,6 +126,7 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 
 ## Visual
 
+- Números aparecem no formato brasileiro (1.500; 4,5). Anos aparecem sem ponto (1969).
 - Estilo desenho animado, com o cronômetro em forma de bomba.
 - Mesa redonda com um boneco por jogador: cinza enquanto não responde, verde ao responder, suando nos últimos 10 segundos e vermelho se o tempo acabar. O boneco de quem saiu fica apagado.
 - A mesa aparece para os jogadores; depois do chute, a pergunta encolhe e a mesa ocupa a tela.
@@ -124,7 +135,7 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 
 - `prototipo/jogo.html` é referência visual. O código é descartável. As perguntas dele não são o banco final: só parte foi conferida (marca `ok` em `prototipo/perguntas.js`).
 - No `/speckit-specify`, descrever só o que o jogo faz. A tecnologia fica para o `/speckit-plan`.
-- Ideia para o `/speckit-plan` (não decidida): React com TypeScript e Vite, tempo real com Node.js e Socket.IO.
+- Decidido no `/speckit-plan`: Svelte com TypeScript e Vite, tempo real com Node.js e Socket.IO (ver `specs/001-partida-basica/plan.md`).
 - As respostas certas não podem chegar ao celular antes da revelação.
 
 ## Em aberto

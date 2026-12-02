@@ -1,0 +1,28 @@
+{
+  // Um só tsconfig para servidor, telas e testes (research.md §1).
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+
+    // O Node roda os .ts direto, só apagando os tipos: nada de enum nem namespace,
+    // e os imports levam a extensão .ts.
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+
+    // Componentes .svelte sem <script lang="ts"> são vistos como JavaScript.
+    "allowJs": true
+  },
+  "include": ["compartilhado", "servidor", "cliente/src", "cliente/src/**/*.svelte", "testes", "vite.config.ts"]
+}
