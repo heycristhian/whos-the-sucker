@@ -1,19 +1,24 @@
 // Ajudantes dos testes: conexões falsas, relógio falso e banco de perguntas fixo.
 // Não é um arquivo de teste (não termina em .test.ts): só é importado por eles.
-import type { Config, Foto, Pergunta } from "../compartilhado/mensagens.ts";
-import { type Canal, Salas } from "../servidor/salas.ts";
+import type { Config, Foto, Pergunta, Sessao } from "../compartilhado/mensagens.ts";
+import { type CanalComPedidos, Salas } from "../servidor/salas.ts";
 
 /* ---------- Conexão falsa ---------- */
 
-export interface CanalFalso extends Canal {
+export interface CanalFalso extends CanalComPedidos {
   recebidos: { evento: string; dados: unknown }[];
   ultimaFoto(): Foto;
+  /** Último aviso recebido com este nome (ex.: "removido"), ou undefined. */
+  ultimo(evento: string): unknown;
+  /** Simula a queda da conexão (aba fechada, sinal perdido): avisa a sala, como o Socket.IO faz. */
+  derrubar(): void;
 }
 
 let proximoCanal = 1;
 
 export function novoCanal(): CanalFalso {
   const recebidos: { evento: string; dados: unknown }[] = [];
+  const ouvintes = new Map<string, (...args: unknown[]) => void>();
   return {
     id: `canal-${proximoCanal++}`,
     recebidos,
@@ -21,12 +26,31 @@ export function novoCanal(): CanalFalso {
       recebidos.push({ evento, dados: dados[0] });
       return true;
     },
+    on(evento: string, tratar: (...args: unknown[]) => void) {
+      ouvintes.set(evento, tratar);
+      return this;
+    },
     ultimaFoto() {
       const ultima = recebidos.filter((r) => r.evento === "estado").at(-1);
       if (!ultima) throw new Error("Nenhuma foto recebida");
       return ultima.dados as Foto;
     },
-  };
+    ultimo(evento: string) {
+      return recebidos.filter((r) => r.evento === evento).at(-1)?.dados;
+    },
+    derrubar() {
+      const caiu = ouvintes.get("disconnect");
+      if (!caiu) throw new Error("Conexão sem salas.atender(): não há como avisar a queda");
+      caiu();
+    },
+  } as CanalFalso;
+}
+
+/** Conexão nova já atendida pela sala, como uma conexão de verdade do Socket.IO. */
+export function novoCanalAtendido(salas: Salas): CanalFalso {
+  const canal = novoCanal();
+  salas.atender(canal);
+  return canal;
 }
 
 /* ---------- Relógio falso ---------- */
@@ -99,6 +123,23 @@ export interface Mesa {
   anfitriao: CanalFalso;
   /** Conexões dos jogadores, na ordem dos ids: jogadores[0] tem id 1. */
   jogadores: CanalFalso[];
+  /** Sessão (código e token) guardada por cada aparelho, na mesma ordem de `jogadores`. */
+  sessoes: Sessao[];
+  /** Sessão do anfitrião (igual a sessoes[0] se ele joga). */
+  sessaoAnfitriao: Sessao;
+}
+
+/**
+ * O aparelho do jogador `i` reconecta (sinal voltou, aba reaberta): conexão nova que envia
+ * `retomar` com a sessão guardada. A conexão nova passa a ser a do jogador na mesa.
+ */
+export function religar(mesa: Mesa, i: number) {
+  const antiga = mesa.jogadores[i]!;
+  const nova = novoCanalAtendido(mesa.salas);
+  const resposta = mesa.salas.retomar(nova, mesa.sessoes[i]!);
+  mesa.jogadores[i] = nova;
+  if (mesa.anfitriao === antiga) mesa.anfitriao = nova;
+  return resposta;
 }
 
 /** O anfitrião toca em "seguir" na fase em que a sala está, como faz a tela. */
@@ -115,16 +156,19 @@ export function montarMesa(total = 4, extra: Partial<Config> = {}, banco = banco
   const relogio = new RelogioFalso();
   const salas = new Salas({ agora: relogio.ler, agendar: relogio.agendar, banco });
   const config = configPadrao(extra);
-  const anfitriao = novoCanal();
+  const anfitriao = novoCanalAtendido(salas);
   const criada = salas.criarSala(anfitriao, { config, apelido: "J1", boneco: "menina" });
   if (!criada.ok) throw new Error(criada.erro);
+  const sessaoAnfitriao = { codigo: criada.codigo, token: criada.token };
 
   const jogadores = config.anfitriaoJoga ? [anfitriao] : [];
+  const sessoes = config.anfitriaoJoga ? [sessaoAnfitriao] : [];
   while (jogadores.length < total) {
-    const canal = novoCanal();
+    const canal = novoCanalAtendido(salas);
     const r = salas.entrarSala(canal, { codigo: criada.codigo, apelido: `J${jogadores.length + 1}`, boneco: "menino" });
     if (!r.ok) throw new Error(r.erro);
     jogadores.push(canal);
+    sessoes.push({ codigo: r.codigo, token: r.token });
   }
-  return { salas, relogio, codigo: criada.codigo, anfitriao, jogadores };
+  return { salas, relogio, codigo: criada.codigo, anfitriao, jogadores, sessoes, sessaoAnfitriao };
 }

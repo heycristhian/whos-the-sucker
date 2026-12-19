@@ -30,6 +30,9 @@
     return { esquerda: 50 + 40 * Math.cos(angulo), topo: 50 + 41 * Math.sin(angulo) };
   }
 
+  /** Sem sinal, sendo esperado ou fora da sala: boneco apagado (parte 2, FR-001). */
+  const ausente = (j: JogadorVisivel) => j.situacao === "caiu" || j.situacao === "pendente" || j.situacao === "fora";
+
   function estado(id: number) {
     if (quemChutou.includes(id)) return { cor: "verde", expressao: "feliz", suando: false, texto: "já chutou" } as const;
     if (acabou) return { cor: "vermelho", expressao: "susto", suando: false, texto: "ficou sem chutar" } as const;
@@ -50,9 +53,16 @@
       style:left="{lugar.esquerda}%"
       style:top="{lugar.topo}%"
       role="img"
-      aria-label="{jogador.id === voceId ? 'Você' : jogador.apelido}: {agora.texto}"
+      aria-label="{jogador.id === voceId ? 'Você' : jogador.apelido}: {ausente(jogador) ? 'sem sinal' : agora.texto}"
     >
-      <Boneco tipo={jogador.boneco} cor={agora.cor} expressao={agora.expressao} suando={agora.suando} tamanho={cheia ? 40 : 50} />
+      <Boneco
+        tipo={jogador.boneco}
+        cor={agora.cor}
+        expressao={agora.expressao}
+        suando={agora.suando && !ausente(jogador)}
+        tamanho={cheia ? 40 : 50}
+        apagado={ausente(jogador)}
+      />
       <span class="nome">{jogador.id === voceId ? "Você" : jogador.apelido}</span>
     </div>
   {/each}

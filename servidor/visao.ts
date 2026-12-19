@@ -22,16 +22,43 @@ import type { Rodada, Sala } from "./salas.ts";
 export function montarFoto(sala: Sala, token: string, agora: number): Foto {
   const jogador = sala.jogadores.find((j) => j.token === token) ?? null;
   const anfitriao = token === sala.anfitriaoToken;
+  const espectador = sala.espectadores.find((e) => e.token === token) ?? null;
+  const aguardando = jogador?.situacao === "aguardando";
 
   // Campos que todas as fases têm.
-  const voce: Voce = { anfitriao, espectador: anfitriao && !jogador, id: jogador?.id ?? null };
-  const jogadores: JogadorVisivel[] = sala.jogadores.map((j) => ({ id: j.id, apelido: j.apelido, boneco: j.boneco }));
-  const base = { codigo: sala.codigo, config: { ...sala.config }, voce, jogadores };
+  const voce: Voce = {
+    anfitriao,
+    // Todo aparelho que não é jogador na mesa vê a tela de espectador (parte 2).
+    espectador: !jogador || aguardando,
+    id: jogador?.id ?? null,
+    atrasado: espectador?.atrasado ?? false,
+    aguardando,
+  };
+  const jogadores: JogadorVisivel[] = sala.jogadores.map((j) => ({
+    id: j.id,
+    apelido: j.apelido,
+    boneco: j.boneco,
+    situacao: j.situacao,
+  }));
+  const base = {
+    codigo: sala.codigo,
+    config: { ...sala.config },
+    voce,
+    jogadores,
+    anfitriaoId: sala.jogadores.find((j) => j.token === sala.anfitriaoToken)?.id ?? null,
+    pausa: sala.pausa ? { quem: [...sala.pendentes], esperando: sala.pausa.esperando } : null,
+  };
 
   if (sala.fase === "lobby") {
     // Começar exige de 4 a 16 jogadores; o anfitrião espectador não conta (FR-007).
     const total = sala.jogadores.length;
-    return { ...base, fase: "lobby", podeComecar: total >= MIN_JOGADORES && total <= MAX_JOGADORES };
+    const parada = sala.partidaParada;
+    return {
+      ...base,
+      fase: "lobby",
+      podeComecar: total >= MIN_JOGADORES && total <= MAX_JOGADORES,
+      partidaParada: parada ? { rodadasJogadas: parada.rodadasJogadas, totalRodadas: sala.config.rodadas } : null,
+    };
   }
 
   if (sala.fase === "fim") return { ...base, fase: "fim", ...classificacaoFinal(sala) };
@@ -91,7 +118,11 @@ function perguntaSemResposta(rodada: Rodada): PerguntaVisivel {
 }
 
 /** Campos da revelação, repetidos na fase do trouxa. Os votos aparecem só como contagem. */
-function revelacao(sala: Sala, rodada: Rodada, pergunta: PerguntaVisivel): Omit<FotoRevelacao, "fase" | "codigo" | "config" | "voce" | "jogadores"> {
+function revelacao(
+  sala: Sala,
+  rodada: Rodada,
+  pergunta: PerguntaVisivel,
+): Omit<FotoRevelacao, "fase" | "codigo" | "config" | "voce" | "jogadores" | "anfitriaoId" | "pausa" | "pedidosVolta"> {
   const contagemVotos: Record<number, number> = {};
   for (const alvo of rodada.votos.values()) contagemVotos[alvo] = (contagemVotos[alvo] ?? 0) + 1;
   return {

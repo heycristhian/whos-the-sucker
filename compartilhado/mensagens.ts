@@ -1,5 +1,6 @@
 // Tipos das mensagens entre aparelho e servidor.
-// Fonte: specs/001-partida-basica/contracts/mensagens.md e data-model.md.
+// Fonte: specs/001-partida-basica/contracts/mensagens.md e data-model.md,
+// ampliados por specs/002-entradas-e-saidas/contracts/mensagens.md e data-model.md.
 // Este arquivo só tem tipos e textos: nada aqui guarda segredo.
 
 /* ---------- Valores básicos (data-model.md) ---------- */
@@ -11,6 +12,14 @@ export type Boneco = "menino" | "menina"; // Jogador.boneco
 export type Fase = "lobby" | "chute" | "votacao" | "revelacao" | "trouxa" | "placar" | "fim"; // Sala.fase
 export type Encerramento = "todos" | "tempo"; // Sala.encerramentoChute
 
+/**
+ * Situação do jogador na sala (parte 2, data-model.md: Jogador.situacao):
+ * conectado; caiu (sem conexão há menos de 15 s); pendente (o jogo pausou por ele);
+ * fora (saiu, removido ou dispensado: mantém os pontos); aguardando (voltou com a sala cheia).
+ */
+export type Situacao = "conectado" | "caiu" | "pendente" | "fora" | "aguardando";
+export type MotivoFora = "saiu" | "removido" | "dispensado"; // Jogador.motivoFora
+
 export const CATEGORIAS: readonly Categoria[] = ["gerais"];
 export const OPCOES_RODADAS: readonly Rodadas[] = [3, 5, 10, 15];
 export const CRITERIOS: readonly Criterio[] = ["diferenca", "proporcao"];
@@ -21,6 +30,8 @@ export const MAX_JOGADORES = 16;
 export const MAX_APELIDO = 8;
 export const DURACAO_CHUTE_MS = 30_000;
 export const PAUSA_FIM_CHUTE_MS = 2_500;
+/** Quanto tempo sem conexão ainda conta como queda de sinal, e não como ausência (parte 2). */
+export const TOLERANCIA_QUEDA_MS = 15_000;
 
 export interface Config {
   categoria: Categoria;
@@ -65,6 +76,11 @@ export const ERROS = {
   soJogador: "Só quem está jogando pode fazer isso.",
   pedidoInvalido: "Pedido inválido.",
   semSala: "Você não está numa sala.",
+  pausado: "O jogo está pausado.",
+  voceSaiu: "Você saiu desta sala.",
+  lugarAssumido: "Seu lugar foi assumido em outro aparelho.",
+  jogadorPresente: "Esse jogador já está na sala.",
+  pedidoEncerrado: "Esse pedido não vale mais.",
 } as const;
 
 export type CodigoErro = keyof typeof ERROS;
@@ -106,7 +122,26 @@ export interface Pedidos {
   revelarTrouxa: [Vazio, Resposta];
   avancar: [{ de: Fase }, Resposta]; // a fase que o anfitrião viu ao tocar: evita toque duplo
   jogarDeNovo: [Vazio, Resposta];
+  // Parte 2: entradas e saídas (specs/002-entradas-e-saidas/contracts/mensagens.md)
+  voltar: [Sessao, Resposta]; // quem saiu ou foi removido toca em "Voltar para a sala"
+  sair: [Vazio, Resposta];
+  remover: [{ id: number }, Resposta];
+  decidirEspera: [{ esperar: boolean }, Resposta]; // não esperar = continuar sem, ou desistir de esperar
+  consultarSala: [{ codigo: string }, Resposta<InfoSala>];
+  pedirVolta: [{ codigo: string; id: number }, Resposta<{ pedido: number }>];
+  responderVolta: [{ pedido: number; aprovar: boolean }, Resposta];
+  encerrarPartida: [Vazio, Resposta];
 }
+
+/** O que um aparelho sem lugar na sala pode saber antes de entrar (consultarSala). */
+export interface InfoSala {
+  emAndamento: boolean;
+  cheia: boolean;
+  ausentes: { id: number; apelido: string; boneco: Boneco }[];
+}
+
+/** Motivo do aviso `removido`: o anfitrião removeu, ou a pessoa saiu por outra aba. */
+export type MotivoRemovido = "removido" | "saiu";
 
 export type NomePedido = keyof Pedidos;
 
@@ -118,6 +153,9 @@ export type ClienteParaServidor = {
 export interface ServidorParaCliente {
   estado: (foto: Foto) => void;
   salaEncerrada: () => void;
+  removido: (dados: { motivo: MotivoRemovido }) => void;
+  voltaAprovada: (sessao: Sessao) => void; // só para a conexão que pediu
+  voltaRecusada: (dados: { motivo: string }) => void;
 }
 
 /* ---------- A foto (o que cada aparelho pode ver) ---------- */
@@ -126,12 +164,27 @@ export interface JogadorVisivel {
   id: number;
   apelido: string;
   boneco: Boneco;
+  situacao: Situacao; // caiu, pendente e fora aparecem com o boneco apagado
 }
 
 export interface Voce {
   anfitriao: boolean;
-  espectador: boolean;
-  id: number | null; // null para o anfitrião que só assiste
+  espectador: boolean; // todo aparelho que não é jogador na mesa: vê a tela de espectador
+  id: number | null; // null para quem não é jogador
+  atrasado: boolean; // chegou com a partida em andamento: joga na próxima
+  aguardando: boolean; // voltou com a sala cheia: entra quando abrir vaga
+}
+
+/** Quem o jogo está esperando e se o anfitrião já decidiu esperar. */
+export interface PausaVisivel {
+  quem: number[];
+  esperando: boolean;
+}
+
+/** Pedido de volta por outro aparelho, só na foto do anfitrião. */
+export interface PedidoVoltaVisivel {
+  pedido: number;
+  id: number;
 }
 
 /** Pergunta sem a resposta certa. */
@@ -151,11 +204,15 @@ interface FotoBase {
   config: Config;
   voce: Voce;
   jogadores: JogadorVisivel[];
+  anfitriaoId: number | null; // jogador que comanda; null se o anfitrião só assiste
+  pausa: PausaVisivel | null;
+  pedidosVolta?: PedidoVoltaVisivel[]; // só na foto do anfitrião
 }
 
 export interface FotoLobby extends FotoBase {
   fase: "lobby";
   podeComecar: boolean;
+  partidaParada: { rodadasJogadas: number; totalRodadas: number } | null;
 }
 
 export interface FotoChute extends FotoBase {

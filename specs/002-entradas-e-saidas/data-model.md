@@ -10,7 +10,7 @@ Só aparece aqui o que muda.
 | **conectado** | jogador com pelo menos uma conexão aberta | "todos chutaram" e "todos votaram" (FR-004); sorteio do novo anfitrião |
 | **na mesa** | jogador conectado, ou que caiu há menos de 15 s e não está pendente | regra dos 4 (FR-016) |
 | **fora** | saiu, foi removido ou foi dispensado | boneco apagado; não ocupa vaga; mantém os pontos |
-| **ocupa vaga** | jogador que não está fora, mais os espectadores atrasados | limite de 16 (FR-022) |
+| **ocupa vaga** | jogador conectado, caído ou pendente, mais os espectadores atrasados (quem aguarda vaga não ocupa) | limite de 16 (FR-022) |
 
 ## Jogador (campos novos)
 

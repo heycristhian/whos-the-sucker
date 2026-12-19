@@ -2,7 +2,7 @@
 // Constituição, Princípio VI: toda pergunta tem resposta numérica, unidade e fonte conferida.
 import { describe, expect, it } from "vitest";
 import type { Pergunta } from "../compartilhado/mensagens.ts";
-import { BANCO, carregarBanco, sortear, validarPergunta } from "../servidor/perguntas.ts";
+import { BANCO, carregarBanco, sortearUma, validarPergunta } from "../servidor/perguntas.ts";
 
 const valida: Pergunta = {
   id: "teste",
@@ -80,58 +80,64 @@ describe("banco do jogo (servidor/perguntas.json)", () => {
   });
 });
 
-describe("sortear", () => {
-  it("sorteia a quantidade pedida, sem repetir na partida", () => {
-    const usadas = new Set<string>();
-    const sorteadas = sortear(bancoDe(20), 15, usadas);
-    expect(sorteadas).toHaveLength(15);
-    expect(new Set(sorteadas.map((p) => p.id)).size).toBe(15);
+describe("sortearUma (parte 2: uma pergunta por rodada)", () => {
+  /** Sorteia `n` rodadas seguidas da mesma partida, como faz a sala. */
+  function partida(banco: Pergunta[], n: number, usadas: Set<string>): string[] {
+    const daPartida = new Set<string>();
+    for (let i = 0; i < n; i++) daPartida.add(sortearUma(banco, usadas, daPartida).id);
+    return [...daPartida];
+  }
+
+  it("não repete pergunta dentro da partida (FR-009)", () => {
+    expect(partida(bancoDe(20), 15, new Set())).toHaveLength(15);
   });
 
   it("marca as sorteadas como usadas", () => {
     const usadas = new Set<string>();
-    const sorteadas = sortear(bancoDe(20), 5, usadas);
-    expect([...usadas].sort()).toEqual(sorteadas.map((p) => p.id).sort());
+    const ids = partida(bancoDe(20), 5, usadas);
+    expect([...usadas].sort()).toEqual(ids.sort());
   });
 
   it("na partida seguinte, evita as já usadas na sala (FR-009a)", () => {
     const banco = bancoDe(20);
     const usadas = new Set<string>();
-    const primeira = sortear(banco, 10, usadas);
-    const segunda = sortear(banco, 10, usadas);
-    const ids = new Set([...primeira, ...segunda].map((p) => p.id));
-    expect(ids.size).toBe(20);
+    const primeira = partida(banco, 10, usadas);
+    const segunda = partida(banco, 10, usadas);
+    expect(new Set([...primeira, ...segunda]).size).toBe(20);
   });
 
   it("quando faltam inéditas, recomeça o baralho, ainda sem repetir dentro da partida", () => {
     const banco = bancoDe(20);
     const usadas = new Set<string>();
-    const primeira = sortear(banco, 15, usadas);
-    const ineditas = banco.filter((p) => !primeira.includes(p)); // sobram 5
-    const segunda = sortear(banco, 10, usadas);
-    expect(segunda).toHaveLength(10);
-    expect(new Set(segunda.map((p) => p.id)).size).toBe(10);
-    // As 5 inéditas entram com certeza; as outras 5 vêm do baralho recomeçado.
-    for (const p of ineditas) expect(segunda).toContain(p);
+    const primeira = partida(banco, 15, usadas);
+    const ineditas = banco.map((p) => p.id).filter((id) => !primeira.includes(id)); // sobram 5
+    const segunda = partida(banco, 10, usadas);
+    expect(new Set(segunda).size).toBe(10);
+    // As 5 inéditas saem primeiro; as outras 5 vêm do baralho recomeçado.
+    for (const id of ineditas) expect(segunda).toContain(id);
   });
 
   it("depois de recomeçar, as usadas passam a ser só as da nova volta do baralho", () => {
     const banco = bancoDe(20);
     const usadas = new Set<string>();
-    sortear(banco, 15, usadas);
-    const segunda = sortear(banco, 10, usadas);
-    expect([...usadas].sort()).toEqual(segunda.map((p) => p.id).sort());
+    partida(banco, 15, usadas);
+    const segunda = partida(banco, 10, usadas);
+    expect([...usadas].sort()).toEqual([...segunda].sort());
   });
 
-  it("a ordem é sorteada", () => {
-    // Com um sorteio fixo que sempre escolhe o primeiro item, a ordem é a do banco;
-    // com o sorteio de verdade, 15 perguntas quase nunca saem na mesma ordem duas vezes.
+  it("a escolha é sorteada", () => {
     const banco = bancoDe(20);
-    const ordens = new Set(Array.from({ length: 5 }, () => sortear(banco, 15, new Set()).map((p) => p.id).join()));
-    expect(ordens.size).toBeGreaterThan(1);
+    const primeiras = new Set(Array.from({ length: 10 }, () => sortearUma(banco, new Set(), new Set()).id));
+    expect(primeiras.size).toBeGreaterThan(1);
   });
 
-  it("recusa pedir mais perguntas do que o banco tem", () => {
-    expect(() => sortear(bancoDe(3), 5, new Set())).toThrow();
+  it("com o banco inteiro já usado nesta partida, repete em vez de travar", () => {
+    const banco = bancoDe(3);
+    const ids = new Set(banco.map((p) => p.id));
+    expect(ids.has(sortearUma(banco, new Set(ids), ids).id)).toBe(true);
+  });
+
+  it("recusa banco vazio", () => {
+    expect(() => sortearUma([], new Set(), new Set())).toThrow();
   });
 });

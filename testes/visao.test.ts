@@ -13,9 +13,9 @@ import { avancar, type CanalFalso, type Mesa, montarMesa } from "./apoio.ts";
 const CERTA = "707707";
 const CHUTES = ["101101", "202202", "303303"];
 
-const BASE = ["codigo", "config", "fase", "jogadores", "voce"];
+const BASE = ["anfitriaoId", "codigo", "config", "fase", "jogadores", "pausa", "voce"];
 const CAMPOS: Record<Foto["fase"], string[]> = {
-  lobby: [...BASE, "podeComecar"],
+  lobby: [...BASE, "partidaParada", "podeComecar"],
   chute: [...BASE, "encerramento", "numeroRodada", "pergunta", "quemChutou", "restanteMs", "seuChute", "totalRodadas"],
   votacao: [...BASE, "chutes", "pergunta", "quemFalta", "seuChute", "seuVoto"],
   revelacao: [...BASE, "contagemVotos", "criterioAplicado", "ehUltimaRodada", "pergunta", "respostaCerta", "semChutes"],
@@ -182,7 +182,7 @@ describe("detalhes da foto", () => {
     const conferir = () => {
       const foto = espectador.ultimaFoto();
       vistas.push(foto.fase);
-      expect(foto.voce, foto.fase).toEqual({ anfitriao: true, espectador: true, id: null });
+      expect(foto.voce, foto.fase).toEqual({ anfitriao: true, espectador: true, id: null, atrasado: false, aguardando: false });
       if ("seuChute" in foto) expect(foto.seuChute, foto.fase).toBeNull();
       if ("seuVoto" in foto) expect(foto.seuVoto, foto.fase).toBeNull();
       semTokens(mesa, foto);
@@ -214,7 +214,7 @@ describe("detalhes da foto", () => {
     chutar(mesa);
     irParaVotacao(mesa);
     const foto = olhos.espectador.ultimaFoto() as FotoVotacao;
-    expect(foto.voce).toEqual({ anfitriao: true, espectador: true, id: null });
+    expect(foto.voce).toEqual({ anfitriao: true, espectador: true, id: null, atrasado: false, aguardando: false });
     expect(foto.seuChute).toBeNull();
     expect(foto.seuVoto).toBeNull();
   });

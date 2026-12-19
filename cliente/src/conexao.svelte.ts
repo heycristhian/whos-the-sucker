@@ -28,18 +28,26 @@ export const jogo = $state({
 const socket: Socket<ServidorParaCliente, ClienteParaServidor> = io();
 
 /* ---------- Sessão: o lugar deste aparelho na sala ---------- */
-// Fica no sessionStorage, que é separado por aba: cada aba é um jogador (research.md §5).
+// Fica no localStorage, que dura mesmo depois de fechar a aba ou o navegador: abrir o link de
+// novo devolve o lugar (parte 2, research.md §1). Efeito: várias abas do mesmo navegador são o
+// mesmo jogador. A marca `saiu` impede que o aparelho de quem saiu volte sozinho para a sala.
 
-export function lerSessao(): Sessao | null {
+/** Sessão guardada no aparelho: o lugar na sala e se a pessoa saiu de propósito. */
+export interface SessaoGuardada extends Sessao {
+  saiu: boolean;
+}
+
+export function lerSessao(): SessaoGuardada | null {
   try {
-    const texto = sessionStorage.getItem(CHAVE_SESSAO);
+    const texto = localStorage.getItem(CHAVE_SESSAO);
     const sessao: unknown = texto ? JSON.parse(texto) : null;
     if (
       sessao && typeof sessao === "object" &&
       "codigo" in sessao && typeof sessao.codigo === "string" &&
       "token" in sessao && typeof sessao.token === "string"
     ) {
-      return { codigo: sessao.codigo, token: sessao.token };
+      const saiu = "saiu" in sessao && sessao.saiu === true;
+      return { codigo: sessao.codigo, token: sessao.token, saiu };
     }
   } catch {
     // Sem acesso ao armazenamento (janela anônima restrita): segue sem sessão.
@@ -47,17 +55,32 @@ export function lerSessao(): Sessao | null {
   return null;
 }
 
+/** Guarda o lugar recém-conquistado (criar, entrar, voltar). Desliga a marca `saiu`. */
 export function guardarSessao(sessao: Sessao): void {
   try {
-    sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify(sessao));
+    localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ codigo: sessao.codigo, token: sessao.token, saiu: false }));
   } catch {
     // Sem armazenamento, o jogo funciona, mas não volta ao lugar se a conexão cair.
   }
 }
 
+/**
+ * A pessoa saiu (ou foi removida): guarda a marca `saiu`, sem esquecer o lugar.
+ * Assim o aparelho não volta sozinho, mas a tela de início pode oferecer "Voltar para a sala".
+ */
+export function marcarSaida(): void {
+  const sessao = lerSessao();
+  if (!sessao) return;
+  try {
+    localStorage.setItem(CHAVE_SESSAO, JSON.stringify({ ...sessao, saiu: true }));
+  } catch {
+    // nada a fazer
+  }
+}
+
 export function esquecerSessao(): void {
   try {
-    sessionStorage.removeItem(CHAVE_SESSAO);
+    localStorage.removeItem(CHAVE_SESSAO);
   } catch {
     // nada a fazer
   }
@@ -115,8 +138,8 @@ async function retomarLugar(): Promise<void> {
   jogo.retomando = true;
   for (let vez = 0; socket.connected && esta === tentativaAtual; vez++) {
     const sessao = lerSessao();
-    if (!sessao) break;
-    const resposta = await enviar("retomar", sessao);
+    if (!sessao || sessao.saiu) break; // quem saiu só volta tocando em "Voltar para a sala"
+    const resposta = await enviar("retomar", { codigo: sessao.codigo, token: sessao.token });
     if (resposta.ok) break;
     if (resposta.erro !== SEM_RESPOSTA) {
       // A sala não existe mais ou o lugar não vale: volta ao início.

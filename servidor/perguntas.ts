@@ -55,39 +55,31 @@ export function carregarBanco(lista: unknown): Pergunta[] {
 /** O banco do jogo, conferido ao subir o servidor: se tiver erro, o servidor nem sobe. */
 export const BANCO: readonly Pergunta[] = carregarBanco(dados);
 
-function embaralhar<T>(lista: T[], aleatorio: () => number): T[] {
-  const copia = lista.slice();
-  for (let i = copia.length - 1; i > 0; i--) {
-    const j = Math.floor(aleatorio() * (i + 1));
-    [copia[i], copia[j]] = [copia[j]!, copia[i]!];
-  }
-  return copia;
-}
-
 /**
- * Sorteia as perguntas de uma partida, sem repetir (FR-009), evitando as já usadas na sala (FR-009a).
- * Quando não há inéditas suficientes, usa as que restam e completa recomeçando o baralho.
- * `usadas` é atualizado: passa a conter o que foi sorteado (data-model.md: Sala.perguntasUsadas).
+ * Sorteia a pergunta de uma rodada (parte 2, research.md §7): uma por vez, porque uma rodada
+ * descartada gasta a pergunta sem gastar a rodada.
+ * - Nunca repete uma pergunta desta partida (FR-009), enquanto houver outra no banco.
+ * - Evita as já usadas na sala (FR-009a). Quando as inéditas acabam, recomeça o baralho:
+ *   `usadas` passa a ter só as desta partida, e as de partidas anteriores voltam a valer.
+ * `usadas` é atualizado (data-model.md: Sala.perguntasUsadas).
  */
-export function sortear(
+export function sortearUma(
   banco: readonly Pergunta[],
-  quantidade: number,
   usadas: Set<string>,
+  daPartida: ReadonlySet<string>,
   aleatorio: () => number = Math.random,
-): Pergunta[] {
-  if (quantidade > banco.length) {
-    throw new Error(`O banco tem ${banco.length} perguntas; a partida precisa de ${quantidade}.`);
-  }
-  const ineditas = embaralhar(banco.filter((p) => !usadas.has(p.id)), aleatorio);
-  let escolhidas = ineditas.slice(0, quantidade);
-
-  if (escolhidas.length < quantidade) {
-    // Recomeça o baralho: completa com as outras, sem repetir as que já entraram.
-    const resto = embaralhar(banco.filter((p) => !escolhidas.includes(p)), aleatorio);
-    escolhidas = [...escolhidas, ...resto.slice(0, quantidade - escolhidas.length)];
+): Pergunta {
+  if (banco.length === 0) throw new Error("O banco não tem perguntas desta categoria.");
+  let candidatas = banco.filter((p) => !usadas.has(p.id) && !daPartida.has(p.id));
+  if (candidatas.length === 0) {
+    // Recomeça o baralho, ainda sem repetir as desta partida.
     usadas.clear();
+    for (const id of daPartida) usadas.add(id);
+    candidatas = banco.filter((p) => !daPartida.has(p.id));
   }
-
-  for (const p of escolhidas) usadas.add(p.id);
-  return embaralhar(escolhidas, aleatorio);
+  // Só com o banco inteiro já usado nesta partida (muitas rodadas descartadas) repete uma dela.
+  if (candidatas.length === 0) candidatas = [...banco];
+  const escolhida = candidatas[Math.floor(aleatorio() * candidatas.length)]!;
+  usadas.add(escolhida.id);
+  return escolhida;
 }

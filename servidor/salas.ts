@@ -1,5 +1,6 @@
 // Salas em memória e a ligação entre cada conexão e o seu lugar na sala.
 // Modelo: specs/001-partida-basica/data-model.md. Mensagens: contracts/mensagens.md.
+// Parte 2 (presença, pausa, saídas): specs/002-entradas-e-saidas/data-model.md e research.md.
 import { randomBytes, randomInt } from "node:crypto";
 import type {
   Boneco,
@@ -8,11 +9,13 @@ import type {
   Config,
   Encerramento,
   Fase,
+  MotivoFora,
   NomePedido,
   Pedidos,
   Pergunta,
   Resposta,
   ServidorParaCliente,
+  Situacao,
 } from "../compartilhado/mensagens.ts";
 import {
   BONECOS,
@@ -27,7 +30,7 @@ import {
   PAUSA_FIM_CHUTE_MS,
 } from "../compartilhado/mensagens.ts";
 import { lerChute, pontuarRodada, type ResultadoRodada } from "../compartilhado/regras.ts";
-import { BANCO, sortear } from "./perguntas.ts";
+import { BANCO, sortearUma } from "./perguntas.ts";
 import { montarFoto } from "./visao.ts";
 
 /** Sala sem nenhuma atividade por este tempo é apagada (FR-006a). */
@@ -43,6 +46,44 @@ export interface Jogador {
   pontos: number;
   vezesTrouxa: number;
   votosCertos: number;
+  // Parte 2 (data-model.md: Jogador.situacao, Jogador.caiuEm, Jogador.motivoFora)
+  situacao: Situacao;
+  caiuEm: number | null; // quando a última conexão fechou
+  motivoFora: MotivoFora | null; // saiu e removido não voltam sozinhos (FR-013)
+}
+
+/** Quem assiste sem jogar (data-model.md: Espectador). */
+export interface Espectador {
+  token: string;
+  apelido: string | null; // null para o antigo anfitrião espectador
+  boneco: Boneco | null;
+  atrasado: boolean; // chegou com a partida em andamento: entra como jogador no próximo lobby
+}
+
+/** Relógio em andamento da sala: o fim do chute ou os 2,5 s antes da votação (research.md §3). */
+export interface Alarme {
+  prazo: number;
+  acao: () => void;
+  cancelar: () => void;
+}
+
+/** Alarme parado pela pausa: o que faltava e o que fazer quando vencer. */
+export interface AlarmeGuardado {
+  restanteMs: number;
+  acao: () => void;
+}
+
+/** A sala pausada esperando alguém (data-model.md: Sala.pausa). */
+export interface Pausa {
+  esperando: boolean; // falso enquanto o anfitrião decide
+  guardado: AlarmeGuardado | null;
+}
+
+/** Pedido de volta por outro aparelho (data-model.md: Sala.pedidosVolta). */
+export interface PedidoVolta {
+  pedido: number;
+  id: number; // jogador que a pessoa diz ser
+  canal: Canal; // conexão que pediu
 }
 
 /** Trouxas e pontos da rodada, calculados por compartilhado/regras.ts. */
@@ -69,8 +110,14 @@ export interface Sala {
   ultimaAtividade: number;
   encerramentoChute: Encerramento | null;
   proximoId: number;
-  perguntasDaPartida: Pergunta[]; // sorteadas ao começar, uma por rodada
-  cancelarAlarme: (() => void) | null; // cronômetro em andamento (fim do chute ou da pausa)
+  perguntasDaPartida: Pergunta[]; // uma por rodada aberta, inclusive as descartadas
+  alarme: Alarme | null; // cronômetro em andamento (fim do chute ou da pausa antes da votação)
+  // Parte 2 (data-model.md: Sala)
+  espectadores: Espectador[];
+  pendentes: Set<number>; // ids de quem o jogo está esperando
+  pausa: Pausa | null;
+  partidaParada: { rodadasJogadas: number } | null;
+  pedidosVolta: PedidoVolta[];
 }
 
 /** Agenda uma ação para daqui a `ms` e devolve como cancelar. Nos testes, um relógio falso. */
@@ -166,7 +213,12 @@ export class Salas {
       encerramentoChute: null,
       proximoId: 1,
       perguntasDaPartida: [],
-      cancelarAlarme: null,
+      alarme: null,
+      espectadores: [],
+      pendentes: new Set(),
+      pausa: null,
+      partidaParada: null,
+      pedidosVolta: [],
     };
     this.salas.set(sala.codigo, sala);
     return sala;
@@ -181,13 +233,44 @@ export class Salas {
     sala.ultimaAtividade = this.agora();
   }
 
-  /** Liga a conexão a um lugar na sala. Uma conexão fica em uma sala só. */
-  ligar(canal: Canal, sala: Sala, token: string): void {
+  /**
+   * Liga a conexão a um lugar na sala. Uma conexão fica em uma sala só.
+   * Se o jogador tinha caído, volta a ficar conectado. Devolve se a situação dele mudou,
+   * para quem chamou saber se precisa avisar a sala toda (o boneco acende de novo).
+   */
+  ligar(canal: Canal, sala: Sala, token: string): boolean {
     this.#ligacoes.set(canal.id, { canal, codigo: sala.codigo, token });
+    const jogador = sala.jogadores.find((j) => j.token === token);
+    if (jogador?.situacao !== "caiu") return false;
+    jogador.situacao = "conectado";
+    jogador.caiuEm = null;
+    return true;
   }
 
+  /**
+   * Solta a conexão (ela caiu, a aba fechou ou o aparelho foi para outra sala).
+   * Quando era a última conexão de um jogador, ele passa a "caiu" (research.md §2): o jogo
+   * segue e o boneco dele fica apagado. Várias abas do mesmo navegador são o mesmo jogador.
+   */
   desligar(canal: Canal): void {
+    const ligacao = this.#ligacoes.get(canal.id);
+    if (!ligacao) return;
     this.#ligacoes.delete(canal.id);
+    const sala = this.salas.get(ligacao.codigo);
+    if (!sala || this.#temConexao(sala, ligacao.token)) return;
+    const jogador = sala.jogadores.find((j) => j.token === ligacao.token);
+    if (jogador?.situacao !== "conectado") return;
+    jogador.situacao = "caiu";
+    jogador.caiuEm = this.agora();
+    this.transmitir(sala);
+  }
+
+  /** Este aparelho (token) tem alguma conexão aberta nesta sala? */
+  #temConexao(sala: Sala, token: string): boolean {
+    for (const ligacao of this.#ligacoes.values()) {
+      if (ligacao.codigo === sala.codigo && ligacao.token === token) return true;
+    }
+    return false;
   }
 
   /**
@@ -326,9 +409,11 @@ export class Salas {
     const temLugar = token === sala.anfitriaoToken || sala.jogadores.some((j) => j.token === token);
     if (!temLugar) return falha("semSala");
 
-    this.ligar(canal, sala, token);
+    const voltou = this.ligar(canal, sala, token);
     this.tocar(sala);
-    this.#enviarPara(canal, sala, token);
+    // Se o jogador estava caído, todos precisam ver o boneco acender; senão, só ele recebe a foto.
+    if (voltou) this.transmitir(sala);
+    else this.#enviarPara(canal, sala, token);
     return { ok: true };
   }
 
@@ -356,8 +441,7 @@ export class Salas {
     if (total < MIN_JOGADORES || total > MAX_JOGADORES) return falha("poucosJogadores");
 
     for (const j of sala.jogadores) Object.assign(j, { pontos: 0, vezesTrouxa: 0, votosCertos: 0 });
-    const daCategoria = this.#banco.filter((p) => p.categoria === sala.config.categoria);
-    sala.perguntasDaPartida = sortear(daCategoria, sala.config.rodadas, sala.perguntasUsadas);
+    sala.perguntasDaPartida = []; // sorteadas uma por rodada, ao abrir cada uma
     sala.numeroRodada = 1;
     this.tocar(sala);
     this.#abrirRodada(sala);
@@ -467,8 +551,11 @@ export class Salas {
   /* ---------- Passagem de fase ---------- */
 
   #abrirRodada(sala: Sala): void {
-    const pergunta = sala.perguntasDaPartida[sala.numeroRodada - 1];
-    if (!pergunta) throw new Error(`Rodada ${sala.numeroRodada} sem pergunta sorteada`);
+    // Uma pergunta nova por rodada aberta, sem repetir as desta partida (research.md §7).
+    const daCategoria = this.#banco.filter((p) => p.categoria === sala.config.categoria);
+    const daPartida = new Set(sala.perguntasDaPartida.map((p) => p.id));
+    const pergunta = sortearUma(daCategoria, sala.perguntasUsadas, daPartida);
+    sala.perguntasDaPartida.push(pergunta);
     sala.rodada = {
       pergunta,
       prazo: this.agora() + DURACAO_CHUTE_MS,
@@ -515,15 +602,36 @@ export class Salas {
 
   #armarAlarme(sala: Sala, ms: number, acao: () => void): void {
     this.#pararAlarme(sala);
-    sala.cancelarAlarme = this.#agendar(ms, () => {
-      sala.cancelarAlarme = null;
+    const cancelar = this.#agendar(ms, () => {
+      sala.alarme = null;
       if (this.salas.get(sala.codigo) === sala) acao(); // a sala pode ter sido apagada
     });
+    sala.alarme = { prazo: this.agora() + ms, acao, cancelar };
   }
 
   #pararAlarme(sala: Sala): void {
-    sala.cancelarAlarme?.();
-    sala.cancelarAlarme = null;
+    sala.alarme?.cancelar();
+    sala.alarme = null;
+  }
+
+  /** Para o alarme e devolve o que faltava, para retomar depois com o mesmo tempo (research.md §3). */
+  #pausarAlarme(sala: Sala): AlarmeGuardado | null {
+    const alarme = sala.alarme;
+    if (!alarme) return null;
+    this.#pararAlarme(sala);
+    return { restanteMs: Math.max(0, alarme.prazo - this.agora()), acao: alarme.acao };
+  }
+
+  /**
+   * Arma de novo o alarme guardado pela pausa. No chute ainda aberto, o prazo da rodada
+   * é empurrado para a frente: o cronômetro continua de onde parou.
+   */
+  #retomarAlarme(sala: Sala, guardado: AlarmeGuardado | null): void {
+    if (!guardado) return;
+    if (sala.fase === "chute" && !sala.encerramentoChute && sala.rodada) {
+      sala.rodada.prazo = this.agora() + guardado.restanteMs;
+    }
+    this.#armarAlarme(sala, guardado.restanteMs, guardado.acao);
   }
 
   /**
@@ -558,6 +666,9 @@ export class Salas {
       pontos: 0,
       vezesTrouxa: 0,
       votosCertos: 0,
+      situacao: "conectado",
+      caiuEm: null,
+      motivoFora: null,
     };
     sala.jogadores.push(jogador);
     return jogador;
