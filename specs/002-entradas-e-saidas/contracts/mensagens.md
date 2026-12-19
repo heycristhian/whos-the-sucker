@@ -31,7 +31,7 @@ usado ao entrar.
 
 | Evento | Para quem | Quando |
 |---|---|---|
-| `removido` | as conexões do removido | o anfitrião o removeu; o aparelho liga a marca `saiu` |
+| `removido` | as conexões do jogador | leva o motivo: `removido` (o anfitrião o removeu) ou `saiu` (saiu por outra aba do mesmo navegador). O aparelho liga a marca `saiu` e volta ao início; só no motivo `removido` aparece o aviso de remoção |
 | `voltaAprovada` | a conexão que pediu | o anfitrião aprovou; leva codigo e token novo |
 | `voltaRecusada` | a conexão que pediu | recusado ou cancelado; leva o motivo em português |
 

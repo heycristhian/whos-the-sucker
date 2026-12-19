@@ -236,11 +236,11 @@ tocar no boneco do ausente e aprovar no anfitrião. A pessoa continua com os pon
   anfitrião DEVE ser perguntado: esperar ou continuar sem ele. A partir desse momento, o jogo DEVE
   ficar pausado como na saída de propósito (FR-008 a FR-010). Antes dos 15 segundos, o jogo segue
   normalmente.
-- **FR-004**: "Todos chutaram" e "todos votaram" DEVEM contar só os jogadores presentes no momento.
-  Um ausente nunca segura uma fase.
+- **FR-004**: "Todos chutaram" e "todos votaram" DEVEM contar só os jogadores **conectados** no
+  momento. Um ausente nunca segura uma fase.
 - **FR-005**: Quem volta durante uma fase DEVE poder fazer o que ainda falta nela (chutar, se a fase
   de chute ainda estiver aberta; votar, se a votação estiver aberta).
-- **FR-006**: No lobby, quem sai DEVE sumir da lista na hora; quem perde o sinal DEVE sumir depois de
+- **FR-006**: No lobby (inclusive o da partida parada), quem sai DEVE sumir da lista na hora; quem perde o sinal DEVE sumir depois de
   cerca de 15 segundos sem voltar. Quem sumiu da lista não conta para começar a partida.
 
 **Sair, remover e pausar**
@@ -260,15 +260,15 @@ tocar no boneco do ausente e aprovar no anfitrião. A pessoa continua com os pon
 - **FR-013**: Quem saiu ou foi removido DEVE poder voltar pelo mesmo link no mesmo aparelho, sem
   aprovação, e DEVE manter os pontos que tinha.
 - **FR-014**: Se o anfitrião sair, ou ficar fora por mais de cerca de 15 segundos, o comando DEVE
-  passar para um jogador presente escolhido ao acaso, e todos DEVEM ver quem é o novo anfitrião. Se o
-  anfitrião só assistia, a sala segue sem espectador.
+  passar para um jogador conectado escolhido ao acaso, e todos DEVEM ver quem é o novo anfitrião. Se o
+  anfitrião só assistia e voltar, ele vê a tela do espectador, sem os controles.
 - **FR-015**: O apelido de quem saiu DEVE continuar reservado até o fim da partida.
 
 **Menos de 4 jogadores**
 
-- **FR-016**: Jogadores presentes são os conectados mais os que caíram há menos de cerca de 15
-  segundos e ainda não foram dispensados pelo anfitrião. Se sobrarem menos de 4 jogadores presentes
-  durante a partida, a rodada atual DEVE terminar e todos DEVEM voltar ao lobby. A pergunta de
+- **FR-016**: Jogadores **na mesa** são os conectados mais os que caíram há menos de cerca de 15
+  segundos. Quem saiu, foi removido, foi dispensado ou está sendo esperado não está na mesa. Se
+  sobrarem menos de 4 jogadores na mesa quando alguém ficar fora durante a partida, a rodada atual DEVE terminar e todos DEVEM voltar ao lobby. A pergunta de
   esperar, se estiver aberta, deixa de valer.
 - **FR-016a**: A rodada interrompida pela regra dos 4 antes da revelação DEVE ser descartada: ninguém
   ganha ponto, ela não conta como jogada e a pergunta não volta no resto da partida. Se já tiver
@@ -292,8 +292,8 @@ tocar no boneco do ausente e aprovar no anfitrião. A pessoa continua com os pon
   disso. A tela dele segue as mesmas regras
   de segredo da tela do espectador (parte 1, FR-030 e FR-031), sem os controles do anfitrião.
 - **FR-021**: Ao jogar de novo, os espectadores atrasados DEVEM entrar no lobby como jogadores.
-- **FR-022**: O limite de 16 pessoas na sala DEVE contar os jogadores presentes e os espectadores
-  atrasados. Quem saiu, foi removido ou foi dispensado não ocupa vaga. O anfitrião que só assiste
+- **FR-022**: O limite de 16 pessoas na sala DEVE contar os jogadores que não estão fora e os
+  espectadores atrasados. Quem saiu, foi removido ou foi dispensado não ocupa vaga. O anfitrião que só assiste
   continua fora da conta.
 - **FR-022a**: Se a sala estiver cheia quando alguém que estava fora voltar, a pessoa DEVE ficar
   assistindo, com os pontos guardados, e voltar ao lugar assim que abrir uma vaga (ou no lobby da
