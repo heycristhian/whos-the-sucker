@@ -19,6 +19,12 @@ jogadores. Regras completas no REGRAS.md. Fora desta parte: Duelo da bomba e som
   não conta, pergunta não volta); depois da revelação vale normalmente.
 - Q: O anfitrião pode encerrar a partida parada no lobby? → A: Sim, com confirmação, indo ao pódio
   com os pontos até ali.
+- Q: Quando alguém cai e não volta em ~15 s, o jogo pausa enquanto o anfitrião decide? → A: Sim,
+  como na saída de propósito: pausa enquanto ele decide e enquanto espera.
+- Q: Quando a partida para no lobby, os espectadores atrasados viram jogadores? → A: Sim, na hora,
+  com zero pontos.
+- Q: Quem saiu ou foi dispensado ocupa uma das 16 vagas? → A: Não; só os presentes contam. Se a sala
+  estiver cheia quando a pessoa voltar, ela assiste até abrir uma vaga, mantendo os pontos.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -49,7 +55,8 @@ mesmo lugar, com os pontos, e a partida não parou.
 5. **Given** a votação com um jogador sem sinal, **When** todos os outros votam, **Then** a votação
    avança sem esperar por ele.
 6. **Given** um jogador sem sinal há mais de cerca de 15 segundos, **Then** o anfitrião é
-   perguntado: esperar ou continuar sem ele.
+   perguntado: esperar ou continuar sem ele, e o jogo fica pausado enquanto ele decide e enquanto
+   espera.
 7. **Given** um jogador voltou durante a fase de chute, ainda com tempo, **Then** ele ainda pode
    chutar; se voltou durante a votação, ainda pode votar.
 
@@ -150,6 +157,8 @@ no lobby.
    entrar, **Then** vê que a sala está cheia.
 5. **Given** a partida parada no lobby por falta de gente, **When** alguém novo entra, **Then** entra
    como jogador (não como espectador).
+6. **Given** espectadores atrasados assistindo, **When** a partida para no lobby por falta de gente,
+   **Then** eles viram jogadores na hora, com zero pontos.
 
 ---
 
@@ -197,6 +206,8 @@ tocar no boneco do ausente e aprovar no anfitrião. A pessoa continua com os pon
 - **Removido tenta voltar várias vezes:** cada volta é aceita; o anfitrião pode remover de novo.
 - **Pedido de volta por outro aparelho para alguém que já voltou sozinho:** o pedido é cancelado e a
   pessoa vê que o lugar já está ocupado.
+- **Quem estava fora volta com a sala cheia:** fica assistindo, com os pontos guardados, e volta ao
+  lugar assim que abrir uma vaga (FR-022a).
 - **Todos menos o anfitrião saem:** a partida para no lobby (regra dos 4).
 - **Ninguém mais conectado na sala:** vale a regra da parte 1 (a sala é apagada depois de 1 hora
   sem atividade).
@@ -221,7 +232,9 @@ tocar no boneco do ausente e aprovar no anfitrião. A pessoa continua com os pon
   entrar direto no mesmo lugar, com os mesmos pontos, sem digitar apelido. No mesmo navegador, várias
   abas são o mesmo jogador.
 - **FR-003**: Se um jogador ficar fora por mais de cerca de 15 segundos durante a partida, o
-  anfitrião DEVE ser perguntado: esperar ou continuar sem ele.
+  anfitrião DEVE ser perguntado: esperar ou continuar sem ele. A partir desse momento, o jogo DEVE
+  ficar pausado como na saída de propósito (FR-008 a FR-010). Antes dos 15 segundos, o jogo segue
+  normalmente.
 - **FR-004**: "Todos chutaram" e "todos votaram" DEVEM contar só os jogadores presentes no momento.
   Um ausente nunca segura uma fase.
 - **FR-005**: Quem volta durante uma fase DEVE poder fazer o que ainda falta nela (chutar, se a fase
@@ -260,7 +273,9 @@ tocar no boneco do ausente e aprovar no anfitrião. A pessoa continua com os pon
   ganha ponto, ela não conta como jogada e a pergunta não volta no resto da partida. Se já tiver
   chegado à revelação, DEVE valer normalmente.
 - **FR-017**: O lobby da partida parada DEVE mostrar que a partida está parada esperando mais gente,
-  com as rodadas já jogadas. Quem entrar nele DEVE entrar como jogador, com zero pontos.
+  com as rodadas já jogadas. Quem entrar nele DEVE entrar como jogador, com zero pontos. Os
+  espectadores atrasados que estavam assistindo DEVEM virar jogadores na hora, também com zero
+  pontos.
 - **FR-018**: Com 4 ou mais jogadores no lobby da partida parada, o anfitrião DEVE poder retomar. A
   partida DEVE continuar com uma pergunta nova, mantendo os pontos e as rodadas já jogadas, até
   completar o número de rodadas escolhido.
@@ -272,11 +287,16 @@ tocar no boneco do ausente e aprovar no anfitrião. A pessoa continua com os pon
 **Entrada tardia**
 
 - **FR-020**: Quem entra pela primeira vez com a partida em andamento DEVE escolher apelido e boneco e
-  ficar como espectador até o fim da partida, com um aviso disso. A tela dele segue as mesmas regras
+  ficar como espectador até o fim da partida (ou até a partida parar no lobby, FR-017), com um aviso
+  disso. A tela dele segue as mesmas regras
   de segredo da tela do espectador (parte 1, FR-030 e FR-031), sem os controles do anfitrião.
 - **FR-021**: Ao jogar de novo, os espectadores atrasados DEVEM entrar no lobby como jogadores.
-- **FR-022**: O limite de 16 pessoas na sala DEVE contar jogadores e espectadores atrasados. O
-  anfitrião que só assiste continua fora da conta.
+- **FR-022**: O limite de 16 pessoas na sala DEVE contar os jogadores presentes e os espectadores
+  atrasados. Quem saiu, foi removido ou foi dispensado não ocupa vaga. O anfitrião que só assiste
+  continua fora da conta.
+- **FR-022a**: Se a sala estiver cheia quando alguém que estava fora voltar, a pessoa DEVE ficar
+  assistindo, com os pontos guardados, e voltar ao lugar assim que abrir uma vaga (ou no lobby da
+  próxima partida).
 
 **Voltar por outro aparelho**
 
