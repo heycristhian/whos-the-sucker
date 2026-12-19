@@ -195,8 +195,9 @@ tocar no boneco do ausente e aprovar no anfitrião. A pessoa continua com os pon
   jogador presente escolhido ao acaso. Ao voltar, ele é um jogador comum (ou espectador sem comando,
   se só assistia).
 - **Alguém sai enquanto o anfitrião decide sobre outra pessoa:** entra na mesma pergunta.
-- **Pausa durante o aviso "Hora de votar" ou durante a cena do trouxa:** a contagem dessas telas
-  também para e continua de onde parou.
+- **Pausa durante o aviso "Hora de votar":** a contagem também para e continua de onde parou.
+- **Pausa durante a cena do trouxa:** a cena é só visual em cada aparelho e segue normalmente; o
+  aviso de pausa fica por cima e o anfitrião só consegue avançar quando a pausa acabar.
 - **Jogador ausente que já chutou:** o chute vale, ele pode ser o trouxa e recebe os pontos da
   rodada. Também pode receber votos.
 - **Jogador ausente que não chutou:** não pontua pela resposta e não pode ser o trouxa (como na
