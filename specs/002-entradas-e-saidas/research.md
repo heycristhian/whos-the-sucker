@@ -25,8 +25,12 @@ Decisões técnicas da parte 2. A tecnologia é a mesma da parte 1
 - **Decisão:** o servidor conta as conexões ligadas a cada token. Quando a última cai, o jogador
   passa a "caiu" e começa um alarme de 15 s (`TOLERANCIA_QUEDA_MS`). Se uma conexão volta antes, o
   alarme é cancelado.
-- **Por quê:** o Socket.IO já avisa a queda (`disconnect`) em poucos segundos, inclusive quando a
-  aba fecha. Contar conexões trata direito as várias abas do mesmo navegador.
+- **Por quê:** o Socket.IO avisa a queda (`disconnect`) na hora quando a aba fecha. Contar
+  conexões trata direito as várias abas do mesmo navegador.
+- **Sinal perdido de repente:** o aparelho não avisa; o servidor só percebe quando a conexão para
+  de responder ao "ping". O padrão do Socket.IO (25 s + 20 s) faria isso levar até 45 s. O
+  servidor usa `pingInterval` e `pingTimeout` de 5 s: a queda aparece em até 10 s, e só então
+  começam os 15 s de tolerância. (Ajuste feito na implementação da US1.)
 - **Celular com a tela bloqueada:** o navegador corta a conexão em segundos ou minutos; para o jogo
   é uma queda comum. Volta sozinho quando a tela acende (a retomada da parte 1 continua).
 - **Descartado:** "batimento" próprio (o Socket.IO já tem o seu) e tolerância diferente por fase.

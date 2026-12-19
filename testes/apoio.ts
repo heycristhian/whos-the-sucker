@@ -129,6 +129,11 @@ export interface Mesa {
   sessaoAnfitriao: Sessao;
 }
 
+/** O anfitrião responde à pergunta "esperar ou continuar?" (parte 2). */
+export function decidir(mesa: Mesa, esperar: boolean) {
+  return mesa.salas.decidirEspera(mesa.anfitriao, { esperar });
+}
+
 /**
  * O aparelho do jogador `i` reconecta (sinal voltou, aba reaberta): conexão nova que envia
  * `retomar` com a sessão guardada. A conexão nova passa a ser a do jogador na mesa.

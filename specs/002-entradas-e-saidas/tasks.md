@@ -67,18 +67,18 @@ anfitrião decide.
 
 ### Tests for User Story 1
 
-- [ ] T012 [P] [US1] Em `testes/entradas.test.ts`, casos de queda: volta antes de 15 s sem pausa e com os pontos; volta depois de fechar a aba (`religar`) no mesmo lugar; todos os conectados chutaram com um caído encerra o chute na hora; o mesmo na votação; quem volta com o chute aberto ainda chuta e com a votação aberta ainda vota; várias conexões do mesmo token só caem quando a última fecha
-- [ ] T013 [P] [US1] Em `testes/apoio.ts`, ajudante `decidir(esperar)` na `Mesa`. Em `testes/entradas.test.ts`, casos de pausa: caído há 15 s vira `pendente` e a sala pausa; durante a pausa `chutar`, `votar`, `encerrarVotacao`, `revelarTrouxa` e `avancar` respondem `pausado`; `decidirEspera` com esperar mantém a pausa e a volta dele a encerra; com continuar (ou desistir) ele fica `fora` com `motivoFora` dispensado; o cronômetro retoma com o tempo que faltava, no chute e nos 2,5 s do "Hora de votar"; duas quedas juntas viram uma pausa só; dispensado volta sozinho pelo `retomar` com os pontos
+- [X] T012 [P] [US1] Em `testes/entradas.test.ts`, casos de queda: volta antes de 15 s sem pausa e com os pontos; volta depois de fechar a aba (`religar`) no mesmo lugar; todos os conectados chutaram com um caído encerra o chute na hora; o mesmo na votação; quem volta com o chute aberto ainda chuta e com a votação aberta ainda vota; várias conexões do mesmo token só caem quando a última fecha
+- [X] T013 [P] [US1] Em `testes/apoio.ts`, ajudante `decidir(esperar)` na `Mesa`. Em `testes/entradas.test.ts`, casos de pausa: caído há 15 s vira `pendente` e a sala pausa; durante a pausa `chutar`, `votar`, `encerrarVotacao`, `revelarTrouxa` e `avancar` respondem `pausado`; `decidirEspera` com esperar mantém a pausa e a volta dele a encerra; com continuar (ou desistir) ele fica `fora` com `motivoFora` dispensado; o cronômetro retoma com o tempo que faltava, no chute e nos 2,5 s do "Hora de votar"; duas quedas juntas viram uma pausa só; dispensado volta sozinho pelo `retomar` com os pontos
 
 ### Implementation for User Story 1
 
-- [ ] T014 [US1] Em `servidor/salas.ts`, ao fechar a última conexão ou ao alguém ficar fora, conferir de novo "todos chutaram" e "todos votaram" só com os jogadores conectados (FR-004), e usar a mesma conta em `chutar` e `votar`
-- [ ] T015 [US1] Em `servidor/salas.ts`, alarme de queda por token (`TOLERANCIA_QUEDA_MS`); ao vencer com a partida em andamento, colocar o jogador em `Sala.pendentes` e pausar a sala (data-model.md: `Sala.pendentes`, `Sala.pausa`); cancelar o alarme quando a conexão voltar e ao apagar a sala
-- [ ] T016 [US1] Em `servidor/salas.ts`, pedido `decidirEspera` (só anfitrião, só com a sala pausada): esperar liga `Sala.pausa.esperando`; não esperar dispensa todos os pendentes e retoma o alarme; a volta de um pendente o tira da lista e, com a lista vazia, a pausa acaba sozinha; recusar com `pausado` os pedidos de jogo durante a pausa
-- [ ] T017 [US1] Em `servidor/salas.ts`, `retomar` de jogador `fora` com `motivoFora` dispensado o devolve como conectado, com os pontos; `retomar` de quem saiu ou foi removido responde `voceSaiu` (contracts/mensagens.md)
-- [ ] T018 [US1] Em `servidor/visao.ts`, preencher `pausa` com os pendentes e `esperando`, e congelar `restanteMs` do chute durante a pausa; caso em `testes/visao.test.ts`
-- [ ] T019 [P] [US1] Criar `cliente/src/componentes/Pausa.svelte`: faixa por cima da tela com quem está sendo esperado; para o anfitrião, botões "Esperar" e "Continuar sem" e, enquanto espera, "Desistir de esperar"
-- [ ] T020 [US1] Em `cliente/src/App.svelte`, mostrar `Pausa` por cima da tela da fase quando a foto tiver `pausa`; em `cliente/src/conexao.svelte.ts`, quando `retomar` responder `voceSaiu`, ligar a marca `saiu` e voltar ao início
+- [X] T014 [US1] Em `servidor/salas.ts`, ao fechar a última conexão ou ao alguém ficar fora, conferir de novo "todos chutaram" e "todos votaram" só com os jogadores conectados (FR-004), e usar a mesma conta em `chutar` e `votar`
+- [X] T015 [US1] Em `servidor/salas.ts`, alarme de queda por token (`TOLERANCIA_QUEDA_MS`); ao vencer com a partida em andamento, colocar o jogador em `Sala.pendentes` e pausar a sala (data-model.md: `Sala.pendentes`, `Sala.pausa`); cancelar o alarme quando a conexão voltar e ao apagar a sala
+- [X] T016 [US1] Em `servidor/salas.ts`, pedido `decidirEspera` (só anfitrião, só com a sala pausada): esperar liga `Sala.pausa.esperando`; não esperar dispensa todos os pendentes e retoma o alarme; a volta de um pendente o tira da lista e, com a lista vazia, a pausa acaba sozinha; recusar com `pausado` os pedidos de jogo durante a pausa
+- [X] T017 [US1] Em `servidor/salas.ts`, `retomar` de jogador `fora` com `motivoFora` dispensado o devolve como conectado, com os pontos; `retomar` de quem saiu ou foi removido responde `voceSaiu` (contracts/mensagens.md)
+- [X] T018 [US1] Em `servidor/visao.ts`, preencher `pausa` com os pendentes e `esperando`, e congelar `restanteMs` do chute durante a pausa; caso em `testes/visao.test.ts`
+- [X] T019 [P] [US1] Criar `cliente/src/componentes/Pausa.svelte`: faixa por cima da tela com quem está sendo esperado; para o anfitrião, botões "Esperar" e "Continuar sem" e, enquanto espera, "Desistir de esperar"
+- [X] T020 [US1] Em `cliente/src/App.svelte`, mostrar `Pausa` por cima da tela da fase quando a foto tiver `pausa`; em `cliente/src/conexao.svelte.ts`, quando `retomar` responder `voceSaiu`, ligar a marca `saiu` e voltar ao início
 
 **Checkpoint**: roteiro 2, 3 e 4 do quickstart.md funcionam
 

@@ -298,3 +298,27 @@ describe("o fim guarda a surpresa", () => {
     expect(sala.jogadores.find((j) => j.id === 4)!.pontos).toBe(fim.podio[0]!.pontos);
   });
 });
+
+describe("pausa (parte 2, T018)", () => {
+  it("a foto pausada traz só os ids de quem é esperado e o cronômetro congelado, sem segredos", () => {
+    const { mesa, olhos } = mesaComEspectador();
+    mesa.salas.comecar(mesa.anfitriao, {});
+    // J1 e J2 chutam; J3 ainda pensa (senão o chute encerraria na hora, FR-004) e J4 cai.
+    CHUTES.slice(0, 2).forEach((texto, i) => mesa.salas.chutar(mesa.jogadores[i]!, { texto }));
+    mesa.relogio.avancar(5000);
+    mesa.jogadores[3]!.derrubar();
+    mesa.relogio.avancar(15_000);
+    for (const { quem, foto } of fotosDe(olhos)) {
+      expect(foto.fase, quem).toBe("chute");
+      expect(foto.pausa, quem).toEqual({ quem: [4], esperando: false });
+      expect(foto.fase === "chute" && foto.restanteMs, quem).toBe(10_000);
+      conferirCampos(foto);
+      semTokens(mesa, foto);
+      const texto = JSON.stringify(foto);
+      expect(texto, quem).not.toContain(CERTA);
+      // Cada um só vê o próprio chute.
+      if (quem !== "j1") expect(texto, quem).not.toContain(CHUTES[0]);
+      if (quem !== "j2") expect(texto, quem).not.toContain(CHUTES[1]);
+    }
+  });
+});

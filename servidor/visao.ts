@@ -79,7 +79,9 @@ export function montarFoto(sala: Sala, token: string, agora: number): Foto {
         numeroRodada: sala.numeroRodada,
         totalRodadas: sala.config.rodadas,
         pergunta,
-        restanteMs: rodada.restanteAoEncerrar ?? Math.max(0, rodada.prazo - agora),
+        // Congelado no fim do chute e durante a pausa (parte 2: o tempo que faltava quando pausou).
+        restanteMs:
+          rodada.restanteAoEncerrar ?? sala.pausa?.guardado?.restanteMs ?? Math.max(0, rodada.prazo - agora),
         quemChutou: [...rodada.chutes.keys()], // só quem, nunca quanto
         seuChute,
         encerramento: sala.encerramentoChute,
@@ -92,7 +94,8 @@ export function montarFoto(sala: Sala, token: string, agora: number): Foto {
         pergunta,
         // Só os valores, ordenados por valor: a ordem não pode lembrar quem chutou.
         chutes: [...rodada.chutes.values()].sort((a, b) => a - b),
-        quemFalta: sala.jogadores.filter((j) => !rodada.votos.has(j.id)).map((j) => j.id),
+        // Só os conectados: um ausente não segura a votação (parte 2, FR-004).
+        quemFalta: sala.jogadores.filter((j) => j.situacao === "conectado" && !rodada.votos.has(j.id)).map((j) => j.id),
         seuChute,
         seuVoto: meuId === undefined ? null : (rodada.votos.get(meuId) ?? null),
       };

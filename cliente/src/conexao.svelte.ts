@@ -4,6 +4,7 @@
 // O nome termina em .svelte.ts porque usa `$state`: assim, quando a foto muda,
 // todas as telas que a leem se redesenham sozinhas.
 import { io, type Socket } from "socket.io-client";
+import { ERROS } from "../../compartilhado/mensagens.ts";
 import type {
   ClienteParaServidor,
   Foto,
@@ -141,6 +142,13 @@ async function retomarLugar(): Promise<void> {
     if (!sessao || sessao.saiu) break; // quem saiu só volta tocando em "Voltar para a sala"
     const resposta = await enviar("retomar", { codigo: sessao.codigo, token: sessao.token });
     if (resposta.ok) break;
+    if (resposta.erro === ERROS.voceSaiu) {
+      // Saiu (ou foi removido) por outro caminho: guarda a marca, sem esquecer o lugar,
+      // para a tela de início oferecer "Voltar para a sala".
+      marcarSaida();
+      jogo.foto = null;
+      break;
+    }
     if (resposta.erro !== SEM_RESPOSTA) {
       // A sala não existe mais ou o lugar não vale: volta ao início.
       esquecerSessao();

@@ -3,6 +3,7 @@
   ou o modo TV para o anfitrião que só assiste (Espectador.svelte).
 -->
 <script lang="ts">
+  import Pausa from "./componentes/Pausa.svelte";
   import { jogo } from "./conexao.svelte.ts";
   import Espectador from "./telas/Espectador.svelte";
   import Fase from "./telas/Fase.svelte";
@@ -34,6 +35,11 @@
     <Espectador foto={jogo.foto} />
   {:else}
     <Fase foto={jogo.foto} />
+  {/if}
+
+  <!-- Avisos por cima de qualquer tela: nenhuma tela precisa saber deles (plan.md). -->
+  {#if jogo.foto?.pausa}
+    <Pausa foto={jogo.foto} />
   {/if}
 </main>
 
