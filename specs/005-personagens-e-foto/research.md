@@ -147,9 +147,9 @@ O número final pode ser menor que 16: entra o que for aprovado.
 
 ## 12. Constituição, Princípio II
 
-- **Decisão:** registrar como exceção justificada no plano (Complexity Tracking) e propor uma emenda
-  MINOR com `/speckit-constitution` que esclareça: "foto opcional, só na memória enquanto a sala
-  existe, vista só pela sala, nunca gravada".
+- **Decisão:** emenda MINOR na constituição (1.0.0 → 1.1.0, 2026-12-28), aprovada pelo dono: o
+  Princípio II ganhou a exceção da foto (opcional, só na memória enquanto a sala existe, vista só
+  pela sala, apagada ao sair de vez ou no fim da sala, nunca gravada nem enviada para fora).
 - **Por quê:** a regra existe para não pedir nem guardar dado pessoal. A foto não é pedida (é
   opcional e a entrada continua sendo código + apelido + personagem) e não é guardada (some com a
   sala), mas é o rosto de alguém: melhor dizer isso com todas as letras na constituição.

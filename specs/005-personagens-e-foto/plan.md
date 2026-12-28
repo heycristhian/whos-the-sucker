@@ -49,7 +49,7 @@ sala (FR-018); `estado` sem bytes de imagem; no máximo 16 personagens; textos e
 | Princípio ou regra | Como o plano atende | Antes | Depois |
 |---|---|---|---|
 | I. Celular primeiro | grade 4×4 de personagens com alvos grandes; foto pelo seletor do sistema do celular | OK | OK |
-| II. Entrar sem atrito | entrar continua: código, apelido e personagem. Foto opcional e depois da entrada | **Exceção** | **Exceção justificada** |
+| II. Entrar sem atrito | entrar continua: código, apelido e personagem. Foto opcional, depois da entrada, só em memória, só para a sala e apagada ao sair de vez ou no fim da sala (exceção prevista na constituição 1.1.0) | OK | OK |
 | III. O jogo nunca trava | foto falha → entra com o personagem; foto nunca bloqueia a entrada nem a partida | OK | OK |
 | IV. Segredo até a hora certa | foto não diz nada do jogo; só a sala recebe; servidor valida tudo | OK | OK |
 | V. Zoação, nunca humilhação | enfeites engraçados por cima da foto; só o dono troca ou remove a própria foto | OK | OK |
@@ -58,8 +58,8 @@ sala (FR-018); `estado` sem bytes de imagem; no máximo 16 personagens; textos e
 | Restrições técnicas | JPEG pelo canvas funciona no Safari e no Chrome; orientação da câmera aplicada pelo navegador | OK | OK |
 | Fluxo e qualidade | testes de servidor para privacidade e validação; REGRAS.md atualizado junto | OK | OK |
 
-**Resultado:** aprovado com uma exceção registrada (Princípio II, ver Complexity Tracking). Proposta:
-emenda MINOR na constituição, feita com `/speckit-constitution` depois da aprovação do dono.
+**Resultado:** aprovado, sem exceções. A foto era uma exceção ao Princípio II; a constituição 1.1.0
+(2026-12-28) passou a prevê-la.
 
 **REGRAS.md a atualizar na implementação:** seção de entrada (personagens em vez de "menino ou
 menina", foto opcional por câmera ou galeria, troca só no lobby, só o dono mexe) e uma nota de
@@ -138,6 +138,4 @@ contorno grosso, cores chapadas).
 
 ## Complexity Tracking
 
-| Exceção | Por que é preciso | Alternativa mais simples descartada porque |
-|---|---|---|
-| Princípio II (nenhum dado pessoal pedido ou guardado): a foto é o rosto do jogador | É o pedido do dono para a cena do trouxa e a mesa. A foto é opcional, não faz parte da entrada (vai depois), fica só na memória enquanto a sala existe, só a sala vê, e some ao sair de vez ou com o fim da sala | Sem foto, a feature perde o motivo principal; guardar em disco ou fora da sala violaria o princípio de verdade |
+Nenhuma violação a justificar.

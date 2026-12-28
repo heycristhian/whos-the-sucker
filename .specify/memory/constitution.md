@@ -16,8 +16,11 @@ no jogo.
 
 ### II. Entrar sem Atrito
 
-- Ninguém cria conta. Entrar exige apenas o código de 4 letras ou o link, um apelido e um boneco.
+- Ninguém cria conta. Entrar exige apenas o código de 4 letras ou o link, um apelido e um personagem.
 - Nenhum dado pessoal (nome real, e-mail, telefone, localização) PODE ser pedido ou guardado.
+- Exceção: a foto do jogador. Ela é sempre opcional e nunca é condição para entrar. Fica só na
+  memória enquanto a sala existe, é vista só pelas pessoas da mesma sala e some quando o jogador sai
+  de vez ou a sala acaba. Nunca é gravada em disco nem enviada para fora da sala.
 
 **Por quê:** num jogo de festa, cada passo a mais na entrada é alguém que desiste antes de começar.
 
@@ -103,4 +106,4 @@ animação.
   - **MINOR:** adiciona um princípio ou seção, ou amplia uma orientação de forma relevante;
   - **PATCH:** esclarece a redação, sem mudar o sentido.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-11-30
+**Version**: 1.1.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-28
