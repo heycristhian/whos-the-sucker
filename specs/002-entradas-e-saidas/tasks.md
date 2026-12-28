@@ -94,20 +94,20 @@ desistir), o anfitrião remove um terceiro e depois sai; a partida segue até o 
 
 ### Tests for User Story 2
 
-- [ ] T021 [P] [US2] Em `testes/apoio.ts`, ajudantes `sair(i)` e `remover(id)` na `Mesa`. Em `testes/entradas.test.ts`, casos de saída e remoção: sair durante a partida pausa na hora; sair no lobby sem partida tira da lista; remover deixa `fora` com `motivoFora` removido, manda `removido` às conexões dele e não pausa; o anfitrião não remove a si mesmo; `voltar` de quem saiu ou foi removido devolve o lugar com os pontos; o apelido de quem saiu continua reservado; no lobby, caído há 15 s sai da lista e `podeComecar` não o conta
-- [ ] T022 [P] [US2] Em `testes/entradas.test.ts`, casos de anfitrião: anfitrião que sai passa o comando a um jogador conectado sorteado; anfitrião caído há 15 s também; anfitrião espectador que some passa o comando a um jogador e, ao voltar, vê a tela de espectador sem comando; a pergunta de esperar aberta passa para o novo anfitrião; sem ninguém conectado, o comando passa a quem voltar primeiro
+- [X] T021 [P] [US2] Em `testes/apoio.ts`, ajudantes `sair(i)` e `remover(id)` na `Mesa`. Em `testes/entradas.test.ts`, casos de saída e remoção: sair durante a partida pausa na hora; sair no lobby sem partida tira da lista; remover deixa `fora` com `motivoFora` removido, manda `removido` às conexões dele e não pausa; o anfitrião não remove a si mesmo; `voltar` de quem saiu ou foi removido devolve o lugar com os pontos; o apelido de quem saiu continua reservado; no lobby, caído há 15 s sai da lista e `podeComecar` não o conta
+- [X] T022 [P] [US2] Em `testes/entradas.test.ts`, casos de anfitrião: anfitrião que sai passa o comando a um jogador conectado sorteado; anfitrião caído há 15 s também; anfitrião espectador que some passa o comando a um jogador e, ao voltar, vê a tela de espectador sem comando; a pergunta de esperar aberta passa para o novo anfitrião; sem ninguém conectado, o comando passa a quem voltar primeiro
 
 ### Implementation for User Story 2
 
-- [ ] T023 [US2] Em `servidor/salas.ts`, pedido `sair`: no lobby sem partida tira da lista (como o `#liberarLugarAnterior` da parte 1); com a partida em andamento marca `motivoFora` saiu e entra em `Sala.pendentes` na hora, pausando; no lobby da partida parada fica `fora` sem pausa; manda `removido` com motivo `saiu` às outras conexões do mesmo jogador (outras abas do mesmo navegador), para todas voltarem ao início, e desliga as conexões
-- [ ] T024 [US2] Em `servidor/salas.ts`, pedido `remover` (só anfitrião, nunca a si mesmo): `fora` com `motivoFora` removido, ou fora da lista no lobby sem partida; emite `removido`; não pausa
-- [ ] T025 [US2] Em `servidor/salas.ts`, pedido `voltar` (codigo e token de quem saiu ou foi removido): volta como conectado com os pontos (data-model.md: transições de `Jogador.situacao`); no lobby sem partida responde `semSala` para a tela oferecer entrar de novo
-- [ ] T026 [US2] Em `servidor/salas.ts`, `#garantirAnfitriao` (research.md §5), chamado depois de toda mudança de presença: sorteia um jogador conectado quando o anfitrião saiu ou está caído há 15 s; com anfitrião espectador, guarda o token antigo como `Espectador` sem apelido e com `atrasado` falso (data-model.md: `Espectador.atrasado`); `sair` do anfitrião passa o comando antes de sair
-- [ ] T027 [US2] No alarme de queda de `servidor/salas.ts`, no lobby sem partida tirar o jogador da lista em vez de pausar (FR-006)
-- [ ] T028 [P] [US2] Em `cliente/src/App.svelte`, botão "Sair" discreto em todas as telas da sala, com `Confirmar`; ao confirmar envia `sair`, chama `marcarSaida()` e volta ao início; em `cliente/src/conexao.svelte.ts`, o evento `removido` faz o mesmo e, só com o motivo `removido`, guarda o aviso "Você foi removido da sala"
-- [ ] T029 [P] [US2] Em `cliente/src/componentes/Mesa.svelte`, o anfitrião toca no boneco de outro jogador e confirma com `Confirmar` para enviar `remover`
-- [ ] T030 [US2] Em `cliente/src/telas/Inicio.svelte`, quando houver sessão com `saiu` para a sala do link (ou a última sala), mostrar "Voltar para a sala como (apelido)", que envia `voltar` e desliga a marca; mostrar o aviso de removido quando houver; se `voltar` responder `semSala`, seguir para o formulário de entrar
-- [ ] T031 [US2] Em `cliente/src/telas/Lobby.svelte` e nas telas que mostram o anfitrião, usar `anfitriaoId` da foto para indicar quem comanda e mostrar os botões de comando para quem acabou de receber o comando
+- [X] T023 [US2] Em `servidor/salas.ts`, pedido `sair`: no lobby sem partida tira da lista (como o `#liberarLugarAnterior` da parte 1); com a partida em andamento marca `motivoFora` saiu e entra em `Sala.pendentes` na hora, pausando; no lobby da partida parada fica `fora` sem pausa; manda `removido` com motivo `saiu` às outras conexões do mesmo jogador (outras abas do mesmo navegador), para todas voltarem ao início, e desliga as conexões
+- [X] T024 [US2] Em `servidor/salas.ts`, pedido `remover` (só anfitrião, nunca a si mesmo): `fora` com `motivoFora` removido, ou fora da lista no lobby sem partida; emite `removido`; não pausa
+- [X] T025 [US2] Em `servidor/salas.ts`, pedido `voltar` (codigo e token de quem saiu ou foi removido): volta como conectado com os pontos (data-model.md: transições de `Jogador.situacao`); no lobby sem partida responde `semSala` para a tela oferecer entrar de novo
+- [X] T026 [US2] Em `servidor/salas.ts`, `#garantirAnfitriao` (research.md §5), chamado depois de toda mudança de presença: sorteia um jogador conectado quando o anfitrião saiu ou está caído há 15 s; com anfitrião espectador, guarda o token antigo como `Espectador` sem apelido e com `atrasado` falso (data-model.md: `Espectador.atrasado`); `sair` do anfitrião passa o comando antes de sair
+- [X] T027 [US2] No alarme de queda de `servidor/salas.ts`, no lobby sem partida tirar o jogador da lista em vez de pausar (FR-006)
+- [X] T028 [P] [US2] Em `cliente/src/App.svelte`, botão "Sair" discreto em todas as telas da sala, com `Confirmar`; ao confirmar envia `sair`, chama `marcarSaida()` e volta ao início; em `cliente/src/conexao.svelte.ts`, o evento `removido` faz o mesmo e, só com o motivo `removido`, guarda o aviso "Você foi removido da sala"
+- [X] T029 [P] [US2] Em `cliente/src/componentes/Mesa.svelte`, o anfitrião toca no boneco de outro jogador e confirma com `Confirmar` para enviar `remover`
+- [X] T030 [US2] Em `cliente/src/telas/Inicio.svelte`, quando houver sessão com `saiu` para a sala do link (ou a última sala), mostrar "Voltar para a sala como (apelido)", que envia `voltar` e desliga a marca; mostrar o aviso de removido quando houver; se `voltar` responder `semSala`, seguir para o formulário de entrar
+- [X] T031 [US2] Em `cliente/src/telas/Lobby.svelte` e nas telas que mostram o anfitrião, usar `anfitriaoId` da foto para indicar quem comanda e mostrar os botões de comando para quem acabou de receber o comando
 
 **Checkpoint**: roteiro 5, 6, 7 e 15 do quickstart.md funcionam
 
@@ -122,14 +122,14 @@ lobby; entra um novo; a partida segue com os pontos. Na última rodada, vai ao p
 
 ### Tests for User Story 3
 
-- [ ] T032 [P] [US3] Em `testes/entradas.test.ts`, casos da regra dos 4: em chute e votação a rodada é descartada (sem pontos, `numeroRodada` não avança, pergunta não volta); em revelação, trouxa e placar a rodada vale; na última rodada vai a `fim`; caído há menos de 15 s ainda conta na mesa; a pergunta de esperar aberta deixa de valer; `comecar` no lobby da partida parada mantém pontos e segue na rodada seguinte até completar `config.rodadas`; quem entra nesse lobby joga com zero pontos; `encerrarPartida` vai a `fim` com os pontos até ali
+- [X] T032 [P] [US3] Em `testes/entradas.test.ts`, casos da regra dos 4: em chute e votação a rodada é descartada (sem pontos, `numeroRodada` não avança, pergunta não volta); em revelação, trouxa e placar a rodada vale; na última rodada vai a `fim`; caído há menos de 15 s ainda conta na mesa; a pergunta de esperar aberta deixa de valer; `comecar` no lobby da partida parada mantém pontos e segue na rodada seguinte até completar `config.rodadas`; quem entra nesse lobby joga com zero pontos; `encerrarPartida` vai a `fim` com os pontos até ali
 
 ### Implementation for User Story 3
 
-- [ ] T033 [US3] Em `servidor/salas.ts`, conferir a regra dos 4 com `naMesa` (servidor/presenca.ts) sempre que alguém fica fora; aplicar FR-016a (descartar antes da revelação) e FR-019 (última rodada vai a `fim`); preencher `Sala.partidaParada` (data-model.md) com as rodadas jogadas, parar o alarme e limpar a pausa
-- [ ] T034 [US3] Em `servidor/salas.ts`, `comecar` no lobby com `Sala.partidaParada` retoma a partida sem zerar pontos, contando só quem está na mesa; `entrarSala` nesse lobby entra como jogador; pedido `encerrarPartida` (só anfitrião, só com partida parada) vai a `fim`
-- [ ] T035 [US3] Em `servidor/visao.ts`, `partidaParada` com `rodadasJogadas` e `totalRodadas` na foto do lobby, e `podeComecar` contando só quem está na mesa; a lista de jogadores do lobby mostra só quem está na mesa ou aguardando, sem quem está fora (FR-006); o pódio inclui quem está fora; casos em `testes/visao.test.ts`
-- [ ] T036 [US3] Em `cliente/src/telas/Lobby.svelte`, com `partidaParada`: aviso "Partida parada: esperando mais gente", rodadas jogadas, botão "Continuar a partida" (envia `comecar`) e "Encerrar a partida" com `Confirmar` (envia `encerrarPartida`)
+- [X] T033 [US3] Em `servidor/salas.ts`, conferir a regra dos 4 com `naMesa` (servidor/presenca.ts) sempre que alguém fica fora; aplicar FR-016a (descartar antes da revelação) e FR-019 (última rodada vai a `fim`); preencher `Sala.partidaParada` (data-model.md) com as rodadas jogadas, parar o alarme e limpar a pausa
+- [X] T034 [US3] Em `servidor/salas.ts`, `comecar` no lobby com `Sala.partidaParada` retoma a partida sem zerar pontos, contando só quem está na mesa; `entrarSala` nesse lobby entra como jogador; pedido `encerrarPartida` (só anfitrião, só com partida parada) vai a `fim`
+- [X] T035 [US3] Em `servidor/visao.ts`, `partidaParada` com `rodadasJogadas` e `totalRodadas` na foto do lobby, e `podeComecar` contando só quem está na mesa; a lista de jogadores do lobby mostra só quem está na mesa ou aguardando, sem quem está fora (FR-006); o pódio inclui quem está fora; casos em `testes/visao.test.ts`
+- [X] T036 [US3] Em `cliente/src/telas/Lobby.svelte`, com `partidaParada`: aviso "Partida parada: esperando mais gente", rodadas jogadas, botão "Continuar a partida" (envia `comecar`) e "Encerrar a partida" com `Confirmar` (envia `encerrarPartida`)
 
 **Checkpoint**: roteiro 8, 9, 10 e 11 do quickstart.md funcionam
 
@@ -144,14 +144,14 @@ sem segredos; no "jogar de novo", está no lobby.
 
 ### Tests for User Story 4
 
-- [ ] T037 [P] [US4] Em `testes/entradas.test.ts`, casos de entrada tardia e vagas: `entrarSala` com a partida em andamento cria `Espectador` atrasado; apelido não repete com jogadores (inclusive fora) nem com espectadores; limite de 16 com `ocupamVaga`; atrasados viram jogadores com zero pontos quando a partida para no lobby e no `jogarDeNovo`; no `jogarDeNovo` quem está fora sai da lista; quem volta com a sala cheia fica `aguardando` e entra quando abre vaga, na ordem de chegada
-- [ ] T038 [P] [US4] Em `testes/visao.test.ts`, a foto do espectador atrasado e de quem aguarda vaga em todas as fases não tem dono de chute, voto alheio nem resposta antes da hora, nem botões de comando (`voce.anfitriao` falso)
+- [X] T037 [P] [US4] Em `testes/entradas.test.ts`, casos de entrada tardia e vagas: `entrarSala` com a partida em andamento cria `Espectador` atrasado; apelido não repete com jogadores (inclusive fora) nem com espectadores; limite de 16 com `ocupamVaga`; atrasados viram jogadores com zero pontos quando a partida para no lobby e no `jogarDeNovo`; no `jogarDeNovo` quem está fora sai da lista; quem volta com a sala cheia fica `aguardando` e entra quando abre vaga, na ordem de chegada
+- [X] T038 [P] [US4] Em `testes/visao.test.ts`, a foto do espectador atrasado e de quem aguarda vaga em todas as fases não tem dono de chute, voto alheio nem resposta antes da hora, nem botões de comando (`voce.anfitriao` falso)
 
 ### Implementation for User Story 4
 
-- [ ] T039 [US4] Em `servidor/salas.ts`, lista `Sala.espectadores` (data-model.md: `Espectador.token`, `Espectador.apelido`, `Espectador.boneco`, `Espectador.atrasado`); `entrarSala` em qualquer fase: no lobby entra como jogador, com a partida em andamento como espectador atrasado; recusa com `salaCheia` usando `cabeMais` (servidor/presenca.ts); `retomar` e `sair` também valem para espectadores
-- [ ] T040 [US4] Em `servidor/salas.ts`, situação `aguardando` (data-model.md: `Jogador.situacao`): `voltar` e `retomar` com a sala cheia colocam o jogador nela; ao abrir vaga, o primeiro que aguarda volta como conectado; `jogarDeNovo` transforma atrasados e quem aguarda em jogadores e tira da lista quem está fora; a parada no lobby transforma os atrasados em jogadores
-- [ ] T041 [US4] Em `cliente/src/telas/Espectador.svelte` e `cliente/src/App.svelte`, mostrar a tela de espectador para atrasados e para quem aguarda, sem os botões de comando, com o aviso "Você entra na próxima partida" ou "Sala cheia: você volta quando abrir uma vaga"; em `cliente/src/telas/Inicio.svelte`, tirar `partidaEmAndamento` de `ERROS_DA_SALA`
+- [X] T039 [US4] Em `servidor/salas.ts`, lista `Sala.espectadores` (data-model.md: `Espectador.token`, `Espectador.apelido`, `Espectador.boneco`, `Espectador.atrasado`); `entrarSala` em qualquer fase: no lobby entra como jogador, com a partida em andamento como espectador atrasado; recusa com `salaCheia` usando `cabeMais` (servidor/presenca.ts); `retomar` e `sair` também valem para espectadores
+- [X] T040 [US4] Em `servidor/salas.ts`, situação `aguardando` (data-model.md: `Jogador.situacao`): `voltar` e `retomar` com a sala cheia colocam o jogador nela; ao abrir vaga, o primeiro que aguarda volta como conectado; `jogarDeNovo` transforma atrasados e quem aguarda em jogadores e tira da lista quem está fora; a parada no lobby transforma os atrasados em jogadores
+- [X] T041 [US4] Em `cliente/src/telas/Espectador.svelte` e `cliente/src/App.svelte`, mostrar a tela de espectador para atrasados e para quem aguarda, sem os botões de comando, com o aviso "Você entra na próxima partida" ou "Sala cheia: você volta quando abrir uma vaga"; em `cliente/src/telas/Inicio.svelte`, tirar `partidaEmAndamento` de `ERROS_DA_SALA`
 
 **Checkpoint**: roteiro 12 do quickstart.md funciona
 
@@ -166,14 +166,14 @@ aprovar; ele continua com os pontos e o aparelho antigo perde o lugar.
 
 ### Tests for User Story 5
 
-- [ ] T042 [P] [US5] Em `testes/entradas.test.ts`, casos do pedido de volta: `consultarSala` lista só apelido e boneco de quem não está conectado; `pedirVolta` para jogador conectado responde `jogadorPresente`; aprovar gera token novo, liga a conexão que pediu, manda `voltaAprovada` só para ela e o token antigo passa a receber `lugarAssumido`; recusar manda `voltaRecusada`; o jogador que volta sozinho cancela os pedidos para ele; `responderVolta` de pedido encerrado responde `pedidoEncerrado`; pedido de quem já está noutra sala
+- [X] T042 [P] [US5] Em `testes/entradas.test.ts`, casos do pedido de volta: `consultarSala` lista só apelido e boneco de quem não está conectado; `pedirVolta` para jogador conectado responde `jogadorPresente`; aprovar gera token novo, liga a conexão que pediu, manda `voltaAprovada` só para ela e o token antigo passa a receber `lugarAssumido`; recusar manda `voltaRecusada`; o jogador que volta sozinho cancela os pedidos para ele; `responderVolta` de pedido encerrado responde `pedidoEncerrado`; pedido de quem já está noutra sala
 
 ### Implementation for User Story 5
 
-- [ ] T043 [US5] Em `servidor/salas.ts`, pedidos `consultarSala`, `pedirVolta` e `responderVolta` e a lista `Sala.pedidosVolta` (data-model.md), com troca do token do jogador na aprovação (research.md §6); cancelar pedidos quando o jogador volta, quando a conexão que pediu cai e ao apagar a sala; emitir `voltaAprovada` e `voltaRecusada`
-- [ ] T044 [US5] Em `servidor/visao.ts`, `pedidosVolta` só na foto do anfitrião; caso em `testes/visao.test.ts` (ninguém além do anfitrião vê os pedidos; nenhum token na foto)
-- [ ] T045 [P] [US5] Criar `cliente/src/componentes/PedidoVolta.svelte`: para o anfitrião, "(apelido) quer voltar por outro aparelho" com "Aprovar" e "Recusar"; mostrado por `cliente/src/App.svelte` por cima da tela
-- [ ] T046 [US5] Em `cliente/src/telas/Inicio.svelte`, sem sessão para a sala do link, enviar `consultarSala`; havendo ausentes, mostrar "Já estava jogando?" com os bonecos deles; tocar envia `pedirVolta` e mostra "Esperando o anfitrião aprovar"; em `cliente/src/conexao.svelte.ts`, `voltaAprovada` guarda a sessão nova e `voltaRecusada` mostra o motivo e volta ao formulário de entrar
+- [X] T043 [US5] Em `servidor/salas.ts`, pedidos `consultarSala`, `pedirVolta` e `responderVolta` e a lista `Sala.pedidosVolta` (data-model.md), com troca do token do jogador na aprovação (research.md §6); cancelar pedidos quando o jogador volta, quando a conexão que pediu cai e ao apagar a sala; emitir `voltaAprovada` e `voltaRecusada`
+- [X] T044 [US5] Em `servidor/visao.ts`, `pedidosVolta` só na foto do anfitrião; caso em `testes/visao.test.ts` (ninguém além do anfitrião vê os pedidos; nenhum token na foto)
+- [X] T045 [P] [US5] Criar `cliente/src/componentes/PedidoVolta.svelte`: para o anfitrião, "(apelido) quer voltar por outro aparelho" com "Aprovar" e "Recusar"; mostrado por `cliente/src/App.svelte` por cima da tela
+- [X] T046 [US5] Em `cliente/src/telas/Inicio.svelte`, sem sessão para a sala do link, enviar `consultarSala`; havendo ausentes, mostrar "Já estava jogando?" com os bonecos deles; tocar envia `pedirVolta` e mostra "Esperando o anfitrião aprovar"; em `cliente/src/conexao.svelte.ts`, `voltaAprovada` guarda a sessão nova e `voltaRecusada` mostra o motivo e volta ao formulário de entrar
 
 **Checkpoint**: roteiro 13 do quickstart.md funciona
 

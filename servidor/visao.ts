@@ -17,6 +17,7 @@ import type {
 } from "../compartilhado/mensagens.ts";
 import { MAX_JOGADORES, MIN_JOGADORES } from "../compartilhado/mensagens.ts";
 import { classificar, criterioAplicado, premios } from "../compartilhado/regras.ts";
+import { naMesa } from "./presenca.ts";
 import type { Rodada, Sala } from "./salas.ts";
 
 export function montarFoto(sala: Sala, token: string, agora: number): Foto {
@@ -47,14 +48,20 @@ export function montarFoto(sala: Sala, token: string, agora: number): Foto {
     jogadores,
     anfitriaoId: sala.jogadores.find((j) => j.token === sala.anfitriaoToken)?.id ?? null,
     pausa: sala.pausa ? { quem: [...sala.pendentes], esperando: sala.pausa.esperando } : null,
+    // Pedidos de volta por outro aparelho: só o anfitrião vê, e só quando há algum (parte 2, US5).
+    ...(anfitriao && sala.pedidosVolta.length > 0
+      ? { pedidosVolta: sala.pedidosVolta.map(({ pedido, id }) => ({ pedido, id })) }
+      : {}),
   };
 
   if (sala.fase === "lobby") {
-    // Começar exige de 4 a 16 jogadores; o anfitrião espectador não conta (FR-007).
-    const total = sala.jogadores.length;
+    // Começar exige de 4 a 16 jogadores na mesa; o anfitrião espectador não conta (FR-007).
+    // Quem está fora (saiu da partida parada) some da lista do lobby (parte 2, FR-006).
+    const total = naMesa(sala.jogadores).length;
     const parada = sala.partidaParada;
     return {
       ...base,
+      jogadores: jogadores.filter((j) => j.situacao !== "fora"),
       fase: "lobby",
       podeComecar: total >= MIN_JOGADORES && total <= MAX_JOGADORES,
       partidaParada: parada ? { rodadasJogadas: parada.rodadasJogadas, totalRodadas: sala.config.rodadas } : null,

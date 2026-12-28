@@ -1,10 +1,13 @@
 <!--
   Sem foto: tela de início. Com foto: a tela da fase atual (Fase.svelte),
-  ou o modo TV para o anfitrião que só assiste (Espectador.svelte).
+  ou a tela de quem assiste (Espectador.svelte): o anfitrião que só assiste, quem chegou com a
+  partida em andamento e quem voltou com a sala cheia.
 -->
 <script lang="ts">
+  import Confirmar from "./componentes/Confirmar.svelte";
   import Pausa from "./componentes/Pausa.svelte";
-  import { jogo } from "./conexao.svelte.ts";
+  import PedidoVolta from "./componentes/PedidoVolta.svelte";
+  import { jogo, sairDaSala } from "./conexao.svelte.ts";
   import Espectador from "./telas/Espectador.svelte";
   import Fase from "./telas/Fase.svelte";
   import Inicio from "./telas/Inicio.svelte";
@@ -13,13 +16,31 @@
     jogo.salaEncerrada = false;
     history.replaceState(null, "", "/"); // tira o ?sala= do endereço
   }
+
+  // Sair, com confirmação (parte 2, FR-007). No lobby sem partida não há pontos a guardar.
+  let perguntandoSair = $state(false);
+  const textoSair = $derived(
+    jogo.foto?.fase === "lobby" && !jogo.foto.partidaParada
+      ? "Sair da sala?"
+      : "Sair da sala? Seus pontos ficam guardados e você pode voltar pelo link.",
+  );
+
+  async function sair() {
+    perguntandoSair = false;
+    await sairDaSala();
+  }
 </script>
 
 <header>
   <h1>QUEM É O<br />TROUXA?</h1>
-  {#if !jogo.conectado || jogo.retomando}
-    <span class="pilula" role="status">Conectando...</span>
-  {/if}
+  <div class="direita">
+    {#if !jogo.conectado || jogo.retomando}
+      <span class="pilula" role="status">Conectando...</span>
+    {/if}
+    {#if jogo.foto}
+      <button class="pilula sair" type="button" onclick={() => (perguntandoSair = true)}>Sair</button>
+    {/if}
+  </div>
 </header>
 
 <main>
@@ -31,7 +52,6 @@
   {:else if !jogo.foto}
     <Inicio />
   {:else if jogo.foto.voce.espectador}
-    <!-- Anfitrião que só assiste: a mesma partida, em tamanho de TV. -->
     <Espectador foto={jogo.foto} />
   {:else}
     <Fase foto={jogo.foto} />
@@ -41,8 +61,17 @@
   {#if jogo.foto?.pausa}
     <Pausa foto={jogo.foto} />
   {/if}
+  {#if jogo.foto?.voce.anfitriao && jogo.foto.pedidosVolta?.length}
+    <PedidoVolta foto={jogo.foto} />
+  {/if}
+  {#if perguntandoSair && jogo.foto}
+    <Confirmar texto={textoSair} confirmar="SAIR" onconfirmar={sair} oncancelar={() => (perguntandoSair = false)} />
+  {/if}
 </main>
 
 <style>
-  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  /* Acima do aviso de pausa: sair continua valendo durante a pausa. */
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; z-index: 16; }
+  .direita { display: flex; align-items: center; gap: 6px; }
+  .sair { cursor: pointer; font: inherit; font-size: .85rem; font-weight: 700; }
 </style>

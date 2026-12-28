@@ -6,9 +6,9 @@
 //   resposta certa 707707; chutes 101101 (J1), 202202 (J2), 303303 (J3); J4 não chuta.
 //   Diferença: o J1 passa mais longe e é o trouxa. Votos: J1→J2, J2→J1, J3→J1, J4→J3.
 import { describe, expect, it } from "vitest";
-import type { Foto, FotoFim, FotoTrouxa, FotoVotacao } from "../compartilhado/mensagens.ts";
+import type { Foto, FotoFim, FotoLobby, FotoTrouxa, FotoVotacao } from "../compartilhado/mensagens.ts";
 import { DURACAO_CHUTE_MS, ERROS, PAUSA_FIM_CHUTE_MS } from "../compartilhado/mensagens.ts";
-import { avancar, type CanalFalso, type Mesa, montarMesa } from "./apoio.ts";
+import { avancar, type CanalFalso, type Mesa, montarMesa, novoCanalAtendido, remover, voltar } from "./apoio.ts";
 
 const CERTA = "707707";
 const CHUTES = ["101101", "202202", "303303"];
@@ -47,6 +47,8 @@ function semTokens(mesa: Mesa, foto: Foto) {
   const texto = JSON.stringify(foto);
   expect(texto).not.toContain(sala.anfitriaoToken);
   for (const j of sala.jogadores) expect(texto).not.toContain(j.token);
+  for (const e of sala.espectadores) expect(texto).not.toContain(e.token);
+  for (const antigo of sala.tokensAssumidos) expect(texto).not.toContain(antigo);
 }
 
 function conferirCampos(foto: Foto) {
@@ -320,5 +322,100 @@ describe("pausa (parte 2, T018)", () => {
       if (quem !== "j1") expect(texto, quem).not.toContain(CHUTES[0]);
       if (quem !== "j2") expect(texto, quem).not.toContain(CHUTES[1]);
     }
+  });
+});
+
+describe("atrasados e quem aguarda vaga (parte 2, T038)", () => {
+  /**
+   * Sala cheia com a partida em andamento: o J16 é removido, o Zé entra atrasado e o J16 volta
+   * sem vaga (aguardando). J1 a J3 chutam e votam como nos outros testes.
+   */
+  function mesaCheia() {
+    const mesa = montarMesa(16);
+    mesa.salas.comecar(mesa.anfitriao, {});
+    remover(mesa, 16);
+    const ze = novoCanalAtendido(mesa.salas);
+    mesa.salas.entrarSala(ze, { codigo: mesa.codigo, apelido: "Zé", boneco: "menino" });
+    voltar(mesa, 15);
+    const olhos = { atrasado: ze, aguardando: mesa.jogadores[15]! };
+    return { mesa, olhos };
+  }
+
+  const VOCE = {
+    atrasado: { anfitriao: false, espectador: true, id: null, atrasado: true, aguardando: false },
+    aguardando: { anfitriao: false, espectador: true, id: 16, atrasado: false, aguardando: true },
+  };
+
+  it("em todas as fases: sem dono de chute, voto alheio, resposta antes da hora nem comando", () => {
+    const { mesa, olhos } = mesaCheia();
+    const conferir = (antesDaRevelacao: boolean, comDono: boolean) => {
+      for (const { quem, foto } of fotosDe(olhos)) {
+        expect(foto.voce, `${quem} ${foto.fase}`).toEqual(VOCE[quem as keyof typeof VOCE]);
+        conferirCampos(foto);
+        semTokens(mesa, foto);
+        const { chutes: _lista, ...resto } = foto as FotoVotacao; // a lista anônima todos veem
+        const texto = JSON.stringify(resto);
+        if (antesDaRevelacao) expect(texto, `${quem} ${foto.fase}`).not.toContain(CERTA);
+        if (!comDono) for (const valor of CHUTES) expect(texto, `${quem} ${foto.fase}`).not.toContain(valor);
+        if ("seuChute" in foto) expect(foto.seuChute).toBeNull();
+        if ("seuVoto" in foto) expect(foto.seuVoto).toBeNull();
+      }
+    };
+    chutar(mesa);
+    conferir(true, false); // chute
+    irParaVotacao(mesa);
+    votar(mesa);
+    conferir(true, false); // votação
+    mesa.salas.encerrarVotacao(mesa.anfitriao, {});
+    conferir(false, false); // revelação
+    mesa.salas.revelarTrouxa(mesa.anfitriao, {});
+    const trouxa = olhos.atrasado.ultimaFoto() as FotoTrouxa;
+    expect(trouxa.trouxas.map((t) => t.id)).toEqual([1]); // só o chute do trouxa aparece
+    avancar(mesa);
+    conferir(false, true); // placar: agora todos veem
+  });
+});
+
+describe("pedidos de volta na foto (parte 2, T044)", () => {
+  it("só o anfitrião vê os pedidos, e nenhum token aparece", () => {
+    const mesa = montarMesa(4);
+    mesa.salas.comecar(mesa.anfitriao, {});
+    mesa.jogadores[3]!.derrubar();
+    const pediu = novoCanalAtendido(mesa.salas);
+    const resposta = mesa.salas.pedirVolta(pediu, { codigo: mesa.codigo, id: 4 });
+    if (!resposta.ok) throw new Error(resposta.erro);
+    expect(mesa.anfitriao.ultimaFoto().pedidosVolta).toEqual([{ pedido: resposta.pedido, id: 4 }]);
+    for (const canal of mesa.jogadores.slice(1, 3)) expect("pedidosVolta" in canal.ultimaFoto()).toBe(false);
+    semTokens(mesa, mesa.anfitriao.ultimaFoto());
+
+    mesa.salas.responderVolta(mesa.anfitriao, { pedido: resposta.pedido, aprovar: true });
+    for (const canal of [...mesa.jogadores.slice(0, 3), pediu]) semTokens(mesa, canal.ultimaFoto());
+  });
+
+  it("consultarSala não traz chutes, votos, pontos nem tokens", () => {
+    const mesa = montarMesa(4);
+    mesa.salas.comecar(mesa.anfitriao, {});
+    mesa.salas.chutar(mesa.jogadores[3]!, { texto: CHUTES[0]! });
+    mesa.jogadores[3]!.derrubar();
+    const info = mesa.salas.consultarSala(novoCanalAtendido(mesa.salas), { codigo: mesa.codigo });
+    const texto = JSON.stringify(info);
+    expect(texto).not.toContain(CHUTES[0]);
+    expect(texto).not.toContain(CERTA);
+    expect(texto).not.toContain('"pontos"');
+    for (const j of mesa.salas.buscar(mesa.codigo)!.jogadores) expect(texto).not.toContain(j.token);
+  });
+});
+
+describe("lobby da partida parada (parte 2, T035)", () => {
+  it("partidaParada com as rodadas, lista sem quem está fora e podeComecar só com a mesa", () => {
+    const mesa = montarMesa(5);
+    mesa.salas.comecar(mesa.anfitriao, {});
+    remover(mesa, 5);
+    remover(mesa, 4);
+    const foto = mesa.jogadores[0]!.ultimaFoto() as FotoLobby;
+    conferirCampos(foto);
+    expect(foto.partidaParada).toEqual({ rodadasJogadas: 0, totalRodadas: 3 });
+    expect(foto.jogadores.map((j) => j.id)).toEqual([1, 2, 3]);
+    expect(foto.podeComecar).toBe(false);
   });
 });

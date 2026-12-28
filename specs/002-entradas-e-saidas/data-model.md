@@ -41,6 +41,8 @@ O token pode ser trocado por um novo quando um pedido de volta é aprovado (FR-0
 | partidaParada | nada, ou `{ rodadasJogadas }` quando a partida voltou ao lobby por falta de gente |
 | pedidosVolta | lista de `{ id do pedido, id do jogador, conexão que pediu }` |
 | perguntasDaPartida | passa a crescer uma pergunta por rodada aberta (research §7) |
+| filaVaga | ids de quem aguarda vaga, na ordem de chegada (FR-022a) |
+| tokensAssumidos | tokens trocados por um pedido de volta aprovado; quem tenta com eles recebe `lugarAssumido` |
 
 `anfitriaoToken` continua sendo o único jeito de saber quem comanda.
 

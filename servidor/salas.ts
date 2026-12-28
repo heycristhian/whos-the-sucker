@@ -10,6 +10,7 @@ import type {
   Encerramento,
   Fase,
   MotivoFora,
+  MotivoRemovido,
   NomePedido,
   Pedidos,
   Pergunta,
@@ -32,7 +33,7 @@ import {
 } from "../compartilhado/mensagens.ts";
 import { lerChute, pontuarRodada, type ResultadoRodada } from "../compartilhado/regras.ts";
 import { BANCO, sortearUma } from "./perguntas.ts";
-import { conectados } from "./presenca.ts";
+import { cabeMais, conectados, naMesa } from "./presenca.ts";
 import { montarFoto } from "./visao.ts";
 
 /** Sala sem nenhuma atividade por este tempo é apagada (FR-006a). */
@@ -120,6 +121,9 @@ export interface Sala {
   pausa: Pausa | null;
   partidaParada: { rodadasJogadas: number } | null;
   pedidosVolta: PedidoVolta[];
+  filaVaga: number[]; // ids de quem aguarda vaga, na ordem de chegada (FR-022a)
+  tokensAssumidos: Set<string>; // tokens trocados por um pedido de volta aprovado: não valem mais
+  proximoPedido: number;
 }
 
 /** Agenda uma ação para daqui a `ms` e devolve como cancelar. Nos testes, um relógio falso. */
@@ -134,6 +138,8 @@ export interface OpcoesSalas {
   agora?: () => number;
   agendar?: Agendar;
   banco?: readonly Pergunta[];
+  /** Sorteia de 0 a n-1 (novo anfitrião). Nos testes, pode ser fixo. */
+  aleatorio?: (n: number) => number;
 }
 
 /* ---------- Identificadores ---------- */
@@ -194,11 +200,13 @@ export class Salas {
   readonly agora: () => number;
   readonly #agendar: Agendar;
   readonly #banco: readonly Pergunta[];
+  readonly #aleatorio: (n: number) => number;
 
   constructor(opcoes: OpcoesSalas = {}) {
     this.agora = opcoes.agora ?? Date.now;
     this.#agendar = opcoes.agendar ?? agendarDeVerdade;
     this.#banco = opcoes.banco ?? BANCO;
+    this.#aleatorio = opcoes.aleatorio ?? randomInt;
   }
 
   /** Cria a sala no lobby. Quem a criou vira anfitrião. */
@@ -222,6 +230,9 @@ export class Salas {
       pausa: null,
       partidaParada: null,
       pedidosVolta: [],
+      filaVaga: [],
+      tokensAssumidos: new Set(),
+      proximoPedido: 1,
     };
     this.salas.set(sala.codigo, sala);
     return sala;
@@ -238,25 +249,34 @@ export class Salas {
 
   /**
    * Liga a conexão a um lugar na sala. Uma conexão fica em uma sala só.
-   * Se o jogador tinha caído, volta a ficar conectado. Devolve se a situação dele mudou,
+   * Se o jogador tinha caído ou estava fora, volta. Devolve se a situação dele mudou,
    * para quem chamou saber se precisa avisar a sala toda (o boneco acende de novo).
    */
   ligar(canal: Canal, sala: Sala, token: string): boolean {
     this.#ligacoes.set(canal.id, { canal, codigo: sala.codigo, token });
+    this.#cancelarQueda(sala, token); // vale também para o anfitrião que só assiste
     const jogador = sala.jogadores.find((j) => j.token === token);
     return jogador ? this.#marcarConectado(sala, jogador) : false;
   }
 
   /**
-   * O jogador está de volta (data-model.md: transições de Jogador.situacao): caído, pendente ou
-   * dispensado voltam a "conectado". Se era o último que o jogo esperava, a pausa acaba sozinha (FR-010).
+   * O jogador está de volta (data-model.md: transições de Jogador.situacao). Caído e pendente
+   * voltam a "conectado"; se era o último que o jogo esperava, a pausa acaba sozinha (FR-010).
+   * Quem estava fora volta se houver vaga; senão fica aguardando, com os pontos (FR-022a).
    */
   #marcarConectado(sala: Sala, jogador: Jogador): boolean {
     if (jogador.situacao === "conectado" || jogador.situacao === "aguardando") return false;
-    jogador.situacao = "conectado";
+    const estavaFora = jogador.situacao === "fora";
     jogador.caiuEm = null;
     jogador.motivoFora = null;
     this.#cancelarQueda(sala, jogador.token);
+    this.#cancelarPedidosPara(sala, jogador.id, "Esse jogador já voltou à sala.");
+    if (estavaFora && !cabeMais(sala.jogadores, sala.espectadores)) {
+      jogador.situacao = "aguardando";
+      sala.filaVaga.push(jogador.id);
+      return true;
+    }
+    jogador.situacao = "conectado";
     if (sala.pendentes.delete(jogador.id) && sala.pendentes.size === 0) this.#despausar(sala);
     return true;
   }
@@ -267,20 +287,37 @@ export class Salas {
    * segue e o boneco dele fica apagado. Várias abas do mesmo navegador são o mesmo jogador.
    */
   desligar(canal: Canal): void {
+    this.#cancelarPedidosDoCanal(canal);
     const ligacao = this.#ligacoes.get(canal.id);
     if (!ligacao) return;
     this.#ligacoes.delete(canal.id);
     const sala = this.salas.get(ligacao.codigo);
     if (!sala || this.#temConexao(sala, ligacao.token)) return;
     const jogador = sala.jogadores.find((j) => j.token === ligacao.token);
-    if (jogador?.situacao !== "conectado") return;
+    if (!jogador) {
+      // O anfitrião que só assiste também tem 15 s para voltar antes de perder o comando (FR-014).
+      if (ligacao.token === sala.anfitriaoToken) this.#armarQueda(sala, ligacao.token, () => this.#mudouPresenca(sala));
+      return;
+    }
+    if (jogador.situacao !== "conectado") return;
     jogador.situacao = "caiu";
     jogador.caiuEm = this.agora();
     // Se não voltar em 15 s, o anfitrião é perguntado (FR-003).
-    this.#cancelarQueda(sala, jogador.token);
-    this.#quedas.set(`${sala.codigo}:${jogador.token}`, this.#agendar(TOLERANCIA_QUEDA_MS, () => this.#venceuQueda(sala, jogador)));
+    this.#armarQueda(sala, jogador.token, () => this.#venceuQueda(sala, jogador));
     // Um ausente nunca segura a fase (FR-004): pode ter sido o último que faltava.
     if (!this.#conferirFimDaFase(sala)) this.transmitir(sala);
+  }
+
+  #armarQueda(sala: Sala, token: string, acao: () => void): void {
+    const chave = `${sala.codigo}:${token}`;
+    this.#cancelarQueda(sala, token);
+    this.#quedas.set(
+      chave,
+      this.#agendar(TOLERANCIA_QUEDA_MS, () => {
+        this.#quedas.delete(chave);
+        if (this.salas.get(sala.codigo) === sala) acao(); // a sala pode ter sido apagada
+      }),
+    );
   }
 
   #cancelarQueda(sala: Sala, token: string): void {
@@ -290,16 +327,22 @@ export class Salas {
   }
 
   /**
-   * 15 s sem voltar. Com a partida em andamento, o jogador vira pendente e a sala pausa até o
-   * anfitrião decidir (FR-003, pergunta 1 do clarify). No lobby e no fim não há o que pausar.
+   * 15 s sem voltar (data-model.md: transições de Jogador.situacao). Com a partida em andamento,
+   * o jogador vira pendente e a sala pausa até o anfitrião decidir (FR-003). No lobby sem partida,
+   * sai da lista (FR-006). No lobby da partida parada e no fim, fica fora, com os pontos.
    */
   #venceuQueda(sala: Sala, jogador: Jogador): void {
-    this.#quedas.delete(`${sala.codigo}:${jogador.token}`);
-    if (this.salas.get(sala.codigo) !== sala || jogador.situacao !== "caiu") return;
-    if (sala.fase === "lobby" || sala.fase === "fim") return;
-    jogador.situacao = "pendente";
-    this.#esperarPor(sala, jogador);
-    this.transmitir(sala);
+    if (jogador.situacao !== "caiu" || !sala.jogadores.includes(jogador)) return;
+    if (sala.fase === "lobby" && !sala.partidaParada) {
+      this.#tirarDaLista(sala, jogador);
+    } else if (sala.fase === "lobby" || sala.fase === "fim") {
+      jogador.situacao = "fora";
+      jogador.motivoFora = "dispensado";
+    } else {
+      jogador.situacao = "pendente";
+      this.#esperarPor(sala, jogador);
+    }
+    this.#mudouPresenca(sala);
   }
 
   /** Coloca o jogador na lista de quem o jogo espera e pausa a sala (research.md §4). */
@@ -319,6 +362,119 @@ export class Salas {
     sala.pausa = null;
     this.#retomarAlarme(sala, pausa.guardado);
     this.#conferirFimDaFase(sala);
+  }
+
+  /**
+   * Depois de toda mudança de presença (data-model.md, "Estados da sala"): garante o anfitrião,
+   * dá a vaga aberta a quem aguarda, confere a regra dos 4 quando alguém ficou fora e se a fase
+   * pode acabar. Termina avisando a sala.
+   */
+  #mudouPresenca(sala: Sala): void {
+    if (this.salas.get(sala.codigo) !== sala) return;
+    this.#garantirAnfitriao(sala);
+    this.#promoverAguardando(sala);
+    if (!this.#conferirFimDaFase(sala)) this.transmitir(sala);
+  }
+
+  /**
+   * Alguém ficou fora (continuar sem, desistir de esperar, remoção). A regra dos 4 é conferida
+   * antes de o jogo seguir: a rodada interrompida não chega a pontuar (FR-016a).
+   */
+  #depoisDeFicarFora(sala: Sala): void {
+    this.#promoverAguardando(sala);
+    if (this.#conferirRegraDos4(sala)) return;
+    if (sala.pausa && sala.pendentes.size === 0) this.#despausar(sala);
+    this.#mudouPresenca(sala);
+  }
+
+  /** Sala sem ninguém: nem jogadores, nem espectadores, nem o anfitrião que só assiste conectado. */
+  #vazia(sala: Sala): boolean {
+    return sala.jogadores.length === 0 && sala.espectadores.length === 0 && !this.#temConexao(sala, sala.anfitriaoToken);
+  }
+
+  /**
+   * O anfitrião sempre presente (research.md §5, FR-014, FR-026). Se ele saiu, ou caiu há 15 s,
+   * o comando passa para um jogador conectado sorteado. Sem ninguém conectado, nada muda: a conta
+   * roda de novo quando alguém voltar. O anfitrião que só assistia vira um espectador sem comando.
+   */
+  #garantirAnfitriao(sala: Sala): void {
+    const token = sala.anfitriaoToken;
+    const jogador = sala.jogadores.find((j) => j.token === token);
+    const assistia = !jogador && !sala.config.anfitriaoJoga;
+    let presente: boolean;
+    if (jogador) presente = jogador.situacao === "conectado" || jogador.situacao === "caiu";
+    else if (assistia) presente = this.#temConexao(sala, token) || this.#quedas.has(`${sala.codigo}:${token}`);
+    else presente = false; // era jogador e saiu da lista
+    if (presente) return;
+
+    const candidatos = conectados(sala.jogadores);
+    if (candidatos.length === 0) return;
+    const novo = candidatos[this.#aleatorio(candidatos.length)]!;
+    if (assistia) sala.espectadores.push({ token, apelido: null, boneco: null, atrasado: false });
+    sala.anfitriaoToken = novo.token;
+    sala.config.anfitriaoJoga = true;
+  }
+
+  /** Abre a vaga para quem voltou com a sala cheia, na ordem de chegada (FR-022a). */
+  #promoverAguardando(sala: Sala): void {
+    for (const id of [...sala.filaVaga]) {
+      if (!cabeMais(sala.jogadores, sala.espectadores)) return;
+      const jogador = sala.jogadores.find((j) => j.id === id);
+      if (!jogador || jogador.situacao !== "aguardando") {
+        sala.filaVaga = sala.filaVaga.filter((outro) => outro !== id);
+        continue;
+      }
+      if (!this.#temConexao(sala, jogador.token)) continue; // foi embora enquanto aguardava
+      sala.filaVaga = sala.filaVaga.filter((outro) => outro !== id);
+      jogador.situacao = "conectado";
+    }
+  }
+
+  /**
+   * Regra dos 4 (FR-016 a FR-019): com menos de 4 na mesa, a partida para. Antes da revelação, a
+   * rodada é descartada (sem pontos, não conta, a pergunta não volta); da revelação em diante, vale.
+   * Na última rodada vai ao pódio; senão, ao lobby da partida parada. Devolve se parou.
+   */
+  #conferirRegraDos4(sala: Sala): boolean {
+    if (!EM_JOGO.includes(sala.fase) || naMesa(sala.jogadores).length >= MIN_JOGADORES) return false;
+    const descartada = sala.fase === "chute" || sala.fase === "votacao";
+    const rodadasJogadas = sala.numeroRodada - (descartada ? 1 : 0);
+
+    this.#pararAlarme(sala);
+    for (const jogador of sala.jogadores) {
+      if (!sala.pendentes.has(jogador.id)) continue;
+      jogador.situacao = "fora"; // a pergunta de esperar deixa de valer
+      jogador.motivoFora ??= "dispensado";
+    }
+    sala.pendentes.clear();
+    sala.pausa = null;
+    sala.rodada = null;
+    sala.encerramentoChute = null;
+
+    if (sala.numeroRodada >= sala.config.rodadas) {
+      sala.fase = "fim";
+    } else {
+      sala.fase = "lobby";
+      sala.partidaParada = { rodadasJogadas };
+      this.#atrasadosViramJogadores(sala); // FR-017
+    }
+    this.#garantirAnfitriao(sala);
+    this.transmitir(sala);
+    return true;
+  }
+
+  /** Os espectadores atrasados entram como jogadores, com zero pontos (FR-017, FR-021). */
+  #atrasadosViramJogadores(sala: Sala): void {
+    const atrasados = sala.espectadores.filter((e) => e.atrasado);
+    sala.espectadores = sala.espectadores.filter((e) => !e.atrasado);
+    for (const espectador of atrasados) {
+      const jogador = this.#adicionarJogador(sala, espectador.token, espectador.apelido!, espectador.boneco!);
+      if (this.#temConexao(sala, jogador.token)) continue;
+      // Já tinha ido embora: entra como caído, e sai da lista se não voltar em 15 s.
+      jogador.situacao = "caiu";
+      jogador.caiuEm = this.agora();
+      this.#armarQueda(sala, jogador.token, () => this.#venceuQueda(sala, jogador));
+    }
   }
 
   /**
@@ -350,6 +506,26 @@ export class Salas {
   }
 
   /**
+   * Desliga todas as conexões deste aparelho na sala, sem tratar como queda.
+   * Com `aviso`, cada uma (menos `exceto`, quem pediu) recebe `removido` e volta ao início.
+   */
+  #soltarConexoes(sala: Sala, token: string, aviso: MotivoRemovido | null, exceto?: Canal): void {
+    for (const [id, ligacao] of this.#ligacoes) {
+      if (ligacao.codigo !== sala.codigo || ligacao.token !== token) continue;
+      if (aviso && ligacao.canal !== exceto) ligacao.canal.emit("removido", { motivo: aviso });
+      this.#ligacoes.delete(id);
+    }
+  }
+
+  /** Tira o jogador da lista (lobby sem partida: lá ninguém tem pontos para guardar). */
+  #tirarDaLista(sala: Sala, jogador: Jogador): void {
+    sala.jogadores = sala.jogadores.filter((j) => j !== jogador);
+    sala.filaVaga = sala.filaVaga.filter((id) => id !== jogador.id);
+    this.#cancelarQueda(sala, jogador.token);
+    this.#cancelarPedidosPara(sala, jogador.id, ERROS.pedidoEncerrado);
+  }
+
+  /**
    * Confere se quem pediu pode fazer a ação agora.
    * Devolve o contexto ou o código do erro, sem mudar nada na sala.
    */
@@ -360,7 +536,8 @@ export class Salas {
     const anfitriao = ligacao.token === sala.anfitriaoToken;
     const jogador = sala.jogadores.find((j) => j.token === ligacao.token) ?? null;
     if (regras.anfitriao && !anfitriao) return "soAnfitriao";
-    if (regras.jogador && !jogador) return "soJogador";
+    // Quem aguarda vaga assiste: não chuta nem vota (FR-022a).
+    if (regras.jogador && (!jogador || jogador.situacao === "aguardando")) return "soJogador";
     if (regras.fases && !regras.fases.includes(sala.fase)) return "foraDeFase";
     // Na pausa, nenhuma ação de jogo vale (FR-009). Sair, remover e decidir a espera não pedem fase.
     if (regras.fases && sala.pausa) return "pausado";
@@ -375,10 +552,16 @@ export class Salas {
     }
   }
 
-  /** Apaga a sala e avisa quem estava nela. */
+  /** Apaga a sala e avisa quem estava nela (e quem esperava aprovação para voltar). */
   encerrar(sala: Sala): void {
     this.#pararAlarme(sala);
-    for (const jogador of sala.jogadores) this.#cancelarQueda(sala, jogador.token);
+    for (const [chave, cancelar] of this.#quedas) {
+      if (!chave.startsWith(`${sala.codigo}:`)) continue;
+      cancelar();
+      this.#quedas.delete(chave);
+    }
+    for (const pedido of sala.pedidosVolta) pedido.canal.emit("voltaRecusada", { motivo: "A sala foi encerrada." });
+    sala.pedidosVolta = [];
     for (const [id, ligacao] of this.#ligacoes) {
       if (ligacao.codigo !== sala.codigo) continue;
       ligacao.canal.emit("salaEncerrada");
@@ -418,6 +601,13 @@ export class Salas {
     tratar(canal, "avancar", (dados) => this.avancar(canal, dados));
     tratar(canal, "jogarDeNovo", (dados) => this.jogarDeNovo(canal, dados));
     tratar(canal, "decidirEspera", (dados) => this.decidirEspera(canal, dados));
+    tratar(canal, "sair", (dados) => this.sair(canal, dados));
+    tratar(canal, "remover", (dados) => this.remover(canal, dados));
+    tratar(canal, "voltar", (dados) => this.voltar(canal, dados));
+    tratar(canal, "encerrarPartida", (dados) => this.encerrarPartida(canal, dados));
+    tratar(canal, "consultarSala", (dados) => this.consultarSala(canal, dados));
+    tratar(canal, "pedirVolta", (dados) => this.pedirVolta(canal, dados));
+    tratar(canal, "responderVolta", (dados) => this.responderVolta(canal, dados));
   }
 
   /* ---------- Pedidos da sala e do lobby (US2) ---------- */
@@ -449,53 +639,83 @@ export class Salas {
     return { ok: true, codigo: sala.codigo, token };
   }
 
+  /**
+   * Entrar com apelido e boneco. No lobby (inclusive o da partida parada) entra como jogador, com
+   * zero pontos; com a partida em andamento, como espectador atrasado que joga na próxima (FR-020).
+   */
   entrarSala(canal: Canal, dados: unknown): Pedidos["entrarSala"][1] {
     if (!ehObjeto(dados)) return falha("pedidoInvalido");
     const sala = typeof dados.codigo === "string" ? this.buscar(dados.codigo) : undefined;
     if (!sala) return falha("salaInexistente");
-    if (sala.fase !== "lobby") return falha("partidaEmAndamento");
 
     // Se este aparelho já tem um lugar nesta sala (a resposta anterior demorou e a pessoa tentou
     // de novo), esse lugar não conta: ele vai ser trocado pelo novo.
     const meu = this.exigir(canal);
-    const outros = sala.jogadores.filter((j) => typeof meu === "string" || meu.sala !== sala || j !== meu.jogador);
-    if (outros.length >= MAX_JOGADORES) return falha("salaCheia");
+    const meuToken = typeof meu !== "string" && meu.sala === sala ? meu.token : null;
+    const jogadores = sala.jogadores.filter((j) => j.token !== meuToken);
+    const espectadores = sala.espectadores.filter((e) => e.token !== meuToken);
+    if (!cabeMais(jogadores, espectadores)) return falha("salaCheia"); // FR-022
 
     const apelido = lerApelido(dados.apelido);
     if (!apelido) return falha("apelidoInvalido");
-    const igual = (outro: string) => outro.toLocaleLowerCase("pt-BR") === apelido.toLocaleLowerCase("pt-BR");
-    if (outros.some((j) => igual(j.apelido))) return falha("apelidoRepetido");
+    const igual = (outro: string | null) => outro?.toLocaleLowerCase("pt-BR") === apelido.toLocaleLowerCase("pt-BR");
+    // O apelido de quem saiu continua reservado (FR-015): a lista inclui quem está fora.
+    if (jogadores.some((j) => igual(j.apelido)) || espectadores.some((e) => igual(e.apelido))) {
+      return falha("apelidoRepetido");
+    }
     const boneco = lerBoneco(dados.boneco);
     if (!boneco) return falha("pedidoInvalido");
 
     // Tudo certo: só agora solta o lugar antigo, para não sobrar jogador sem aparelho.
     this.#liberarLugarAnterior(canal);
     const token = gerarToken();
-    this.#adicionarJogador(sala, token, apelido, boneco);
+    if (sala.fase === "lobby") this.#adicionarJogador(sala, token, apelido, boneco);
+    else sala.espectadores.push({ token, apelido, boneco, atrasado: true });
     this.ligar(canal, sala, token);
     this.tocar(sala);
-    this.transmitir(sala);
+    this.#mudouPresenca(sala);
     return { ok: true, codigo: sala.codigo, token };
   }
 
   /** Volta ao mesmo lugar depois que a conexão caiu ou a página recarregou (research.md §5). */
   retomar(canal: Canal, dados: unknown): Pedidos["retomar"][1] {
-    if (!ehObjeto(dados) || typeof dados.codigo !== "string" || typeof dados.token !== "string") {
-      return falha("pedidoInvalido");
-    }
-    const sala = this.buscar(dados.codigo);
+    const lido = lerSessao(dados);
+    if (!lido) return falha("pedidoInvalido");
+    const sala = this.buscar(lido.codigo);
     if (!sala) return falha("salaInexistente");
-    const token = dados.token;
+    const { token } = lido;
+    if (sala.tokensAssumidos.has(token)) return falha("lugarAssumido");
     const jogador = sala.jogadores.find((j) => j.token === token);
-    const temLugar = token === sala.anfitriaoToken || jogador;
+    const temLugar = token === sala.anfitriaoToken || jogador || sala.espectadores.some((e) => e.token === token);
     if (!temLugar) return falha("semSala");
     // Quem saiu ou foi removido só volta tocando em "Voltar para a sala" (FR-013), nunca sozinho.
-    if (jogador?.situacao === "fora" && jogador.motivoFora !== "dispensado") return falha("voceSaiu");
+    if (jogador?.motivoFora === "saiu" || jogador?.motivoFora === "removido") return falha("voceSaiu");
+    return this.#voltarAoLugar(canal, sala, token);
+  }
 
+  /**
+   * "Voltar para a sala" de quem saiu ou foi removido (FR-013): mesmo lugar, mesmos pontos, sem
+   * aprovação. No lobby sem partida quem saiu já não está na lista: responde `semSala`, e a tela
+   * oferece entrar de novo.
+   */
+  voltar(canal: Canal, dados: unknown): Pedidos["voltar"][1] {
+    const lido = lerSessao(dados);
+    if (!lido) return falha("pedidoInvalido");
+    const sala = this.buscar(lido.codigo);
+    if (!sala) return falha("salaInexistente");
+    const { token } = lido;
+    if (sala.tokensAssumidos.has(token)) return falha("lugarAssumido");
+    if (!sala.jogadores.some((j) => j.token === token)) return falha("semSala");
+    return this.#voltarAoLugar(canal, sala, token);
+  }
+
+  #voltarAoLugar(canal: Canal, sala: Sala, token: string): Resposta {
+    const anterior = this.exigir(canal);
+    if (typeof anterior !== "string" && (anterior.sala !== sala || anterior.token !== token)) this.desligar(canal);
     const voltou = this.ligar(canal, sala, token);
     this.tocar(sala);
-    // Se o jogador estava caído, todos precisam ver o boneco acender; senão, só ele recebe a foto.
-    if (voltou) this.transmitir(sala);
+    // Se a situação mudou, todos precisam ver o boneco acender; senão, só ele recebe a foto.
+    if (voltou) this.#mudouPresenca(sala);
     else this.#enviarPara(canal, sala, token);
     return { ok: true };
   }
@@ -513,21 +733,109 @@ export class Salas {
     return { ok: true };
   }
 
+  /* ---------- Saídas e remoções (parte 2, US2) ---------- */
+
+  /**
+   * Sair da sala, depois da confirmação na tela (FR-007). No lobby sem partida, sai da lista. Com a
+   * partida em andamento, a sala pausa na hora e o anfitrião decide (FR-008). No lobby da partida
+   * parada e no fim, fica fora, com os pontos. As outras abas do mesmo navegador também saem.
+   */
+  sair(canal: Canal, _dados: unknown): Pedidos["sair"][1] {
+    const contexto = this.exigir(canal);
+    if (typeof contexto === "string") return falha(contexto);
+    const { sala, token, jogador } = contexto;
+    this.tocar(sala);
+    this.#soltarConexoes(sala, token, "saiu", canal);
+    this.#cancelarQueda(sala, token);
+
+    if (!jogador) {
+      sala.espectadores = sala.espectadores.filter((e) => e.token !== token);
+      // O anfitrião que só assistia foi embora: o comando passa adiante (#garantirAnfitriao).
+      if (token === sala.anfitriaoToken) sala.config.anfitriaoJoga = true;
+    } else if (sala.fase === "lobby" && !sala.partidaParada) {
+      this.#tirarDaLista(sala, jogador);
+    } else if (sala.fase === "lobby" || sala.fase === "fim" || jogador.situacao === "aguardando") {
+      jogador.situacao = "fora";
+      jogador.motivoFora = "saiu";
+      sala.filaVaga = sala.filaVaga.filter((id) => id !== jogador.id);
+    } else {
+      jogador.situacao = "pendente";
+      jogador.motivoFora = "saiu";
+      this.#esperarPor(sala, jogador);
+    }
+
+    // Ninguém mais na sala: ela é encerrada, como quando o anfitrião sozinho vai para outra sala.
+    if (this.#vazia(sala)) this.encerrar(sala);
+    else this.#mudouPresenca(sala);
+    return { ok: true };
+  }
+
+  /**
+   * O anfitrião remove um jogador tocando no boneco dele (FR-012), nunca a si mesmo. O removido
+   * fica fora, com os pontos, e pode voltar pelo link (FR-013). Não gera a pergunta de esperar.
+   */
+  remover(canal: Canal, dados: unknown): Pedidos["remover"][1] {
+    const contexto = this.exigir(canal, { anfitriao: true });
+    if (typeof contexto === "string") return falha(contexto);
+    const { sala } = contexto;
+    const id = ehObjeto(dados) ? dados.id : undefined;
+    const alvo = sala.jogadores.find((j) => j.id === id);
+    if (!alvo || alvo.token === sala.anfitriaoToken) return falha("pedidoInvalido");
+
+    this.tocar(sala);
+    this.#soltarConexoes(sala, alvo.token, "removido");
+    this.#cancelarQueda(sala, alvo.token);
+    this.#cancelarPedidosPara(sala, alvo.id, "O anfitrião removeu esse jogador.");
+    if (sala.fase === "lobby" && !sala.partidaParada) {
+      this.#tirarDaLista(sala, alvo);
+    } else {
+      alvo.situacao = "fora";
+      alvo.motivoFora = "removido";
+      sala.filaVaga = sala.filaVaga.filter((outro) => outro !== alvo.id);
+      sala.pendentes.delete(alvo.id);
+    }
+    this.#depoisDeFicarFora(sala);
+    return { ok: true };
+  }
+
   /* ---------- Pedidos da rodada (US1) ---------- */
   // Estados e transições: data-model.md, seção "Estados da sala".
 
+  /**
+   * Começa a partida. No lobby da partida parada, retoma: os pontos ficam e a partida segue na
+   * rodada seguinte, até completar as rodadas escolhidas (FR-018). Contam só os jogadores na mesa.
+   */
   comecar(canal: Canal, _dados: unknown): Pedidos["comecar"][1] {
     const contexto = this.exigir(canal, { anfitriao: true, fases: ["lobby"] });
     if (typeof contexto === "string") return falha(contexto);
     const { sala } = contexto;
-    const total = sala.jogadores.length;
+    const total = naMesa(sala.jogadores).length;
     if (total < MIN_JOGADORES || total > MAX_JOGADORES) return falha("poucosJogadores");
 
-    for (const j of sala.jogadores) Object.assign(j, { pontos: 0, vezesTrouxa: 0, votosCertos: 0 });
-    sala.perguntasDaPartida = []; // sorteadas uma por rodada, ao abrir cada uma
-    sala.numeroRodada = 1;
+    const parada = sala.partidaParada;
+    if (parada) {
+      sala.partidaParada = null;
+      sala.numeroRodada = parada.rodadasJogadas + 1;
+    } else {
+      for (const j of sala.jogadores) Object.assign(j, { pontos: 0, vezesTrouxa: 0, votosCertos: 0 });
+      sala.perguntasDaPartida = []; // sorteadas uma por rodada, ao abrir cada uma
+      sala.numeroRodada = 1;
+    }
     this.tocar(sala);
     this.#abrirRodada(sala);
+    return { ok: true };
+  }
+
+  /** No lobby da partida parada, o anfitrião desiste e vai ao pódio com os pontos até ali (FR-018a). */
+  encerrarPartida(canal: Canal, _dados: unknown): Pedidos["encerrarPartida"][1] {
+    const contexto = this.exigir(canal, { anfitriao: true, fases: ["lobby"] });
+    if (typeof contexto === "string") return falha(contexto);
+    const { sala } = contexto;
+    if (!sala.partidaParada) return falha("foraDeFase");
+    sala.partidaParada = null;
+    sala.fase = "fim";
+    this.tocar(sala);
+    this.transmitir(sala);
     return { ok: true };
   }
 
@@ -593,8 +901,7 @@ export class Salas {
       jogador.motivoFora ??= "dispensado"; // quem saiu de propósito continua "saiu"
     }
     sala.pendentes.clear();
-    this.#despausar(sala);
-    this.transmitir(sala);
+    this.#depoisDeFicarFora(sala);
     return { ok: true };
   }
 
@@ -643,21 +950,126 @@ export class Salas {
 
   /**
    * Fim da partida: volta todos ao lobby da mesma sala, com pontos e prêmios zerados (FR-029).
+   * Quem está fora sai da lista; atrasados e quem aguarda vaga viram jogadores (FR-021, FR-022a).
    * As perguntas usadas continuam marcadas, para a próxima partida trazer outras (FR-009a).
    */
   jogarDeNovo(canal: Canal, _dados: unknown): Pedidos["jogarDeNovo"][1] {
     const contexto = this.exigir(canal, { anfitriao: true, fases: ["fim"] });
     if (typeof contexto === "string") return falha(contexto);
     const { sala } = contexto;
+    const foram = sala.jogadores.filter(
+      (j) => j.situacao === "fora" || (j.situacao === "aguardando" && !this.#temConexao(sala, j.token)),
+    );
+    for (const jogador of foram) this.#tirarDaLista(sala, jogador);
     for (const j of sala.jogadores) Object.assign(j, { pontos: 0, vezesTrouxa: 0, votosCertos: 0 });
     sala.fase = "lobby";
     sala.rodada = null;
     sala.numeroRodada = 0;
     sala.perguntasDaPartida = [];
     sala.encerramentoChute = null;
+    sala.partidaParada = null;
+    sala.pendentes.clear();
+    sala.pausa = null;
+    this.#atrasadosViramJogadores(sala);
+    this.tocar(sala);
+    this.#mudouPresenca(sala);
+    return { ok: true };
+  }
+
+  /* ---------- Voltar por outro aparelho (parte 2, US5) ---------- */
+
+  /**
+   * O que um aparelho sem lugar na sala pode saber antes de entrar (FR-023): se a partida está em
+   * andamento, se está cheia e quem está ausente, só com apelido e boneco, que todos na sala já veem.
+   */
+  consultarSala(_canal: Canal, dados: unknown): Pedidos["consultarSala"][1] {
+    const sala = ehObjeto(dados) && typeof dados.codigo === "string" ? this.buscar(dados.codigo) : undefined;
+    if (!sala) return falha("salaInexistente");
+    return {
+      ok: true,
+      emAndamento: sala.fase !== "lobby",
+      cheia: !cabeMais(sala.jogadores, sala.espectadores),
+      ausentes: sala.jogadores.filter(ausente).map(({ id, apelido, boneco }) => ({ id, apelido, boneco })),
+    };
+  }
+
+  /** Tocar no boneco de um ausente pede ao anfitrião para voltar no lugar dele (FR-024). */
+  pedirVolta(canal: Canal, dados: unknown): Pedidos["pedirVolta"][1] {
+    if (!ehObjeto(dados) || typeof dados.codigo !== "string" || typeof dados.id !== "number") {
+      return falha("pedidoInvalido");
+    }
+    const sala = this.buscar(dados.codigo);
+    if (!sala) return falha("salaInexistente");
+    const meu = this.exigir(canal);
+    if (typeof meu !== "string" && meu.sala === sala) return falha("pedidoInvalido"); // já tem lugar aqui
+    const alvo = sala.jogadores.find((j) => j.id === dados.id);
+    if (!alvo) return falha("pedidoInvalido");
+    if (!ausente(alvo)) return falha("jogadorPresente");
+
+    // Um pedido por aparelho: tocar em outro boneco troca o pedido.
+    sala.pedidosVolta = sala.pedidosVolta.filter((p) => p.canal.id !== canal.id);
+    const pedido = sala.proximoPedido++;
+    sala.pedidosVolta.push({ pedido, id: alvo.id, canal });
     this.tocar(sala);
     this.transmitir(sala);
+    return { ok: true, pedido };
+  }
+
+  /**
+   * O anfitrião aprova ou recusa. Aprovado, o jogador ganha um token novo, que vai só para a
+   * conexão que pediu; o antigo deixa de valer (research.md §6), e quem tentar com ele recebe
+   * `lugarAssumido`.
+   */
+  responderVolta(canal: Canal, dados: unknown): Pedidos["responderVolta"][1] {
+    const contexto = this.exigir(canal, { anfitriao: true });
+    if (typeof contexto === "string") return falha(contexto);
+    if (!ehObjeto(dados) || typeof dados.pedido !== "number" || !ehBooleano(dados.aprovar)) {
+      return falha("pedidoInvalido");
+    }
+    const { sala } = contexto;
+    const pedido = sala.pedidosVolta.find((p) => p.pedido === dados.pedido);
+    if (!pedido) return falha("pedidoEncerrado");
+    sala.pedidosVolta = sala.pedidosVolta.filter((p) => p !== pedido);
+    this.tocar(sala);
+
+    const alvo = sala.jogadores.find((j) => j.id === pedido.id);
+    if (!dados.aprovar || !alvo || !ausente(alvo)) {
+      const motivo = dados.aprovar ? ERROS.jogadorPresente : "O anfitrião recusou o pedido.";
+      pedido.canal.emit("voltaRecusada", { motivo });
+      this.transmitir(sala);
+      return dados.aprovar ? falha("pedidoEncerrado") : { ok: true };
+    }
+
+    const antigo = alvo.token;
+    this.#soltarConexoes(sala, antigo, null);
+    this.#cancelarQueda(sala, antigo);
+    sala.tokensAssumidos.add(antigo);
+    const novo = gerarToken();
+    alvo.token = novo;
+    if (sala.anfitriaoToken === antigo) sala.anfitriaoToken = novo;
+
+    this.#liberarLugarAnterior(pedido.canal);
+    pedido.canal.emit("voltaAprovada", { codigo: sala.codigo, token: novo });
+    this.ligar(pedido.canal, sala, novo);
+    this.#mudouPresenca(sala);
     return { ok: true };
+  }
+
+  /** Recusa os pedidos de volta para este jogador, com o motivo. */
+  #cancelarPedidosPara(sala: Sala, id: number, motivo: string): void {
+    for (const pedido of sala.pedidosVolta) {
+      if (pedido.id === id) pedido.canal.emit("voltaRecusada", { motivo });
+    }
+    sala.pedidosVolta = sala.pedidosVolta.filter((p) => p.id !== id);
+  }
+
+  /** A conexão que pediu para voltar caiu: o pedido some da tela do anfitrião. */
+  #cancelarPedidosDoCanal(canal: Canal): void {
+    for (const sala of this.salas.values()) {
+      const antes = sala.pedidosVolta.length;
+      sala.pedidosVolta = sala.pedidosVolta.filter((p) => p.canal.id !== canal.id);
+      if (sala.pedidosVolta.length !== antes) this.transmitir(sala);
+    }
   }
 
   /* ---------- Passagem de fase ---------- */
@@ -748,25 +1160,24 @@ export class Salas {
 
   /**
    * Antes de criar ou entrar numa sala, solta o lugar que esta conexão já ocupava.
-   * No lobby, o jogador antigo sai da sala. Com a partida em andamento o lugar fica:
-   * quem cuida disso é a feature "Entradas e saídas".
+   * No lobby sem partida, o jogador antigo sai da lista; um espectador sai sempre. Com a partida
+   * em andamento o lugar do jogador fica, como numa queda: ele pode voltar pelo link.
    */
   #liberarLugarAnterior(canal: Canal): void {
+    this.#cancelarPedidosDoCanal(canal); // pediu para voltar e desistiu: entrou como novo
     const anterior = this.exigir(canal);
     if (typeof anterior === "string") return;
     this.desligar(canal);
-    const { sala, jogador, anfitriao } = anterior;
-    if (sala.fase !== "lobby") return;
-    if (jogador) sala.jogadores = sala.jogadores.filter((j) => j !== jogador);
-    if (anfitriao) {
-      // O anfitrião foi para outra sala: o comando passa para quem entrou primeiro.
-      // Sem ninguém na sala, ela é encerrada.
-      const proximo = sala.jogadores[0];
-      if (!proximo) return this.encerrar(sala);
-      sala.anfitriaoToken = proximo.token;
-      sala.config.anfitriaoJoga = true;
+    const { sala, jogador, token } = anterior;
+    if (!jogador) {
+      sala.espectadores = sala.espectadores.filter((e) => e.token !== token);
+      if (token === sala.anfitriaoToken) sala.config.anfitriaoJoga = true; // foi embora: o comando passa
+    } else if (sala.fase === "lobby" && !sala.partidaParada) {
+      this.#tirarDaLista(sala, jogador);
     }
-    this.transmitir(sala);
+    // Sem ninguém na sala, ela é encerrada.
+    if (this.#vazia(sala)) return this.encerrar(sala);
+    this.#mudouPresenca(sala);
   }
 
   #adicionarJogador(sala: Sala, token: string, apelido: string, boneco: Boneco): Jogador {
@@ -785,6 +1196,14 @@ export class Salas {
     sala.jogadores.push(jogador);
     return jogador;
   }
+}
+
+/** Fases com uma rodada em andamento: é nelas que valem a pausa e a regra dos 4. */
+const EM_JOGO: readonly Fase[] = ["chute", "votacao", "revelacao", "trouxa", "placar"];
+
+/** Ausente: sem conexão (caiu ou pendente) ou fora. Quem aguarda vaga está assistindo. */
+function ausente(jogador: Jogador): boolean {
+  return jogador.situacao === "caiu" || jogador.situacao === "pendente" || jogador.situacao === "fora";
 }
 
 /* ---------- Conferência dos dados que chegam da rede ---------- */
@@ -818,6 +1237,12 @@ function lerApelido(valor: unknown): string | null {
   if (tamanho < 1 || tamanho > MAX_APELIDO) return null;
   if (/[\p{Cc}\p{Cf}]/u.test(apelido)) return null; // caracteres invisíveis ou de controle
   return apelido;
+}
+
+/** Código e token de um aparelho (retomar e voltar). */
+function lerSessao(valor: unknown): { codigo: string; token: string } | null {
+  if (!ehObjeto(valor) || typeof valor.codigo !== "string" || typeof valor.token !== "string") return null;
+  return { codigo: valor.codigo, token: valor.token };
 }
 
 function lerBoneco(valor: unknown): Boneco | null {

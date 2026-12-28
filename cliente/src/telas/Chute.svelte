@@ -85,7 +85,7 @@
     {#if aviso}<p class="erro" role="status">{aviso}</p>{/if}
   </div>
 
-  <Mesa jogadores={foto.jogadores} quemChutou={foto.quemChutou} voceId={foto.voce.id} {tenso} {acabou} />
+  <Mesa jogadores={foto.jogadores} quemChutou={foto.quemChutou} voceId={foto.voce.id} {tenso} {acabou} podeRemover={foto.voce.anfitriao} />
 </section>
 
 <style>

@@ -1,13 +1,18 @@
 <!--
   Primeira tela: criar uma sala ou entrar numa.
   Se o endereço tiver ?sala=ABCD (link da sala), já abre em "entrar" com o código preenchido.
+  Parte 2:
+  - Quem saiu ou foi removido vê "Voltar para a sala como (apelido)" (FR-013).
+  - Num aparelho sem sessão, com gente ausente na sala, aparece "Já estava jogando?": tocar no
+    boneco pede ao anfitrião para voltar por este aparelho (FR-023, FR-024).
 -->
 <script lang="ts">
-  import type { Boneco, Criterio, Rodadas } from "../../../compartilhado/mensagens.ts";
+  import type { Boneco, Criterio, InfoSala, Rodadas } from "../../../compartilhado/mensagens.ts";
   import { ERROS } from "../../../compartilhado/mensagens.ts";
+  import BonecoFigura from "../componentes/Boneco.svelte";
   import EscolhaBoneco from "../componentes/EscolhaBoneco.svelte";
   import Opcoes from "../componentes/Opcoes.svelte";
-  import { enviarSemDesistir, guardarSessao } from "../conexao.svelte.ts";
+  import { enviar, enviarSemDesistir, esquecerSessao, guardarSessao, jogo, lerSessao } from "../conexao.svelte.ts";
 
   // Código vindo do link da sala, se houver.
   const codigoDoLink = (new URLSearchParams(location.search).get("sala") ?? "").trim().toUpperCase();
@@ -41,7 +46,7 @@
   // Com o link da sala, o código vem pronto. Se a sala não existir mais (ou já começou),
   // o campo do código volta a aparecer para a pessoa tentar outro.
   let codigoFixo = $state(codigoDoLink !== "");
-  const ERROS_DA_SALA: string[] = [ERROS.salaInexistente, ERROS.partidaEmAndamento, ERROS.salaCheia];
+  const ERROS_DA_SALA: string[] = [ERROS.salaInexistente, ERROS.salaCheia];
 
   function esquecerLink() {
     codigoFixo = false;
@@ -54,7 +59,7 @@
       config: { categoria: "gerais", rodadas, criterio, anfitriaoJoga },
       ...(anfitriaoJoga ? { apelido, boneco } : {}),
     });
-    if (resposta.ok) guardarSessao({ codigo: resposta.codigo, token: resposta.token });
+    if (resposta.ok) guardarSessao({ codigo: resposta.codigo, token: resposta.token }, anfitriaoJoga ? apelido.trim() : null);
     else erro = resposta.erro;
     // Deu certo: o servidor manda a foto do lobby e o App troca de tela sozinho.
   }
@@ -62,7 +67,7 @@
   async function entrar(evento: SubmitEvent) {
     evento.preventDefault();
     const resposta = await pedir("entrarSala", { codigo, apelido, boneco });
-    if (resposta.ok) guardarSessao({ codigo: resposta.codigo, token: resposta.token });
+    if (resposta.ok) guardarSessao({ codigo: resposta.codigo, token: resposta.token }, apelido.trim());
     else {
       erro = resposta.erro;
       if (ERROS_DA_SALA.includes(resposta.erro)) esquecerLink();
@@ -75,10 +80,84 @@
     codigo = "";
     esquecerLink();
   }
+
+  /* ---------- Voltar para a sala (parte 2) ---------- */
+
+  // Sessão de quem saiu: vale para a sala do link ou, sem link, para a última sala.
+  let saida = $state(lerSessao());
+  const podeVoltar = $derived(!!saida?.saiu && (!codigoDoLink || saida.codigo === codigoDoLink));
+
+  async function voltarParaSala() {
+    if (!saida) return;
+    enviando = true;
+    erro = "";
+    const resposta = await enviar("voltar", { codigo: saida.codigo, token: saida.token });
+    enviando = false;
+    if (resposta.ok) {
+      guardarSessao(saida, saida.apelido); // desliga a marca: a foto da sala chega em seguida
+      jogo.aviso = "";
+      return;
+    }
+    // Sem lugar para voltar (lobby sem partida, sala apagada, lugar assumido): entra de novo.
+    const sala = saida.codigo;
+    esquecerSessao();
+    saida = null;
+    if (resposta.erro === ERROS.semSala) {
+      codigo = sala;
+      modo = "entrar";
+    } else {
+      erro = resposta.erro;
+    }
+  }
+
+  /* ---------- Já estava jogando? (parte 2, US5) ---------- */
+
+  let info: InfoSala | null = $state(null);
+  let pedindo = $state(false); // esperando o anfitrião aprovar
+
+  // Link de uma sala onde este aparelho não tem lugar: pergunta quem está ausente.
+  $effect(() => {
+    if (!codigoDoLink || (saida && saida.codigo === codigoDoLink)) return;
+    void enviar("consultarSala", { codigo: codigoDoLink }).then((resposta) => {
+      if (resposta.ok) info = resposta;
+    });
+  });
+
+  async function pedirVolta(id: number) {
+    erro = "";
+    const resposta = await enviar("pedirVolta", { codigo: codigoDoLink, id });
+    if (resposta.ok) pedindo = true;
+    else erro = resposta.erro;
+  }
+
+  // O anfitrião recusou (ou o pedido deixou de valer): volta ao formulário com o motivo.
+  $effect(() => {
+    if (!jogo.voltaRecusada) return;
+    erro = jogo.voltaRecusada;
+    jogo.voltaRecusada = "";
+    pedindo = false;
+    void enviar("consultarSala", { codigo: codigoDoLink }).then((resposta) => {
+      info = resposta.ok ? resposta : null;
+    });
+  });
 </script>
 
 <section class="tela">
-  {#if modo === "escolher"}
+  {#if jogo.aviso}
+    <p class="caixa rosa destaque" role="status">{jogo.aviso}</p>
+  {/if}
+
+  {#if podeVoltar && saida}
+    <button class="botao verde" type="button" disabled={enviando} onclick={voltarParaSala}>
+      VOLTAR PARA A SALA{saida.apelido ? ` COMO ${saida.apelido.toUpperCase()}` : ` ${saida.codigo}`}
+    </button>
+  {/if}
+
+  {#if pedindo}
+    <p class="caixa destaque" role="status">Esperando o anfitrião aprovar...</p>
+    <button class="botao menor" type="button" onclick={() => (pedindo = false)}>Entrar como novo</button>
+
+  {:else if modo === "escolher"}
     <p class="caixa destaque">Quem chutar mais longe da resposta certa é o trouxa!</p>
     <button class="botao" type="button" onclick={() => (modo = "criar")}>CRIAR SALA</button>
     <button class="botao amarela" type="button" onclick={() => (modo = "entrar")}>ENTRAR NUMA SALA</button>
@@ -118,6 +197,28 @@
   {:else}
     <form class="tela" onsubmit={entrar}>
       <h2>Entrar na sala</h2>
+
+      {#if codigoFixo && info && info.ausentes.length > 0}
+        <div class="caixa amarela">
+          <p class="destaque">Já estava jogando?</p>
+          <p>Toque no seu boneco para voltar por este aparelho.</p>
+          <ul class="grade">
+            {#each info.ausentes as ausente (ausente.id)}
+              <li>
+                <button type="button" onclick={() => pedirVolta(ausente.id)}>
+                  <BonecoFigura tipo={ausente.boneco} cor="cinza" expressao="seria" />
+                  <span class="nome">{ausente.apelido}</span>
+                </button>
+              </li>
+            {/each}
+          </ul>
+        </div>
+        <p class="destaque">Ou entre como novo:</p>
+      {/if}
+
+      {#if codigoFixo && info?.emAndamento}
+        <p class="aviso">A partida já começou: você assiste e joga na próxima.</p>
+      {/if}
 
       {#if codigoFixo}
         <p class="caixa destaque">Sala {codigo}</p>

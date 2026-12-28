@@ -197,7 +197,8 @@ describe("entrar na sala", () => {
     expect(salas.buscar(codigo)!.jogadores.map((j) => j.apelido)).toEqual(["Ana", "BIA"]);
   });
 
-  it("anfitrião que cria outra sala passa o comando para quem entrou primeiro (revisão)", () => {
+  it("anfitrião que cria outra sala passa o comando a um dos que ficaram, sorteado (parte 2, FR-014)", () => {
+    salas = new Salas({ agora: () => agora, aleatorio: () => 0 });
     const { canal: anfitriao, codigo } = criarComAnfitriao();
     const { canal: bia } = entrar(codigo, "Bia");
     entrar(codigo, "Caio");
@@ -239,10 +240,11 @@ describe("entrar na sala", () => {
     expect(salas.buscar(criada.codigo)!.jogadores).toHaveLength(16);
   });
 
-  it("recusa entrada com a partida em andamento", () => {
+  it("com a partida em andamento, entra como espectador atrasado (parte 2, FR-020)", () => {
     const { codigo } = criarComAnfitriao();
-    salas.buscar(codigo)!.fase = "chute";
-    expect(entrar(codigo, "Atrasado").resposta).toEqual({ ok: false, erro: ERROS.partidaEmAndamento });
+    salas.buscar(codigo)!.fase = "fim";
+    expect(entrar(codigo, "Atrasado").resposta.ok).toBe(true);
+    expect(salas.buscar(codigo)!.espectadores.map((e) => [e.apelido, e.atrasado])).toEqual([["Atrasado", true]]);
   });
 });
 

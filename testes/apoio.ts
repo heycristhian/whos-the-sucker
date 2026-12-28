@@ -147,6 +147,27 @@ export function religar(mesa: Mesa, i: number) {
   return resposta;
 }
 
+/** O jogador `i` toca em "Sair" e confirma (parte 2). */
+export function sair(mesa: Mesa, i: number) {
+  return mesa.salas.sair(mesa.jogadores[i]!, {});
+}
+
+/** O anfitrião toca no boneco do jogador `id` e confirma a remoção (parte 2). */
+export function remover(mesa: Mesa, id: number) {
+  return mesa.salas.remover(mesa.anfitriao, { id });
+}
+
+/**
+ * Quem saiu ou foi removido toca em "Voltar para a sala" no mesmo aparelho: conexão nova que
+ * envia `voltar` com a sessão guardada (parte 2, FR-013).
+ */
+export function voltar(mesa: Mesa, i: number) {
+  const nova = novoCanalAtendido(mesa.salas);
+  const resposta = mesa.salas.voltar(nova, mesa.sessoes[i]!);
+  if (resposta.ok) mesa.jogadores[i] = nova;
+  return resposta;
+}
+
 /** O anfitrião toca em "seguir" na fase em que a sala está, como faz a tela. */
 export function avancar(mesa: Mesa) {
   const fase = mesa.salas.buscar(mesa.codigo)!.fase;
@@ -157,9 +178,14 @@ export function avancar(mesa: Mesa) {
  * Cria uma sala com `total` jogadores no lobby.
  * Se o anfitrião só assiste, ele não entra em `jogadores`.
  */
-export function montarMesa(total = 4, extra: Partial<Config> = {}, banco = bancoFalso()): Mesa {
+export function montarMesa(
+  total = 4,
+  extra: Partial<Config> = {},
+  banco = bancoFalso(),
+  aleatorio?: (n: number) => number,
+): Mesa {
   const relogio = new RelogioFalso();
-  const salas = new Salas({ agora: relogio.ler, agendar: relogio.agendar, banco });
+  const salas = new Salas({ agora: relogio.ler, agendar: relogio.agendar, banco, aleatorio });
   const config = configPadrao(extra);
   const anfitriao = novoCanalAtendido(salas);
   const criada = salas.criarSala(anfitriao, { config, apelido: "J1", boneco: "menina" });
