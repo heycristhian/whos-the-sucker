@@ -8,7 +8,7 @@
   import type { Foto } from "../../../compartilhado/mensagens.ts";
   import { enviar } from "../conexao.svelte.ts";
   import { nomeDe } from "../formato.ts";
-  import Boneco from "./Boneco.svelte";
+  import Avatar from "./Avatar.svelte";
 
   let { foto }: { foto: Foto } = $props();
 
@@ -33,7 +33,7 @@
     <div class="bonecos">
       {#each esperados as jogador (jogador.id)}
         <div class="coluna">
-          <Boneco tipo={jogador.boneco} cor="cinza" expressao="seria" apagado />
+          <Avatar jogador={jogador} cor="cinza" expressao="seria" apagado />
           <span class="nome">{jogador.apelido}</span>
         </div>
       {/each}

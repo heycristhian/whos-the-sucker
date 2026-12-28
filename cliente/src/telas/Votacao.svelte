@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import type { FotoVotacao } from "../../../compartilhado/mensagens.ts";
-  import Boneco from "../componentes/Boneco.svelte";
+  import Avatar from "../componentes/Avatar.svelte";
   import { enviar } from "../conexao.svelte.ts";
   import { jogadorDe, numero } from "../formato.ts";
 
@@ -62,7 +62,7 @@
         {#each outros as jogador (jogador.id)}
           <li>
             <button type="button" aria-pressed={escolhido === jogador.id} onclick={() => (escolhido = jogador.id)}>
-              <Boneco tipo={jogador.boneco} />
+              <Avatar jogador={jogador} />
               <span class="nome">{jogador.apelido}</span>
             </button>
           </li>
@@ -83,7 +83,7 @@
     <ul class="faltam" aria-label="Quem ainda não votou">
       {#each faltam as jogador (jogador.id)}
         <li>
-          <Boneco tipo={jogador.boneco} cor="cinza" expressao="seria" tamanho={42} />
+          <Avatar jogador={jogador} cor="cinza" expressao="seria" tamanho={42} />
           <span class="nome">{jogador.id === foto.voce.id ? "Você" : jogador.apelido}</span>
         </li>
       {/each}

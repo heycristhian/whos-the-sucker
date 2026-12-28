@@ -13,6 +13,7 @@ import type {
   ServidorParaCliente,
   Sessao,
 } from "../../compartilhado/mensagens.ts";
+import { receberFoto, trocarDeSala } from "./fotos.svelte.ts";
 
 const SEM_RESPOSTA = "Sem resposta do servidor. Confira a conexão e tente de novo.";
 const CHAVE_SESSAO = "quem-e-o-trouxa:sessao";
@@ -26,6 +27,7 @@ export const jogo = $state({
   retomando: false, // reconectou e ainda está pedindo o lugar de volta
   aviso: "", // recado para a tela de início: removido, lugar assumido em outro aparelho
   voltaRecusada: "", // motivo da recusa do pedido de volta por outro aparelho
+  avisoFoto: "", // a foto escolhida na entrada não foi (parte 5): o lobby avisa para tentar de novo
 });
 
 const socket: Socket<ServidorParaCliente, ClienteParaServidor> = io();
@@ -86,7 +88,23 @@ export function marcarSaida(): void {
 export async function sairDaSala(): Promise<void> {
   await enviar("sair", {});
   marcarSaida();
+  sairDaFoto();
+}
+
+/** O aparelho deixou a sala: some a foto do estado e as fotos dos jogadores (parte 5). */
+function sairDaFoto(): void {
   jogo.foto = null;
+  trocarDeSala(null);
+}
+
+/**
+ * Envia (ou remove, com null) a própria foto, já preparada (parte 5, contracts/mensagens.md).
+ * Devolve o erro em português, ou null se deu certo.
+ */
+export async function enviarFoto(foto: Blob | null): Promise<string | null> {
+  const imagem = foto ? await foto.arrayBuffer() : null;
+  const resposta = await enviar("definirFoto", { imagem });
+  return resposta.ok ? null : resposta.erro;
 }
 
 export function esquecerSessao(): void {
@@ -156,14 +174,14 @@ async function retomarLugar(): Promise<void> {
       // Saiu (ou foi removido) por outro caminho: guarda a marca, sem esquecer o lugar,
       // para a tela de início oferecer "Voltar para a sala".
       marcarSaida();
-      jogo.foto = null;
+      sairDaFoto();
       break;
     }
     if (resposta.erro !== SEM_RESPOSTA) {
       // A sala não existe mais ou o lugar não vale: volta ao início.
       if (resposta.erro === ERROS.lugarAssumido) jogo.aviso = resposta.erro;
       esquecerSessao();
-      jogo.foto = null;
+      sairDaFoto();
       break;
     }
     await new Promise((pronto) => setTimeout(pronto, Math.min(1000 * 2 ** vez, 10_000)));
@@ -182,6 +200,7 @@ socket.on("disconnect", () => {
 });
 
 socket.on("estado", (foto) => {
+  trocarDeSala(foto.codigo); // outra sala: as fotos da anterior saem antes de chegarem as novas
   jogo.foto = foto;
   jogo.salaEncerrada = false;
   jogo.aviso = "";
@@ -198,7 +217,7 @@ function lembrarApelido(foto: Foto): void {
 // O anfitrião removeu este aparelho, ou a pessoa saiu por outra aba do mesmo navegador.
 socket.on("removido", ({ motivo }) => {
   marcarSaida();
-  jogo.foto = null;
+  sairDaFoto();
   if (motivo === "removido") jogo.aviso = "Você foi removido da sala.";
 });
 
@@ -214,6 +233,9 @@ socket.on("voltaRecusada", ({ motivo }) => {
 
 socket.on("salaEncerrada", () => {
   esquecerSessao();
-  jogo.foto = null;
+  sairDaFoto();
   jogo.salaEncerrada = true;
 });
+
+// Foto de um jogador da sala (parte 5): chega uma vez, à parte do estado.
+socket.on("fotoJogador", ({ id, versao, imagem }) => receberFoto(id, versao, imagem));

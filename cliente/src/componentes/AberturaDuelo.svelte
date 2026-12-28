@@ -8,7 +8,7 @@
   import { onDestroy } from "svelte";
   import type { JogadorVisivel } from "../../../compartilhado/mensagens.ts";
   import { tocarEfeito } from "../som.svelte.ts";
-  import Boneco from "./Boneco.svelte";
+  import Avatar from "./Avatar.svelte";
 
   interface Props {
     lugar: number;
@@ -37,7 +37,7 @@
     {#each duelistas as duelista, i (duelista.id)}
       {#if i > 0}<span class="versus">VS</span>{/if}
       <div class="lutador" class:direita={i % 2 === 1}>
-        <Boneco tipo={duelista.boneco} cor="laranja" expressao="seria" tamanho={duelistas.length > 3 ? 64 : 90} />
+        <Avatar jogador={duelista} cor="laranja" expressao="seria" tamanho={duelistas.length > 3 ? 64 : 90} />
         <span class="nome">{duelista.id === voceId ? "Você" : duelista.apelido}</span>
       </div>
     {/each}

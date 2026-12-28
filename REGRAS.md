@@ -8,9 +8,12 @@ Memória das decisões antes de começar o Spec Kit.
 - Todos no mesmo lugar ou online.
 - De 4 a 16 jogadores. O anfitrião espectador não conta no limite.
 - Entrada por código de 4 letras ou link, só com apelido, sem cadastro.
-- O link da sala já leva o código: quem abre por ele só escolhe apelido e boneco.
+- O link da sala já leva o código: quem abre por ele só escolhe apelido e personagem.
 - Apelido com até 8 letras, sem repetir na sala.
-- Ao entrar, cada jogador escolhe o boneco (menino ou menina).
+- Ao entrar, cada jogador escolhe um personagem numa grade de até 16: menina, menino e sátiras de personagens conhecidos, com nome e desenho próprios. Dois jogadores podem escolher o mesmo.
+- Foto opcional: ao entrar, dá para tirar uma foto na hora ou escolher uma da galeria. A foto é preparada no próprio aparelho (quadrada, em pé, pequena) e aparece no lugar do personagem em todas as telas, numa moldura redonda com a cor da situação, suor e fuligem. Se a foto não der certo, a pessoa entra com o personagem e pode tentar de novo no lobby.
+- Só o dono troca ou remove a própria foto, e só no lobby. O anfitrião não mexe na foto de ninguém. Sem foto, volta o personagem escolhido.
+- Privacidade da foto: fica só na memória do servidor, é vista só por quem está na mesma sala e some quando a pessoa sai de vez, é removida ou a sala acaba. Nunca é gravada em disco. Quem cai e volta continua com a mesma foto.
 - No lobby, todos veem quem já entrou.
 - Uma sala sem nenhuma atividade por 1 hora é apagada. Depois disso o código e o link levam à mensagem de sala inexistente, e o código pode ser usado por outra sala.
 - Quem abre um link de sala que não existe mais (ou cheia) vê o motivo e pode digitar outro código.

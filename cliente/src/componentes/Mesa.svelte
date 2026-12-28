@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import type { JogadorVisivel } from "../../../compartilhado/mensagens.ts";
-  import Boneco from "./Boneco.svelte";
+  import Avatar from "./Avatar.svelte";
   import Remover from "./Remover.svelte";
 
   interface Props {
@@ -64,8 +64,8 @@
       aria-label="{jogador.id === voceId ? 'Você' : jogador.apelido}: {ausente(jogador) ? 'sem sinal' : agora.texto}{removivel ? ' (tocar para remover)' : ''}"
       onclick={removivel ? () => (removendo = jogador) : undefined}
     >
-      <Boneco
-        tipo={jogador.boneco}
+      <Avatar
+        jogador={jogador}
         cor={agora.cor}
         expressao={agora.expressao}
         suando={agora.suando && !ausente(jogador)}

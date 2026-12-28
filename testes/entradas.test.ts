@@ -797,7 +797,7 @@ function pedirVolta(mesa: Mesa, id: number) {
 }
 
 describe("US5: pedido de volta (T042)", () => {
-  it("consultarSala lista só apelido e boneco de quem não está conectado", () => {
+  it("consultarSala lista só apelido, boneco e foto de quem não está conectado", () => {
     const mesa = montarMesa(5);
     mesa.salas.comecar(mesa.anfitriao, {});
     mesa.jogadores[3]!.derrubar();
@@ -808,8 +808,8 @@ describe("US5: pedido de volta (T042)", () => {
       emAndamento: true,
       cheia: false,
       ausentes: [
-        { id: 4, apelido: "J4", boneco: "menino" },
-        { id: 5, apelido: "J5", boneco: "menino" },
+        { id: 4, apelido: "J4", boneco: "menino", foto: null },
+        { id: 5, apelido: "J5", boneco: "menino", foto: null },
       ],
     });
     expect(mesa.salas.consultarSala(novoCanalAtendido(mesa.salas), { codigo: "ZZZZ" })).toEqual({ ok: false, erro: ERROS.salaInexistente });

@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import type { FotoPlacar } from "../../../compartilhado/mensagens.ts";
-  import Boneco from "../componentes/Boneco.svelte";
+  import Avatar from "../componentes/Avatar.svelte";
   import { enviar } from "../conexao.svelte.ts";
   import { jogadorDe, nomeDe, numero } from "../formato.ts";
 
@@ -35,7 +35,7 @@
       {@const jogador = jogadorDe(foto, linha.id)}
       <li class:eu={linha.id === foto.voce.id}>
         <span>{linha.posicao}º</span>
-        <Boneco tipo={jogador.boneco} tamanho={42} />
+        <Avatar jogador={jogador} tamanho={42} />
         <span>
           {nomeDe(foto, linha.id)}
           <small>{detalhe(linha)}</small>

@@ -6,7 +6,7 @@
 <script lang="ts">
   import { onDestroy, untrack } from "svelte";
   import type { FotoRevelacao, FotoTrouxa } from "../../../compartilhado/mensagens.ts";
-  import Boneco from "../componentes/Boneco.svelte";
+  import Avatar from "../componentes/Avatar.svelte";
   import CenaTrouxa from "../componentes/CenaTrouxa.svelte";
   import { enviar } from "../conexao.svelte.ts";
   import { comUnidade, jogadorDe, nomeDe } from "../formato.ts";
@@ -100,7 +100,7 @@
             {#each trouxas as trouxa (trouxa.id)}
               {@const quem = jogadorDe(foto, trouxa.id)}
               <div class="trouxa">
-                <Boneco tipo={quem.boneco} cor="laranja" expressao="susto" suando tamanho={100} />
+                <Avatar jogador={quem} cor="laranja" expressao="susto" suando tamanho={100} />
                 <span class="nome">{nomeDe(foto, trouxa.id)}</span>
                 <p>chutou {comUnidade(trouxa.chute, foto.pergunta)}</p>
                 {#if trouxa.votantes.length}
@@ -110,7 +110,7 @@
                   <ul class="votantes">
                     {#each trouxa.votantes as id (id)}
                       <li>
-                        <Boneco tipo={jogadorDe(foto, id).boneco} tamanho={40} />
+                        <Avatar jogador={jogadorDe(foto, id)} tamanho={40} />
                         <span class="nome">{nomeDe(foto, id)}</span>
                       </li>
                     {/each}
