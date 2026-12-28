@@ -4,6 +4,7 @@
   partida em andamento e quem voltou com a sala cheia.
 -->
 <script lang="ts">
+  import BotaoSom from "./componentes/BotaoSom.svelte";
   import Confirmar from "./componentes/Confirmar.svelte";
   import Pausa from "./componentes/Pausa.svelte";
   import PedidoVolta from "./componentes/PedidoVolta.svelte";
@@ -11,6 +12,12 @@
   import Espectador from "./telas/Espectador.svelte";
   import Fase from "./telas/Fase.svelte";
   import Inicio from "./telas/Inicio.svelte";
+  import { tocarTrilha } from "./som.svelte.ts";
+  import { trilhaDaFoto } from "./trilha.ts";
+
+  // A música acompanha a foto (parte 4, contracts/som.md): roda a cada foto nova e a cada mudança
+  // de conexão. O instante de agora é quando a foto chegou, para o tempo do chute bater com a tela.
+  $effect(() => tocarTrilha(trilhaDaFoto(jogo.foto, jogo.conectado, performance.now())));
 
   function voltarAoInicio() {
     jogo.salaEncerrada = false;
@@ -37,6 +44,7 @@
     {#if !jogo.conectado || jogo.retomando}
       <span class="pilula" role="status">Conectando...</span>
     {/if}
+    <BotaoSom />
     {#if jogo.foto}
       <button class="pilula sair" type="button" onclick={() => (perguntandoSair = true)}>Sair</button>
     {/if}

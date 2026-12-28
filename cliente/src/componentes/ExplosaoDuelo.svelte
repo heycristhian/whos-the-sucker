@@ -6,9 +6,13 @@
 -->
 <script lang="ts">
   import type { JogadorVisivel } from "../../../compartilhado/mensagens.ts";
+  import { tocarEfeito } from "../som.svelte.ts";
   import Boneco from "./Boneco.svelte";
 
   let { perdeu, voceId }: { perdeu: JogadorVisivel; voceId: number | null } = $props();
+
+  // O BUM (parte 4, FR-018). A cena não é pulável, então o som não é cortado ao sair dela.
+  tocarEfeito("bum");
 
   // 16 estilhaços em volta, a distâncias diferentes.
   const estilhacos = Array.from({ length: 16 }, (_, i) => ({ angulo: i * 22.5, longe: 130 + (i % 3) * 50 }));

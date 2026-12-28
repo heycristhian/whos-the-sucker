@@ -5,7 +5,9 @@
   quando o servidor muda a etapa (research.md §8). Referência visual: prototipo/jogo.css.
 -->
 <script lang="ts">
+  import { onDestroy } from "svelte";
   import type { JogadorVisivel } from "../../../compartilhado/mensagens.ts";
+  import { tocarEfeito } from "../som.svelte.ts";
   import Boneco from "./Boneco.svelte";
 
   interface Props {
@@ -16,6 +18,9 @@
   }
 
   let { lugar, duelistas, voceId, aoPular }: Props = $props();
+
+  // O efeito vive com a cena: pular a abertura (a cena some) corta o som (parte 4, FR-014).
+  onDestroy(tocarEfeito("abertura"));
 </script>
 
 <div
