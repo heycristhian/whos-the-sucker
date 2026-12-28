@@ -1,0 +1,10 @@
+# Sobe o jogo na VPS: docker compose up -d --build
+# Ouve só em 127.0.0.1:3000; quem fala com a internet é o proxy reverso (Traefik).
+services:
+  jogo:
+    build: .
+    image: whos-the-sucker:local
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:3000:3000"
