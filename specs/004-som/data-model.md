@@ -25,11 +25,11 @@ silêncio (research.md §3); religar destrava de novo e toca a trilha atual.
 ```text
 Trilha =
   | { musica: "nenhuma" }
-  | { musica: "chute"; restanteMs: number; recebidaEm: number; congelada: boolean }
+  | { musica: "chute"; restanteMs: number; recebidaEm: number }  // chute congelado = nenhuma
   | { musica: "duelo" }                     // sem nenhum dado de tempo (research.md §6)
 ```
 
-`trilhaDaFoto(foto, conectado)` — regras, em ordem:
+`trilhaDaFoto(foto, conectado, recebidaEm)` — regras, em ordem:
 
 1. Sem foto, desconectado (`jogo.conectado` falso) ou `foto.pausa` não nula → `nenhuma`.
 2. `fase === "chute"`, sem `encerramento` e `restanteMs > 0` → `chute` com o `restanteMs` da foto.
