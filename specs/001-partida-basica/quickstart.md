@@ -26,10 +26,16 @@ Mudar um arquivo do servidor reinicia o processo e **apaga as salas abertas**.
 
 ## Jogar sozinho no computador
 
-Abra `http://localhost:3000` em 5 abas. Numa delas crie a sala como "Só assistir" ou jogando; nas
-outras, entre pelo link. Cada aba é um jogador.
+Cada jogador precisa de um **perfil ou navegador diferente**, não de uma aba: desde a parte 2, o
+jogo lembra o aparelho pelo navegador, então todas as abas do mesmo perfil são o mesmo jogador.
 
-Não use "duplicar aba": o navegador copia a identidade junto. Abra uma aba nova e cole o link.
+1. No Chrome, crie perfis extras (ícone do seu perfil, no alto à direita → "Adicionar"). Edge e
+   Firefox também servem como jogadores extras. Uma janela anônima vale como mais um.
+2. Abra `http://localhost:3000` num deles e crie a sala como "Só assistir" ou jogando.
+3. Nos outros, entre pelo link da sala.
+
+Para testar uma queda de sinal, feche a janela de um jogador e espere 15 segundos; para voltar,
+abra o link de novo no mesmo perfil.
 
 ## Jogar com celulares no mesmo Wi-Fi
 

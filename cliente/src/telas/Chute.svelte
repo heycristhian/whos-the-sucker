@@ -28,9 +28,11 @@
   const relogio = setInterval(() => (agora = performance.now()), 200);
   onDestroy(() => clearInterval(relogio));
 
-  const restanteMs = $derived(foto.encerramento ? base : Math.max(0, base - (agora - recebidaEm)));
+  // Parado no fim do chute e durante a pausa: mostra o que o servidor mandou.
+  const congelado = $derived(foto.encerramento !== null || foto.pausa !== null);
+  const restanteMs = $derived(congelado ? base : Math.max(0, base - (agora - recebidaEm)));
   const acabou = $derived(foto.encerramento === "tempo" || restanteMs === 0);
-  const tenso = $derived(!foto.encerramento && restanteMs > 0 && restanteMs <= 10_000);
+  const tenso = $derived(!congelado && restanteMs > 0 && restanteMs <= 10_000);
 
   /* ---------- Chute ---------- */
   let texto = $state("");
@@ -83,7 +85,7 @@
     {#if aviso}<p class="erro" role="status">{aviso}</p>{/if}
   </div>
 
-  <Mesa jogadores={foto.jogadores} quemChutou={foto.quemChutou} voceId={foto.voce.id} {tenso} {acabou} />
+  <Mesa jogadores={foto.jogadores} quemChutou={foto.quemChutou} voceId={foto.voce.id} {tenso} {acabou} podeRemover={foto.voce.anfitriao} />
 </section>
 
 <style>

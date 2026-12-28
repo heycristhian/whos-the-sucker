@@ -92,6 +92,10 @@ input:not([type="radio"]) {
 .botao:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--traco); }
 .botao.menor { font-size: 1rem; padding: 6px; background: var(--branco); }
 .botao.anfitriao { background: var(--branco); border-style: dashed; font: 700 1rem var(--texto); }
+/* Cor no botão: a classe de cor vence o rosa padrão do .botao. */
+.botao.amarela { background: var(--amarelo); }
+.botao.verde { background: var(--verde); }
+.botao.rosa { background: var(--rosa-claro); }
 
 /* ---------- Textos ---------- */
 .destaque { font-weight: 700; font-size: 1.1rem; }

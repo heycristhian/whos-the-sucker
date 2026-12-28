@@ -78,8 +78,9 @@ describe("criar sala", () => {
     const foto = canal.ultimaFoto() as FotoLobby;
     expect(codigo).toMatch(/^[A-HJ-NP-Z]{4}$/); // 4 letras, sem I e O
     expect(foto.fase).toBe("lobby");
-    expect(foto.voce).toEqual({ anfitriao: true, espectador: false, id: 1 });
-    expect(foto.jogadores).toEqual([{ id: 1, apelido: "Ana", boneco: "menina" }]);
+    expect(foto.voce).toEqual({ anfitriao: true, espectador: false, id: 1, atrasado: false, aguardando: false });
+    expect(foto.jogadores).toEqual([{ id: 1, apelido: "Ana", boneco: "menina", situacao: "conectado" }]);
+    expect(foto.anfitriaoId).toBe(1);
   });
 
   it("cria com o anfitrião só assistindo, sem ocupar vaga", () => {
@@ -87,7 +88,7 @@ describe("criar sala", () => {
     const resposta = salas.criarSala(canal, { config: config({ anfitriaoJoga: false }) });
     expect(resposta.ok).toBe(true);
     const foto = canal.ultimaFoto();
-    expect(foto.voce).toEqual({ anfitriao: true, espectador: true, id: null });
+    expect(foto.voce).toEqual({ anfitriao: true, espectador: true, id: null, atrasado: false, aguardando: false });
     expect(foto.jogadores).toEqual([]);
   });
 
@@ -134,7 +135,7 @@ describe("entrar na sala", () => {
     const { canal, resposta } = entrar(` ${codigo.toLowerCase()} `, "Bia");
     expect(resposta.ok).toBe(true);
     if (resposta.ok) expect(resposta.codigo).toBe(codigo);
-    expect(canal.ultimaFoto().voce).toEqual({ anfitriao: false, espectador: false, id: 2 });
+    expect(canal.ultimaFoto().voce).toEqual({ anfitriao: false, espectador: false, id: 2, atrasado: false, aguardando: false });
     // Todo mundo recebe a foto atualizada (US2, cenário 5).
     expect(anfitriao.ultimaFoto().jogadores.map((j) => j.apelido)).toEqual(["Ana", "Bia"]);
   });
@@ -196,14 +197,15 @@ describe("entrar na sala", () => {
     expect(salas.buscar(codigo)!.jogadores.map((j) => j.apelido)).toEqual(["Ana", "BIA"]);
   });
 
-  it("anfitrião que cria outra sala passa o comando para quem entrou primeiro (revisão)", () => {
+  it("anfitrião que cria outra sala passa o comando a um dos que ficaram, sorteado (parte 2, FR-014)", () => {
+    salas = new Salas({ agora: () => agora, aleatorio: () => 0 });
     const { canal: anfitriao, codigo } = criarComAnfitriao();
     const { canal: bia } = entrar(codigo, "Bia");
     entrar(codigo, "Caio");
     salas.criarSala(anfitriao, { config: config(), apelido: "Ana", boneco: "menina" });
     const sala = salas.buscar(codigo)!;
     expect(sala.jogadores.map((j) => j.apelido)).toEqual(["Bia", "Caio"]);
-    expect(bia.ultimaFoto().voce).toEqual({ anfitriao: true, espectador: false, id: 2 });
+    expect(bia.ultimaFoto().voce).toEqual({ anfitriao: true, espectador: false, id: 2, atrasado: false, aguardando: false });
     expect(salas.configurar(bia, { categoria: "gerais", rodadas: 3, criterio: "diferenca" })).toEqual({ ok: true });
   });
 
@@ -238,10 +240,11 @@ describe("entrar na sala", () => {
     expect(salas.buscar(criada.codigo)!.jogadores).toHaveLength(16);
   });
 
-  it("recusa entrada com a partida em andamento", () => {
+  it("com a partida em andamento, entra como espectador atrasado (parte 2, FR-020)", () => {
     const { codigo } = criarComAnfitriao();
-    salas.buscar(codigo)!.fase = "chute";
-    expect(entrar(codigo, "Atrasado").resposta).toEqual({ ok: false, erro: ERROS.partidaEmAndamento });
+    salas.buscar(codigo)!.fase = "fim";
+    expect(entrar(codigo, "Atrasado").resposta.ok).toBe(true);
+    expect(salas.buscar(codigo)!.espectadores.map((e) => [e.apelido, e.atrasado])).toEqual([["Atrasado", true]]);
   });
 });
 
@@ -303,7 +306,7 @@ describe("retomar", () => {
 
     const nova = novoCanal();
     expect(salas.retomar(nova, { codigo, token: resposta.token })).toEqual({ ok: true });
-    expect(nova.ultimaFoto().voce).toEqual({ anfitriao: false, espectador: false, id: 2 });
+    expect(nova.ultimaFoto().voce).toEqual({ anfitriao: false, espectador: false, id: 2, atrasado: false, aguardando: false });
   });
 
   it("devolve o comando ao anfitrião que só assiste", () => {
@@ -312,7 +315,7 @@ describe("retomar", () => {
     if (!criada.ok) throw new Error(criada.erro);
     const nova = novoCanal();
     expect(salas.retomar(nova, { codigo: criada.codigo, token: criada.token })).toEqual({ ok: true });
-    expect(nova.ultimaFoto().voce).toEqual({ anfitriao: true, espectador: true, id: null });
+    expect(nova.ultimaFoto().voce).toEqual({ anfitriao: true, espectador: true, id: null, atrasado: false, aguardando: false });
   });
 
   it("recusa token errado ou sala de outro código", () => {

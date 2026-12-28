@@ -13,17 +13,26 @@ Memória das decisões antes de começar o Spec Kit.
 - Ao entrar, cada jogador escolhe o boneco (menino ou menina).
 - No lobby, todos veem quem já entrou.
 - Uma sala sem nenhuma atividade por 1 hora é apagada. Depois disso o código e o link levam à mensagem de sala inexistente, e o código pode ser usado por outra sala.
-- Quem abre um link de sala que não existe mais (ou cheia, ou com a partida em andamento) vê o motivo e pode digitar outro código.
+- Quem abre um link de sala que não existe mais (ou cheia) vê o motivo e pode digitar outro código.
 - Quem fechar a aba ou perder o sinal pode reconectar.
-- Perda de sinal não é o mesmo que sair: o jogo segue e o anfitrião só é perguntado se a pessoa não voltar em cerca de 15 segundos. Vale também no duelo.
-- Quem chega pela primeira vez com a partida em andamento fica como espectador até ela acabar.
+- Perda de sinal não é o mesmo que sair: o jogo segue e o anfitrião só é perguntado se a pessoa não voltar em cerca de 15 segundos. Depois disso, o jogo pausa como na saída de propósito. Vale também no duelo.
+- O aparelho é lembrado pelo navegador: várias abas do mesmo navegador são o mesmo jogador. Para testar sozinho no computador, use um perfil ou navegador diferente por jogador.
+- "Todos chutaram" e "todos votaram" contam só quem está conectado: ninguém ausente segura a fase.
+- No lobby, quem sai some da lista na hora, e quem perde o sinal some depois de cerca de 15 segundos.
+- Quem chega pela primeira vez com a partida em andamento fica como espectador até ela acabar (ou até a partida parar no lobby), e conta no limite de 16.
 - Qualquer jogador pode sair da sala, com confirmação.
 - O anfitrião pode remover alguém. A pessoa removida pode voltar pelo mesmo link.
-- Se o anfitrião sair, o comando passa para um jogador aleatório.
-- Se sobrarem menos de 4 jogadores, a rodada atual termina e todos voltam ao lobby, esperando mais gente. Quando completar de novo, a partida continua de onde parou, com os pontos e as rodadas já jogadas.
+- Se o anfitrião sair (ou ficar fora por cerca de 15 segundos), o comando passa para um jogador conectado aleatório. Se ele só assistia e voltar, assiste sem os controles.
+- Se sobrarem menos de 4 jogadores na mesa, a rodada atual termina e todos voltam ao lobby, esperando mais gente. Quando completar de novo, a partida continua de onde parou, com os pontos e as rodadas já jogadas.
+  - Se a rodada ainda não tinha chegado à revelação, ela é descartada: ninguém ganha ponto, ela não conta e a pergunta não volta. Da revelação em diante, vale.
+  - Na última rodada, a partida termina com o pódio.
+  - No lobby da partida parada, quem entra joga com zero pontos, e os espectadores atrasados viram jogadores na hora.
+  - O anfitrião também pode encerrar a partida parada, com confirmação, e ir direto ao pódio.
 - Quando alguém sai de propósito no meio da partida, o anfitrião é perguntado **na hora**: esperar ou continuar. O jogo fica pausado enquanto ele decide e enquanto espera; ele pode desistir de esperar a qualquer momento.
 - Quem volta é reconhecido pelo aparelho e entra direto. Em outro aparelho, toca no boneco de quem saiu e o anfitrião aprova.
 - Quem volta mantém os pontos, mesmo se foi removido.
+- Quem saiu, foi removido ou foi dispensado não ocupa vaga. Se voltar com a sala cheia, assiste e volta ao lugar quando abrir uma vaga, na ordem de chegada.
+- No "jogar de novo", quem saiu e não voltou fica de fora, e os espectadores atrasados entram.
 
 ## Anfitrião
 
@@ -143,8 +152,6 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 ### Decidir
 
 - [ ] Na proporção, o que fazer com perguntas de resposta zero? (Sugestão: usar a diferença.)
-- [ ] Se sobrarem menos de 4 jogadores na última rodada, a partida termina normalmente, com pódio? (Sugestão: sim.)
-- [ ] Quem chegou no meio e está assistindo conta no limite de 16? (Sugestão: sim, porque joga na partida seguinte.)
 - [ ] O duelo usa um banco de perguntas próprio, de dificuldade parecida? Quantas?
 
 ### Fazer

@@ -44,6 +44,11 @@ http.on("request", tratarPagina);
 const io = new Server<ClienteParaServidor, ServidorParaCliente>(http, {
   // Não derruba conexões que não são do Socket.IO (a recarga automática do Vite).
   destroyUpgrade: false,
+  // Celular que perde o sinal de repente não avisa: o servidor só percebe quando a conexão
+  // para de responder. O padrão (25 s + 20 s) faria a queda demorar até 45 s para aparecer;
+  // assim leva no máximo 10 s, e os 15 s de tolerância começam logo (parte 2, research.md §2).
+  pingInterval: 5_000,
+  pingTimeout: 5_000,
 });
 const salas = new Salas();
 io.on("connection", (socket) => salas.atender(socket));

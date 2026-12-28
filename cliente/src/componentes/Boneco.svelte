@@ -13,13 +13,16 @@
     suando?: boolean;
     /** Largura e altura em pixels. */
     tamanho?: number;
+    /** Sem sinal ou fora da sala: boneco cinza e transparente (parte 2, FR-001). */
+    apagado?: boolean;
   }
 
-  let { tipo, cor = "verde", expressao = "feliz", suando = false, tamanho = 54 }: Props = $props();
+  let { tipo, cor = "verde", expressao = "feliz", suando = false, tamanho = 54, apagado = false }: Props = $props();
 </script>
 
 <svg
   class="figura"
+  class:apagado
   viewBox="0 0 64 64"
   width={tamanho}
   height={tamanho}
@@ -68,6 +71,7 @@
     stroke-linejoin: round;
     stroke-linecap: round;
   }
+  .apagado { opacity: 0.35; filter: grayscale(1); }
   .rosto { fill: var(--pele); }
   .cabelo { fill: #7a4a24; }
   .laco { fill: var(--rosa); stroke-width: 2.5; }

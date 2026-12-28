@@ -4,6 +4,7 @@
 // O nome termina em .svelte.ts porque usa `$state`: assim, quando a foto muda,
 // todas as telas que a leem se redesenham sozinhas.
 import { io, type Socket } from "socket.io-client";
+import { ERROS } from "../../compartilhado/mensagens.ts";
 import type {
   ClienteParaServidor,
   Foto,
@@ -23,23 +24,35 @@ export const jogo = $state({
   conectado: false,
   salaEncerrada: false, // a sala foi apagada (1 h parada)
   retomando: false, // reconectou e ainda está pedindo o lugar de volta
+  aviso: "", // recado para a tela de início: removido, lugar assumido em outro aparelho
+  voltaRecusada: "", // motivo da recusa do pedido de volta por outro aparelho
 });
 
 const socket: Socket<ServidorParaCliente, ClienteParaServidor> = io();
 
 /* ---------- Sessão: o lugar deste aparelho na sala ---------- */
-// Fica no sessionStorage, que é separado por aba: cada aba é um jogador (research.md §5).
+// Fica no localStorage, que dura mesmo depois de fechar a aba ou o navegador: abrir o link de
+// novo devolve o lugar (parte 2, research.md §1). Efeito: várias abas do mesmo navegador são o
+// mesmo jogador. A marca `saiu` impede que o aparelho de quem saiu volte sozinho para a sala.
 
-export function lerSessao(): Sessao | null {
+/** Sessão guardada no aparelho: o lugar na sala, o apelido e se a pessoa saiu de propósito. */
+export interface SessaoGuardada extends Sessao {
+  saiu: boolean;
+  apelido: string | null; // para o botão "Voltar para a sala como (apelido)"
+}
+
+export function lerSessao(): SessaoGuardada | null {
   try {
-    const texto = sessionStorage.getItem(CHAVE_SESSAO);
+    const texto = localStorage.getItem(CHAVE_SESSAO);
     const sessao: unknown = texto ? JSON.parse(texto) : null;
     if (
       sessao && typeof sessao === "object" &&
       "codigo" in sessao && typeof sessao.codigo === "string" &&
       "token" in sessao && typeof sessao.token === "string"
     ) {
-      return { codigo: sessao.codigo, token: sessao.token };
+      const saiu = "saiu" in sessao && sessao.saiu === true;
+      const apelido = "apelido" in sessao && typeof sessao.apelido === "string" ? sessao.apelido : null;
+      return { codigo: sessao.codigo, token: sessao.token, saiu, apelido };
     }
   } catch {
     // Sem acesso ao armazenamento (janela anônima restrita): segue sem sessão.
@@ -47,17 +60,38 @@ export function lerSessao(): Sessao | null {
   return null;
 }
 
-export function guardarSessao(sessao: Sessao): void {
+/** Guarda o lugar recém-conquistado (criar, entrar, voltar). Desliga a marca `saiu`. */
+export function guardarSessao(sessao: Sessao, apelido: string | null = null): void {
+  escrever({ codigo: sessao.codigo, token: sessao.token, saiu: false, apelido });
+}
+
+function escrever(sessao: SessaoGuardada): void {
   try {
-    sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify(sessao));
+    localStorage.setItem(CHAVE_SESSAO, JSON.stringify(sessao));
   } catch {
     // Sem armazenamento, o jogo funciona, mas não volta ao lugar se a conexão cair.
   }
 }
 
+/**
+ * A pessoa saiu (ou foi removida): guarda a marca `saiu`, sem esquecer o lugar.
+ * Assim o aparelho não volta sozinho, mas a tela de início pode oferecer "Voltar para a sala".
+ */
+export function marcarSaida(): void {
+  const sessao = lerSessao();
+  if (sessao) escrever({ ...sessao, saiu: true });
+}
+
+/** Sai da sala depois da confirmação (FR-007): avisa o servidor e volta ao início. */
+export async function sairDaSala(): Promise<void> {
+  await enviar("sair", {});
+  marcarSaida();
+  jogo.foto = null;
+}
+
 export function esquecerSessao(): void {
   try {
-    sessionStorage.removeItem(CHAVE_SESSAO);
+    localStorage.removeItem(CHAVE_SESSAO);
   } catch {
     // nada a fazer
   }
@@ -115,11 +149,19 @@ async function retomarLugar(): Promise<void> {
   jogo.retomando = true;
   for (let vez = 0; socket.connected && esta === tentativaAtual; vez++) {
     const sessao = lerSessao();
-    if (!sessao) break;
-    const resposta = await enviar("retomar", sessao);
+    if (!sessao || sessao.saiu) break; // quem saiu só volta tocando em "Voltar para a sala"
+    const resposta = await enviar("retomar", { codigo: sessao.codigo, token: sessao.token });
     if (resposta.ok) break;
+    if (resposta.erro === ERROS.voceSaiu) {
+      // Saiu (ou foi removido) por outro caminho: guarda a marca, sem esquecer o lugar,
+      // para a tela de início oferecer "Voltar para a sala".
+      marcarSaida();
+      jogo.foto = null;
+      break;
+    }
     if (resposta.erro !== SEM_RESPOSTA) {
       // A sala não existe mais ou o lugar não vale: volta ao início.
+      if (resposta.erro === ERROS.lugarAssumido) jogo.aviso = resposta.erro;
       esquecerSessao();
       jogo.foto = null;
       break;
@@ -142,6 +184,32 @@ socket.on("disconnect", () => {
 socket.on("estado", (foto) => {
   jogo.foto = foto;
   jogo.salaEncerrada = false;
+  jogo.aviso = "";
+  lembrarApelido(foto);
+});
+
+/** Guarda o apelido junto da sessão, para a tela de início oferecer "Voltar como (apelido)". */
+function lembrarApelido(foto: Foto): void {
+  const sessao = lerSessao();
+  const apelido = foto.jogadores.find((j) => j.id === foto.voce.id)?.apelido ?? null;
+  if (sessao && sessao.codigo === foto.codigo && apelido && sessao.apelido !== apelido) escrever({ ...sessao, apelido });
+}
+
+// O anfitrião removeu este aparelho, ou a pessoa saiu por outra aba do mesmo navegador.
+socket.on("removido", ({ motivo }) => {
+  marcarSaida();
+  jogo.foto = null;
+  if (motivo === "removido") jogo.aviso = "Você foi removido da sala.";
+});
+
+// Pedido de volta por outro aparelho (parte 2, FR-024).
+socket.on("voltaAprovada", (sessao) => {
+  guardarSessao(sessao);
+  jogo.voltaRecusada = "";
+});
+
+socket.on("voltaRecusada", ({ motivo }) => {
+  jogo.voltaRecusada = motivo;
 });
 
 socket.on("salaEncerrada", () => {
