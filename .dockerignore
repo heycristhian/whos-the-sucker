@@ -1,0 +1,13 @@
+.git
+.claude
+.specify
+node_modules
+dist
+coverage
+deploy
+specs
+prototipo
+testes
+*.md
+*.log
+.env*
