@@ -5,6 +5,7 @@
 <script lang="ts">
   import type { Foto } from "../../../compartilhado/mensagens.ts";
   import Chute from "./Chute.svelte";
+  import Duelo from "./Duelo.svelte";
   import Fim from "./Fim.svelte";
   import Lobby from "./Lobby.svelte";
   import Placar from "./Placar.svelte";
@@ -25,6 +26,8 @@
   <Revelacao {foto} />
 {:else if foto.fase === "placar"}
   <Placar {foto} />
+{:else if foto.fase === "duelo"}
+  <Duelo {foto} />
 {:else if foto.fase === "fim"}
   <Fim {foto} />
 {/if}

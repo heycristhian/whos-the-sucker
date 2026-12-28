@@ -22,21 +22,33 @@ import type {
   EtapaDuelo,
 } from "../compartilhado/mensagens.ts";
 import {
+  ABERTURA_DUELO_MS,
   BONECOS,
   CATEGORIAS,
   CRITERIOS,
   DURACAO_CHUTE_MS,
   ERROS,
+  EXPLOSAO_DUELO_MS,
   MAX_APELIDO,
   MAX_JOGADORES,
   MIN_JOGADORES,
   OPCOES_RODADAS,
   PAUSA_FIM_CHUTE_MS,
+  PAVIO_MAX_MS,
+  PAVIO_MIN_MS,
+  RESPOSTA_DUELO_MS,
   TOLERANCIA_QUEDA_MS,
 } from "../compartilhado/mensagens.ts";
-import { type GrupoEmpate, lerChute, pontuarRodada, type ResultadoRodada } from "../compartilhado/regras.ts";
-import type { Duelistas } from "./duelo.ts";
-import { BANCO, sortearUma } from "./perguntas.ts";
+import {
+  classificar,
+  dicaDoDuelo,
+  type GrupoEmpate,
+  lerChute,
+  pontuarRodada,
+  type ResultadoRodada,
+} from "../compartilhado/regras.ts";
+import { type Duelistas, eliminar, embaralhar, montarFila, prepararGrupo, proximoDaOrdem } from "./duelo.ts";
+import { BANCO, sortearDoDuelo, sortearUma } from "./perguntas.ts";
 import { cabeMais, conectados, naMesa } from "./presenca.ts";
 import { montarFoto } from "./visao.ts";
 
@@ -375,7 +387,7 @@ export class Salas {
     if (jogador.situacao !== "caiu" || !sala.jogadores.includes(jogador)) return;
     if (sala.fase === "lobby" && !sala.partidaParada) {
       this.#tirarDaLista(sala, jogador);
-    } else if (sala.fase === "lobby" || sala.fase === "fim") {
+    } else if (sala.fase === "lobby" || sala.fase === "fim" || this.#soAssisteAoDuelo(sala, jogador)) {
       jogador.situacao = "fora";
       jogador.motivoFora = "dispensado";
     } else {
@@ -424,6 +436,7 @@ export class Salas {
     this.#promoverAguardando(sala);
     if (this.#conferirRegraDos4(sala)) return;
     if (sala.pausa && sala.pendentes.size === 0) this.#despausar(sala);
+    if (sala.fase === "duelo") this.#tirarAusentesDoDuelo(sala);
     this.#mudouPresenca(sala);
   }
 
@@ -588,6 +601,9 @@ export class Salas {
 
   /** Envia a cada aparelho da sala a sua própria foto (Princípio IV). */
   transmitir(sala: Sala): void {
+    // Toda mudança de estado termina aqui: é o ponto único que acende ou para a bomba conforme a
+    // etapa, a pausa e a presença do dono (parte 3, research.md §3). Nunca queima com o dono sem sinal.
+    this.#ajustarBomba(sala);
     const agora = this.agora();
     for (const { canal, codigo, token } of this.#ligacoes.values()) {
       if (codigo === sala.codigo) canal.emit("estado", montarFoto(sala, token, agora));
@@ -597,6 +613,7 @@ export class Salas {
   /** Apaga a sala e avisa quem estava nela (e quem esperava aprovação para voltar). */
   encerrar(sala: Sala): void {
     this.#pararAlarme(sala);
+    this.#apagarBomba(sala);
     for (const [chave, cancelar] of this.#quedas) {
       if (!chave.startsWith(`${sala.codigo}:`)) continue;
       cancelar();
@@ -650,6 +667,7 @@ export class Salas {
     tratar(canal, "consultarSala", (dados) => this.consultarSala(canal, dados));
     tratar(canal, "pedirVolta", (dados) => this.pedirVolta(canal, dados));
     tratar(canal, "responderVolta", (dados) => this.responderVolta(canal, dados));
+    tratar(canal, "chutarDuelo", (dados) => this.chutarDuelo(canal, dados));
   }
 
   /* ---------- Pedidos da sala e do lobby (US2) ---------- */
@@ -796,7 +814,12 @@ export class Salas {
       if (token === sala.anfitriaoToken) sala.config.anfitriaoJoga = true;
     } else if (sala.fase === "lobby" && !sala.partidaParada) {
       this.#tirarDaLista(sala, jogador);
-    } else if (sala.fase === "lobby" || sala.fase === "fim" || jogador.situacao === "aguardando") {
+    } else if (
+      sala.fase === "lobby" ||
+      sala.fase === "fim" ||
+      jogador.situacao === "aguardando" ||
+      this.#soAssisteAoDuelo(sala, jogador)
+    ) {
       jogador.situacao = "fora";
       jogador.motivoFora = "saiu";
       sala.filaVaga = sala.filaVaga.filter((id) => id !== jogador.id);
@@ -916,6 +939,37 @@ export class Salas {
     return { ok: true };
   }
 
+  /**
+   * Chute no duelo (parte 3, data-model.md: "Validação dos pedidos novos"). Só quem está com a bomba
+   * chuta, quantas vezes quiser. No acerto, a resposta aparece por 2 s com a bomba parada e depois a
+   * bomba passa ao próximo da ordem, com pergunta nova (FR-007 a FR-010).
+   */
+  chutarDuelo(canal: Canal, dados: unknown): Pedidos["chutarDuelo"][1] {
+    const contexto = this.exigir(canal, { jogador: true, fases: ["duelo"] });
+    if (typeof contexto === "string") return falha(contexto);
+    const { sala } = contexto;
+    const jogador = contexto.jogador!;
+    const duelo = sala.duelo!;
+    if (duelo.etapa !== "pergunta" || !duelo.pergunta) return falha("foraDeFase");
+    if (duelo.comBomba !== jogador.id) return falha("soComBomba");
+
+    const lido = lerChute(ehObjeto(dados) ? dados.texto : undefined);
+    if (!lido.ok) return falha(lido.erro);
+    if (duelo.chutes.some((c) => c.valor === lido.valor)) return falha("chuteRepetido");
+
+    const dica = dicaDoDuelo(lido.valor, duelo.pergunta.certa);
+    duelo.chutes.push({ valor: lido.valor, dica });
+    this.tocar(sala);
+    if (dica === "acertou") {
+      duelo.etapa = "acerto";
+      this.#ajustarBomba(sala);
+      // O próximo é calculado quando a resposta sai da tela: alguém pode ter saído do duelo nesse meio.
+      this.#armarAlarme(sala, RESPOSTA_DUELO_MS, () => this.#abrirPerguntaDuelo(sala, proximoDaOrdem(duelo, jogador.id)!));
+    }
+    this.transmitir(sala);
+    return { ok: true };
+  }
+
   /* ---------- Pausa (parte 2, US1 e US2) ---------- */
 
   /**
@@ -970,12 +1024,19 @@ export class Salas {
    * trouxa (ou revelação sem chutes) → placar, ou fim na última rodada; placar → próxima rodada.
    */
   avancar(canal: Canal, dados: unknown): Pedidos["avancar"][1] {
-    const contexto = this.exigir(canal, { anfitriao: true, fases: ["trouxa", "placar", "revelacao"] });
+    const contexto = this.exigir(canal, { anfitriao: true, fases: ["trouxa", "placar", "revelacao", "duelo"] });
     if (typeof contexto === "string") return falha(contexto);
     const { sala } = contexto;
     // O anfitrião diz de qual fase quer sair. Um segundo toque chega com a fase antiga e é recusado,
     // em vez de pular o placar ou a rodada seguinte.
     if (!ehObjeto(dados) || dados.de !== sala.fase) return falha("foraDeFase");
+    // No duelo, só da tela do vencedor: vai ao próximo duelo ou ao pódio (parte 3, FR-021).
+    if (sala.fase === "duelo") {
+      if (sala.duelo?.etapa !== "vencedor") return falha("foraDeFase");
+      this.tocar(sala);
+      this.#proximoDuelo(sala);
+      return { ok: true };
+    }
     if (sala.fase === "revelacao" && sala.rodada!.chutes.size > 0) return falha("foraDeFase");
 
     this.tocar(sala);
@@ -1126,7 +1187,182 @@ export class Salas {
    * caminhos para o pódio passam por aqui (research.md §2), para nenhum pular o duelo.
    */
   #terminarPartida(sala: Sala): void {
+    this.#pararAlarme(sala);
+    sala.filaDuelos = montarFila(classificar(sala.jogadores));
+    sala.desempate = new Map();
+    sala.perguntasDosDuelos = new Set();
+    this.#proximoDuelo(sala);
+  }
+
+  /* ---------- Duelo da bomba (parte 3, data-model.md: "Estados do duelo") ---------- */
+
+  /**
+   * Abre o próximo grupo da fila (FR-003). Quem não está na mesa fica com os piores lugares sem
+   * duelar; com menos de dois na mesa não há duelo (FR-005, research.md §4). Sem grupos, vai ao pódio.
+   */
+  #proximoDuelo(sala: Sala): void {
+    this.#apagarBomba(sala);
+    sala.duelo = null;
+    const naMesaIds = new Set(naMesa(sala.jogadores).map((j) => j.id));
+    for (let grupo = sala.filaDuelos.shift(); grupo; grupo = sala.filaDuelos.shift()) {
+      const { duelistas, fixos } = prepararGrupo(grupo, naMesaIds);
+      for (const [id, posicao] of fixos) sala.desempate.set(id, posicao);
+      if (duelistas.length < 2) continue;
+
+      const ordem = embaralhar(duelistas, this.#aleatorio); // FR-006
+      const duelo: Duelo = {
+        lugar: grupo.lugar,
+        ordem,
+        vivos: [...ordem],
+        eliminados: [],
+        comBomba: null,
+        etapa: "abertura",
+        pergunta: null,
+        chutes: [],
+        bomba: null,
+        usadas: new Set(),
+        explodiu: null,
+      };
+      sala.duelo = duelo;
+      sala.fase = "duelo";
+      this.#armarAlarme(sala, ABERTURA_DUELO_MS, () => this.#abrirPerguntaDuelo(sala, duelo.vivos[0]!));
+      this.transmitir(sala);
+      return;
+    }
     sala.fase = "fim";
+    this.transmitir(sala);
+  }
+
+  /** Pergunta nova do duelo, com a bomba em `dono`. A primeira pergunta acende a bomba (FR-011). */
+  #abrirPerguntaDuelo(sala: Sala, dono: number): void {
+    const duelo = sala.duelo;
+    if (!duelo || duelo.vivos.length < 2) return;
+    const daCategoria = this.#banco.filter((p) => p.categoria === sala.config.categoria);
+    const daPartida = new Set([...sala.perguntasDaPartida.map((p) => p.id), ...sala.perguntasDosDuelos]);
+    const pergunta = sortearDoDuelo(daCategoria, sala.perguntasUsadas, daPartida, duelo.usadas);
+    duelo.usadas.add(pergunta.id);
+    sala.perguntasDosDuelos.add(pergunta.id);
+    duelo.pergunta = pergunta;
+    duelo.chutes = [];
+    duelo.comBomba = dono;
+    duelo.etapa = "pergunta";
+    duelo.bomba ??= this.#novaBomba();
+    this.#ajustarBomba(sala);
+    this.transmitir(sala);
+  }
+
+  /** Bomba nova, com o momento da explosão sorteado entre 40 e 75 s de tempo aceso (FR-011). */
+  #novaBomba(): Bomba {
+    const pavioMs = PAVIO_MIN_MS + this.#aleatorio(PAVIO_MAX_MS - PAVIO_MIN_MS + 1);
+    return { pavioMs, queimadoMs: 0, acesaDesde: null, cancelar: null };
+  }
+
+  /**
+   * A bomba queima se, e só se, há uma pergunta aberta, a sala não está pausada e quem a segura
+   * está conectado (data-model.md: Bomba; research.md §3). Chamado depois de toda mudança de
+   * etapa, de presença e de pausa: acende ou para conforme a regra, guardando o que já queimou.
+   */
+  #ajustarBomba(sala: Sala): void {
+    const duelo = sala.duelo;
+    const bomba = duelo?.bomba;
+    if (!duelo || !bomba) return;
+    const dono = sala.jogadores.find((j) => j.id === duelo.comBomba);
+    const queima = sala.fase === "duelo" && duelo.etapa === "pergunta" && !sala.pausa && dono?.situacao === "conectado";
+    if (queima && bomba.acesaDesde === null) {
+      bomba.acesaDesde = this.agora();
+      bomba.cancelar = this.#agendar(Math.max(0, bomba.pavioMs - bomba.queimadoMs), () => {
+        bomba.cancelar = null;
+        // A sala pode ter sido apagada, ou a bomba trocada, enquanto o alarme esperava.
+        if (this.salas.get(sala.codigo) === sala && sala.duelo === duelo && duelo.bomba === bomba) this.#explodir(sala);
+      });
+    } else if (!queima && bomba.acesaDesde !== null) {
+      bomba.queimadoMs += this.agora() - bomba.acesaDesde;
+      bomba.acesaDesde = null;
+      bomba.cancelar?.();
+      bomba.cancelar = null;
+    }
+  }
+
+  /** Cancela o alarme da bomba, se houver (fim do duelo, sala apagada). */
+  #apagarBomba(sala: Sala): void {
+    const bomba = sala.duelo?.bomba;
+    if (!bomba) return;
+    bomba.cancelar?.();
+    bomba.cancelar = null;
+    bomba.acesaDesde = null;
+  }
+
+  /** BUM: quem estava com a bomba sai com a pior posição em disputa (FR-012). */
+  #explodir(sala: Sala): void {
+    const duelo = sala.duelo!;
+    const quem = duelo.comBomba!;
+    this.#apagarBomba(sala);
+    duelo.bomba = null;
+    duelo.comBomba = null;
+    duelo.explodiu = quem;
+    this.#eliminarDuelista(sala, quem, "explodiu");
+    duelo.etapa = "explosao";
+    this.#armarAlarme(sala, EXPLOSAO_DUELO_MS, () => this.#depoisDaExplosao(sala, quem));
+    this.transmitir(sala);
+  }
+
+  /** Depois da cena: bomba nova no próximo depois de quem explodiu (FR-013), ou o vencedor (FR-014). */
+  #depoisDaExplosao(sala: Sala, quem: number): void {
+    const duelo = sala.duelo!;
+    if (duelo.vivos.length >= 2) this.#abrirPerguntaDuelo(sala, proximoDaOrdem(duelo, quem)!);
+    else this.#declararVencedor(sala);
+  }
+
+  /** Tira o duelista do duelo e grava a posição que ele ganhou (FR-012, FR-024). */
+  #eliminarDuelista(sala: Sala, id: number, motivo: "explodiu" | "saiu"): void {
+    const duelo = sala.duelo!;
+    if (!eliminar(duelo, id, motivo)) return;
+    sala.desempate.set(id, duelo.eliminados.at(-1)!.posicao);
+  }
+
+  /**
+   * No duelo, só quem ainda disputa segura o jogo (FR-023): quem não duela, quem já explodiu e todos
+   * na tela do vencedor só assistem, e cair ou sair os deixa fora, sem pausa.
+   */
+  #soAssisteAoDuelo(sala: Sala, jogador: Jogador): boolean {
+    const duelo = sala.duelo;
+    if (sala.fase !== "duelo" || !duelo) return false;
+    return duelo.etapa === "vencedor" || !duelo.vivos.includes(jogador.id);
+  }
+
+  /**
+   * Duelista que ficou fora (continuar sem ele, remoção) sai do duelo com a pior posição em disputa
+   * (FR-024). Se estava com a bomba, ela passa ao próximo com pergunta nova e o mesmo pavio; se
+   * sobrar um, ele vence (FR-025, research.md §5).
+   */
+  #tirarAusentesDoDuelo(sala: Sala): void {
+    const duelo = sala.duelo;
+    if (!duelo || duelo.etapa === "vencedor") return;
+    const dono = duelo.comBomba;
+    let saiuODono = false;
+    for (const id of [...duelo.vivos]) {
+      if (duelo.vivos.length < 2) break; // o último que sobra é o vencedor, mesmo ausente
+      const jogador = sala.jogadores.find((j) => j.id === id);
+      if (jogador && jogador.situacao !== "fora") continue;
+      this.#eliminarDuelista(sala, id, "saiu");
+      if (id === dono) saiuODono = true;
+    }
+    if (duelo.vivos.length < 2) this.#declararVencedor(sala);
+    else if (saiuODono && duelo.etapa === "pergunta") this.#abrirPerguntaDuelo(sala, proximoDaOrdem(duelo, dono!)!);
+  }
+
+  /** Sobrou um: ele fica com o melhor lugar do grupo (FR-014). */
+  #declararVencedor(sala: Sala): void {
+    const duelo = sala.duelo!;
+    this.#pararAlarme(sala);
+    this.#apagarBomba(sala);
+    duelo.bomba = null;
+    duelo.comBomba = null;
+    duelo.pergunta = null;
+    duelo.chutes = [];
+    const vencedor = duelo.vivos[0];
+    if (vencedor !== undefined) sala.desempate.set(vencedor, duelo.lugar);
+    duelo.etapa = "vencedor";
     this.transmitir(sala);
   }
 
