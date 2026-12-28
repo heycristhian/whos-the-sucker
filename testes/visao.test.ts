@@ -8,7 +8,16 @@
 import { describe, expect, it } from "vitest";
 import type { Foto, FotoFim, FotoLobby, FotoTrouxa, FotoVotacao } from "../compartilhado/mensagens.ts";
 import { DURACAO_CHUTE_MS, ERROS, PAUSA_FIM_CHUTE_MS } from "../compartilhado/mensagens.ts";
-import { avancar, type CanalFalso, type Mesa, montarMesa, novoCanalAtendido, remover, voltar } from "./apoio.ts";
+import {
+  avancar,
+  type CanalFalso,
+  type Mesa,
+  montarMesa,
+  novoCanalAtendido,
+  remover,
+  terminarComPontos,
+  voltar,
+} from "./apoio.ts";
 
 const CERTA = "707707";
 const CHUTES = ["101101", "202202", "303303"];
@@ -21,6 +30,10 @@ const CAMPOS: Record<Foto["fase"], string[]> = {
   revelacao: [...BASE, "contagemVotos", "criterioAplicado", "ehUltimaRodada", "pergunta", "respostaCerta", "semChutes"],
   trouxa: [...BASE, "contagemVotos", "criterioAplicado", "ehUltimaRodada", "pergunta", "respostaCerta", "semChutes", "trouxas"],
   placar: [...BASE, "linhas", "pergunta"],
+  duelo: [
+    ...BASE, "bombaParada", "chutes", "comBomba", "duelistas", "eliminados", "etapa", "explodiu", "lugar",
+    "pergunta", "respostaCerta", "ultimoDuelo", "vencedor", "vivos",
+  ],
   fim: [...BASE, "demais", "podio", "premios"],
 };
 
@@ -417,5 +430,26 @@ describe("lobby da partida parada (parte 2, T035)", () => {
     expect(foto.partidaParada).toEqual({ rodadasJogadas: 0, totalRodadas: 3 });
     expect(foto.jogadores.map((j) => j.id)).toEqual([1, 2, 3]);
     expect(foto.podeComecar).toBe(false);
+  });
+});
+
+describe("pódio com o desempate dos duelos (parte 3, T009)", () => {
+  it("entre empatados em pontos, vale a posição do desempate, e os pontos não mudam", () => {
+    const mesa = montarMesa(4);
+    terminarComPontos(mesa, [5, 9, 9, 1]);
+    const sala = mesa.salas.buscar(mesa.codigo)!;
+    // Como se o duelo já tivesse acontecido: o 3 ganhou o 1º lugar.
+    sala.duelo = null;
+    sala.filaDuelos = [];
+    sala.desempate = new Map([[3, 1], [2, 2]]);
+    sala.fase = "fim";
+    mesa.salas.transmitir(sala);
+    const fim = mesa.jogadores[0]!.ultimaFoto() as FotoFim;
+    expect(fim.podio).toEqual([
+      { id: 3, posicao: 1, pontos: 9 },
+      { id: 2, posicao: 2, pontos: 9 },
+      { id: 1, posicao: 3, pontos: 5 },
+    ]);
+    expect(fim.demais).toEqual([{ id: 4, posicao: 4, pontos: 1 }]);
   });
 });

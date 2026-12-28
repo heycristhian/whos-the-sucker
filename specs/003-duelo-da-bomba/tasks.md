@@ -34,7 +34,7 @@ posição em disputa** é o de data-model.md (seção Duelo).
 
 **Purpose**: nada a instalar; só preparar os testes
 
-- [ ] T001 Ampliar `testes/apoio.ts`: `montarMesa` aceita um banco com perguntas inteiras sem ano (para o duelo ter o que sortear) e um ajudante `terminarEmpatados(mesa, empates)` que joga a última rodada combinando chutes e votos para deixar os jogadores indicados empatados em pontos; `chutarDuelo(mesa, i, texto)` e `avancarDuelo(mesa)` entram junto com o código novo (T013 e T014)
+- [X] T001 Ampliar `testes/apoio.ts`: `montarMesa` aceita um banco com perguntas inteiras sem ano (para o duelo ter o que sortear) e um ajudante `terminarEmpatados(mesa, empates)` que joga a última rodada combinando chutes e votos para deixar os jogadores indicados empatados em pontos; `chutarDuelo(mesa, i, texto)` e `avancarDuelo(mesa)` entram junto com o código novo (T013 e T014)
 
 ---
 
@@ -44,14 +44,14 @@ posição em disputa** é o de data-model.md (seção Duelo).
 
 **⚠️ CRITICAL**: nenhuma história começa antes desta fase
 
-- [ ] T002 Ampliar `compartilhado/mensagens.ts` com tudo de `contracts/mensagens.md`: `"duelo"` em `Fase`, `EtapaDuelo`, `DicaDuelo`, `FotoDuelo` na união `Foto`, o pedido `chutarDuelo` em `Pedidos`, `"duelo"` aceito em `avancar`, os erros `soComBomba` e `chuteRepetido` em `ERROS`, e as constantes da tabela "Constantes novas" de data-model.md
-- [ ] T003 [P] Em `compartilhado/regras.ts`, criar `gruposDeEmpate`, `acertouNoDuelo` e `dicaDoDuelo` e dar a `classificar` um desempate opcional (data-model.md: "Regras de cálculo novas"; `GrupoEmpate.lugar`, `GrupoEmpate.ids`, `ChuteDuelo.dica`)
-- [ ] T004 [P] Casos novos em `testes/regras.test.ts`: grupos no 1º, 2º e 3º; grupo que começa no 4º não entra; grupo que começa no 3º e passa dele; ordem do pior lugar para o melhor; margem de exatamente 10% vale e de 10,1% não; resposta pequena (2) só aceita o exato; dica "mais" e "menos"; `classificar` com desempate mantém os pontos e tira o empate
-- [ ] T005 [P] Criar `servidor/duelo.ts` com as funções puras de data-model.md ("Funções puras do duelo"): `montarFila`, `prepararGrupo`, `embaralhar`, `proximoDaOrdem` e `eliminar`, usando `Duelo.ordem`, `Duelo.vivos` e `Duelo.eliminados` (research.md §4 e §5)
-- [ ] T006 [P] Criar `testes/duelo-contas.test.ts` para `servidor/duelo.ts`: `prepararGrupo` com todos na mesa, com um fora (fica com o pior lugar), com um só na mesa (melhor lugar, sem duelo) e com nenhum (continua empatado); `embaralhar` com sorteador fixo; `proximoDaOrdem` dando a volta e pulando eliminados; `eliminar` grava a pior posição em disputa
-- [ ] T007 Em `servidor/perguntas.ts`, criar `bancoDoDuelo(banco)` (filtra `!ano` e resposta inteira) e o sorteio do duelo reaproveitando `sortearUma`, com "da partida" = perguntas da partida + `Sala.perguntasDosDuelos` + `Duelo.usadas` (research.md §6); casos em `testes/perguntas.test.ts`
-- [ ] T008 Em `servidor/salas.ts`, adicionar à `Sala` os campos `filaDuelos`, `duelo`, `desempate` e `perguntasDosDuelos` (data-model.md: Sala, campos novos), zerados em `novaSala` e em `jogarDeNovo`, e criar `#terminarPartida`: todos os caminhos que hoje levam a `fim` passam por ela (avançar depois da última rodada, com e sem chutes; regra dos 4 na última rodada; `encerrarPartida`). Por enquanto ela só vai ao `fim` (research.md §2); os testes das partes 1 e 2 devem continuar passando
-- [ ] T009 Em `servidor/visao.ts`, a classificação do fim passa `Sala.desempate` a `classificar` (FR-022); caso novo em `testes/visao.test.ts` com desempate preenchido à mão
+- [X] T002 Ampliar `compartilhado/mensagens.ts` com tudo de `contracts/mensagens.md`: `"duelo"` em `Fase`, `EtapaDuelo`, `DicaDuelo`, `FotoDuelo` na união `Foto`, o pedido `chutarDuelo` em `Pedidos`, `"duelo"` aceito em `avancar`, os erros `soComBomba` e `chuteRepetido` em `ERROS`, e as constantes da tabela "Constantes novas" de data-model.md
+- [X] T003 [P] Em `compartilhado/regras.ts`, criar `gruposDeEmpate`, `acertouNoDuelo` e `dicaDoDuelo` e dar a `classificar` um desempate opcional (data-model.md: "Regras de cálculo novas"; `GrupoEmpate.lugar`, `GrupoEmpate.ids`, `ChuteDuelo.dica`)
+- [X] T004 [P] Casos novos em `testes/regras.test.ts`: grupos no 1º, 2º e 3º; grupo que começa no 4º não entra; grupo que começa no 3º e passa dele; ordem do pior lugar para o melhor; margem de exatamente 10% vale e de 10,1% não; resposta pequena (2) só aceita o exato; dica "mais" e "menos"; `classificar` com desempate mantém os pontos e tira o empate
+- [X] T005 [P] Criar `servidor/duelo.ts` com as funções puras de data-model.md ("Funções puras do duelo"): `montarFila`, `prepararGrupo`, `embaralhar`, `proximoDaOrdem` e `eliminar`, usando `Duelo.ordem`, `Duelo.vivos` e `Duelo.eliminados` (research.md §4 e §5)
+- [X] T006 [P] Criar `testes/duelo-contas.test.ts` para `servidor/duelo.ts`: `prepararGrupo` com todos na mesa, com um fora (fica com o pior lugar), com um só na mesa (melhor lugar, sem duelo) e com nenhum (continua empatado); `embaralhar` com sorteador fixo; `proximoDaOrdem` dando a volta e pulando eliminados; `eliminar` grava a pior posição em disputa
+- [X] T007 Em `servidor/perguntas.ts`, criar `bancoDoDuelo(banco)` (filtra `!ano` e resposta inteira) e o sorteio do duelo reaproveitando `sortearUma`, com "da partida" = perguntas da partida + `Sala.perguntasDosDuelos` + `Duelo.usadas` (research.md §6); casos em `testes/perguntas.test.ts`
+- [X] T008 Em `servidor/salas.ts`, adicionar à `Sala` os campos `filaDuelos`, `duelo`, `desempate` e `perguntasDosDuelos` (data-model.md: Sala, campos novos), zerados em `novaSala` e em `jogarDeNovo`, e criar `#terminarPartida`: todos os caminhos que hoje levam a `fim` passam por ela (avançar depois da última rodada, com e sem chutes; regra dos 4 na última rodada; `encerrarPartida`). Por enquanto ela só vai ao `fim` (research.md §2); os testes das partes 1 e 2 devem continuar passando
+- [X] T009 Em `servidor/visao.ts`, a classificação do fim passa `Sala.desempate` a `classificar` (FR-022); caso novo em `testes/visao.test.ts` com desempate preenchido à mão
 
 **Checkpoint**: `npm test` passa (partes 1 e 2 inteiras); nada muda para quem joga
 

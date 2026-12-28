@@ -8,6 +8,7 @@
 import type {
   Colocado,
   Foto,
+  FotoDuelo,
   FotoFim,
   FotoRevelacao,
   JogadorVisivel,
@@ -15,10 +16,10 @@ import type {
   PerguntaVisivel,
   Voce,
 } from "../compartilhado/mensagens.ts";
-import { MAX_JOGADORES, MIN_JOGADORES } from "../compartilhado/mensagens.ts";
+import { CHUTES_VISIVEIS_DUELO, MAX_JOGADORES, MIN_JOGADORES } from "../compartilhado/mensagens.ts";
 import { classificar, criterioAplicado, premios } from "../compartilhado/regras.ts";
 import { naMesa } from "./presenca.ts";
-import type { Rodada, Sala } from "./salas.ts";
+import type { Duelo, Rodada, Sala } from "./salas.ts";
 
 export function montarFoto(sala: Sala, token: string, agora: number): Foto {
   const jogador = sala.jogadores.find((j) => j.token === token) ?? null;
@@ -69,6 +70,10 @@ export function montarFoto(sala: Sala, token: string, agora: number): Foto {
   }
 
   if (sala.fase === "fim") return { ...base, fase: "fim", ...classificacaoFinal(sala) };
+  if (sala.fase === "duelo") {
+    if (!sala.duelo) throw new Error('A fase "duelo" precisa de um duelo.');
+    return { ...base, ...fotoDoDuelo(sala, sala.duelo) };
+  }
 
   // Daqui para baixo a partida está numa rodada.
   const rodada = sala.rodada;
@@ -122,6 +127,38 @@ export function montarFoto(sala: Sala, token: string, agora: number): Foto {
   }
 }
 
+/**
+ * Foto do duelo (parte 3, contracts/mensagens.md). Nunca leva a bomba: nem o momento da explosão,
+ * nem o tempo queimado, nem tempo restante (Princípio IV, FR-019, FR-026). A resposta certa só vai
+ * na etapa "acerto", quando já foi acertada.
+ */
+function fotoDoDuelo(sala: Sala, duelo: Duelo): Pick<FotoDuelo, "fase" | DoDuelo> {
+  const dono = duelo.comBomba === null ? undefined : sala.jogadores.find((j) => j.id === duelo.comBomba);
+  const comPergunta = duelo.etapa === "pergunta" || duelo.etapa === "acerto";
+  const pergunta = comPergunta && duelo.pergunta ? duelo.pergunta : null;
+  return {
+    fase: "duelo",
+    etapa: duelo.etapa,
+    lugar: duelo.lugar,
+    ultimoDuelo: sala.filaDuelos.length === 0,
+    duelistas: [...duelo.ordem],
+    vivos: [...duelo.vivos],
+    eliminados: duelo.eliminados.map((e) => ({ ...e })),
+    comBomba: duelo.comBomba,
+    bombaParada: dono !== undefined && duelo.etapa === "pergunta" && dono.situacao !== "conectado",
+    pergunta: pergunta ? { texto: pergunta.texto, unidade: pergunta.unidade, ano: pergunta.ano } : null,
+    // Só os últimos, do mais recente ao mais antigo (FR-018).
+    chutes: comPergunta ? duelo.chutes.slice(-CHUTES_VISIVEIS_DUELO).reverse().map((c) => ({ ...c })) : [],
+    respostaCerta: duelo.etapa === "acerto" && pergunta ? pergunta.certa : null,
+    explodiu: duelo.etapa === "explosao" || duelo.etapa === "vencedor" ? duelo.explodiu : null,
+    vencedor: duelo.etapa === "vencedor" ? (duelo.vivos[0] ?? null) : null,
+  };
+}
+
+type DoDuelo =
+  | "etapa" | "lugar" | "ultimoDuelo" | "duelistas" | "vivos" | "eliminados" | "comBomba"
+  | "bombaParada" | "pergunta" | "chutes" | "respostaCerta" | "explodiu" | "vencedor";
+
 function perguntaSemResposta(rodada: Rodada): PerguntaVisivel {
   const { texto, unidade, ano } = rodada.pergunta;
   return { texto, unidade, ano };
@@ -158,7 +195,8 @@ function linhasDoPlacar(sala: Sala): LinhaPlacar[] {
 
 /** Pódio (1º a 3º, com empates), os demais em lista e os prêmios da noite (FR-027, FR-028). */
 function classificacaoFinal(sala: Sala): Pick<FotoFim, "podio" | "demais" | "premios"> {
-  const todos: Colocado[] = classificar(sala.jogadores);
+  // Entre empatados em pontos, vale a posição decidida nos duelos (parte 3, FR-022).
+  const todos: Colocado[] = classificar(sala.jogadores, sala.desempate);
   return {
     podio: todos.filter((c) => c.posicao <= 3),
     demais: todos.filter((c) => c.posicao > 3),

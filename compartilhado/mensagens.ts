@@ -1,6 +1,7 @@
 // Tipos das mensagens entre aparelho e servidor.
 // Fonte: specs/001-partida-basica/contracts/mensagens.md e data-model.md,
-// ampliados por specs/002-entradas-e-saidas/contracts/mensagens.md e data-model.md.
+// ampliados por specs/002-entradas-e-saidas/contracts/mensagens.md e data-model.md,
+// e por specs/003-duelo-da-bomba/contracts/mensagens.md e data-model.md.
 // Este arquivo só tem tipos e textos: nada aqui guarda segredo.
 
 /* ---------- Valores básicos (data-model.md) ---------- */
@@ -9,7 +10,7 @@ export type Categoria = "gerais"; // Config.categoria
 export type Rodadas = 3 | 5 | 10 | 15; // Config.rodadas
 export type Criterio = "diferenca" | "proporcao"; // Config.criterio
 export type Boneco = "menino" | "menina"; // Jogador.boneco
-export type Fase = "lobby" | "chute" | "votacao" | "revelacao" | "trouxa" | "placar" | "fim"; // Sala.fase
+export type Fase = "lobby" | "chute" | "votacao" | "revelacao" | "trouxa" | "placar" | "duelo" | "fim"; // Sala.fase
 export type Encerramento = "todos" | "tempo"; // Sala.encerramentoChute
 
 /**
@@ -32,6 +33,24 @@ export const DURACAO_CHUTE_MS = 30_000;
 export const PAUSA_FIM_CHUTE_MS = 2_500;
 /** Quanto tempo sem conexão ainda conta como queda de sinal, e não como ausência (parte 2). */
 export const TOLERANCIA_QUEDA_MS = 15_000;
+
+/* Duelo da bomba (parte 3, data-model.md: "Constantes novas"). */
+/** Menor e maior tempo aceso de uma bomba. O momento sorteado nunca sai do servidor. */
+export const PAVIO_MIN_MS = 40_000;
+export const PAVIO_MAX_MS = 75_000;
+export const ABERTURA_DUELO_MS = 5_000;
+/** A resposta certa fica na tela depois do acerto, com a bomba parada. */
+export const RESPOSTA_DUELO_MS = 2_000;
+export const EXPLOSAO_DUELO_MS = 3_000;
+/** Acerto no duelo: até 10% de distância da resposta. */
+export const MARGEM_DUELO = 0.1;
+/** Quantos chutes da pergunta atual vão na foto. */
+export const CHUTES_VISIVEIS_DUELO = 4;
+
+/** Etapas da fase "duelo" (data-model.md: Duelo.etapa). */
+export type EtapaDuelo = "abertura" | "pergunta" | "acerto" | "explosao" | "vencedor";
+/** "mais": a resposta é maior que o chute (data-model.md: ChuteDuelo.dica). */
+export type DicaDuelo = "mais" | "menos" | "acertou";
 
 export interface Config {
   categoria: Categoria;
@@ -81,6 +100,8 @@ export const ERROS = {
   lugarAssumido: "Seu lugar foi assumido em outro aparelho.",
   jogadorPresente: "Esse jogador já está na sala.",
   pedidoEncerrado: "Esse pedido não vale mais.",
+  soComBomba: "Só quem está com a bomba pode chutar.",
+  chuteRepetido: "Esse número já foi chutado nesta pergunta.",
 } as const;
 
 export type CodigoErro = keyof typeof ERROS;
@@ -131,6 +152,8 @@ export interface Pedidos {
   pedirVolta: [{ codigo: string; id: number }, Resposta<{ pedido: number }>];
   responderVolta: [{ pedido: number; aprovar: boolean }, Resposta];
   encerrarPartida: [Vazio, Resposta];
+  // Parte 3: duelo da bomba (specs/003-duelo-da-bomba/contracts/mensagens.md)
+  chutarDuelo: [{ texto: string }, Resposta]; // só quem está com a bomba
 }
 
 /** O que um aparelho sem lugar na sala pode saber antes de entrar (consultarSala). */
@@ -282,6 +305,37 @@ export interface Premio {
   quantidade: number;
 }
 
+/** Duelista que saiu do duelo e a posição com que ficou. */
+export interface EliminadoDuelo {
+  id: number;
+  posicao: number;
+  motivo: "explodiu" | "saiu";
+}
+
+/** Chute do duelo, sem o nome: só quem tem a bomba chuta. */
+export interface ChuteDueloVisivel {
+  valor: number;
+  dica: DicaDuelo;
+}
+
+/** Duelo da bomba (parte 3). Nunca leva o momento da explosão nem tempo restante. */
+export interface FotoDuelo extends FotoBase {
+  fase: "duelo";
+  etapa: EtapaDuelo;
+  lugar: number; // lugar em disputa (o melhor do grupo)
+  ultimoDuelo: boolean; // depois deste vem o pódio
+  duelistas: number[]; // ordem sorteada, todos os do duelo
+  vivos: number[];
+  eliminados: EliminadoDuelo[];
+  comBomba: number | null; // null na abertura e no vencedor
+  bombaParada: boolean; // o dono está sem sinal: a bomba espera por ele
+  pergunta: PerguntaVisivel | null; // null na abertura e no vencedor
+  chutes: ChuteDueloVisivel[]; // até 4, do mais recente ao mais antigo
+  respostaCerta: number | null; // só na etapa "acerto"
+  explodiu: number | null; // nas etapas "explosao" e "vencedor"
+  vencedor: number | null; // só na etapa "vencedor"
+}
+
 export interface FotoFim extends FotoBase {
   fase: "fim";
   podio: Colocado[];
@@ -296,4 +350,5 @@ export type Foto =
   | FotoRevelacao
   | FotoTrouxa
   | FotoPlacar
+  | FotoDuelo
   | FotoFim;

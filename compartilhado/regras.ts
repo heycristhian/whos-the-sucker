@@ -3,7 +3,8 @@
 //
 // Funções puras: recebem dados e devolvem resultado, sem rede, tela ou relógio.
 // Por isso são fáceis de testar (testes/regras.test.ts), como pede a constituição.
-import type { CodigoErro, Criterio, Motivo, Pergunta, Premio } from "./mensagens.ts";
+import type { CodigoErro, Criterio, DicaDuelo, Motivo, Pergunta, Premio } from "./mensagens.ts";
+import { MARGEM_DUELO } from "./mensagens.ts";
 
 /** O que as regras precisam saber da pergunta (data-model.md: Pergunta.certa, Pergunta.ano). */
 export type PerguntaDaConta = Pick<Pergunta, "certa" | "ano">;
@@ -114,11 +115,52 @@ export function lerChute(texto: unknown): ChuteLido {
 /**
  * Classificação por pontos (FR-027). Posição = 1 + quantos têm mais pontos:
  * empatados dividem a posição e a seguinte é pulada (1º, 1º, 3º). Empatados ficam na ordem de entrada.
+ * Com `desempate` (parte 3, resultado dos duelos), quem tem uma posição decidida fica nela; os pontos
+ * não mudam (FR-022).
  */
-export function classificar<T extends { id: number; pontos: number }>(jogadores: readonly T[]): (Pick<T, "id" | "pontos"> & { posicao: number })[] {
+export function classificar<T extends { id: number; pontos: number }>(
+  jogadores: readonly T[],
+  desempate: ReadonlyMap<number, number> = new Map(),
+): (Pick<T, "id" | "pontos"> & { posicao: number })[] {
   return jogadores
-    .map((j) => ({ id: j.id, pontos: j.pontos, posicao: 1 + jogadores.filter((o) => o.pontos > j.pontos).length }))
+    .map((j) => ({
+      id: j.id,
+      pontos: j.pontos,
+      posicao: desempate.get(j.id) ?? 1 + jogadores.filter((o) => o.pontos > j.pontos).length,
+    }))
     .sort((a, b) => a.posicao - b.posicao || a.id - b.id);
+}
+
+/* ---------- Duelo da bomba (parte 3) ---------- */
+
+/** Grupo de empatados que vai a duelo (specs/003-duelo-da-bomba/data-model.md: GrupoEmpate). */
+export interface GrupoEmpate {
+  lugar: number; // melhor lugar do grupo: o "lugar em disputa"
+  ids: number[];
+}
+
+/**
+ * Empates do pódio (FR-001 a FR-003): grupos de 2 ou mais na mesma posição, com a posição no 1º, 2º
+ * ou 3º, do pior lugar para o melhor. Um grupo que começa no 3º e passa dele também entra.
+ */
+export function gruposDeEmpate(classificacao: readonly { id: number; posicao: number }[]): GrupoEmpate[] {
+  const porLugar = new Map<number, number[]>();
+  for (const { id, posicao } of classificacao) porLugar.set(posicao, [...(porLugar.get(posicao) ?? []), id]);
+  return [...porLugar]
+    .filter(([lugar, ids]) => lugar <= 3 && ids.length >= 2)
+    .map(([lugar, ids]) => ({ lugar, ids: [...ids].sort((a, b) => a - b) }))
+    .sort((a, b) => b.lugar - a.lugar);
+}
+
+/** Acerto no duelo (FR-009): a até 10% da resposta certa, sem arredondar a margem. */
+export function acertouNoDuelo(chute: number, certa: number): boolean {
+  return arredondar(Math.abs(chute - certa)) <= arredondar(MARGEM_DUELO * Math.abs(certa));
+}
+
+/** "é mais" quando a resposta é maior que o chute, "é menos" quando é menor (FR-008). */
+export function dicaDoDuelo(chute: number, certa: number): DicaDuelo {
+  if (acertouNoDuelo(chute, certa)) return "acertou";
+  return certa > chute ? "mais" : "menos";
 }
 
 /**

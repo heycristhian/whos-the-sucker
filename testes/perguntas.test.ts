@@ -2,7 +2,7 @@
 // Constituição, Princípio VI: toda pergunta tem resposta numérica, unidade e fonte conferida.
 import { describe, expect, it } from "vitest";
 import type { Pergunta } from "../compartilhado/mensagens.ts";
-import { BANCO, carregarBanco, sortearUma, validarPergunta } from "../servidor/perguntas.ts";
+import { BANCO, bancoDoDuelo, carregarBanco, sortearDoDuelo, sortearUma, validarPergunta } from "../servidor/perguntas.ts";
 
 const valida: Pergunta = {
   id: "teste",
@@ -139,5 +139,41 @@ describe("sortearUma (parte 2: uma pergunta por rodada)", () => {
 
   it("recusa banco vazio", () => {
     expect(() => sortearUma([], new Set(), new Set())).toThrow();
+  });
+});
+
+describe("perguntas do duelo (parte 3, FR-015 e FR-016)", () => {
+  const misturado: Pergunta[] = [
+    { ...valida, id: "inteira" },
+    { ...valida, id: "ano", ano: true, unidade: "", certa: 1969 },
+    { ...valida, id: "quebrada", certa: 4.5 },
+  ];
+
+  it("o banco do duelo tem só respostas inteiras e nenhuma de ano", () => {
+    expect(bancoDoDuelo(misturado).map((p) => p.id)).toEqual(["inteira"]);
+  });
+
+  it("o banco do jogo tem perguntas suficientes para o duelo", () => {
+    expect(bancoDoDuelo(BANCO).length).toBeGreaterThanOrEqual(100);
+  });
+
+  it("não repete as da partida nem as do próprio duelo", () => {
+    const banco = bancoDe(5);
+    const daPartida = new Set(["p1", "p2"]);
+    const doDuelo = new Set(["p3", "p4"]);
+    expect(sortearDoDuelo(banco, new Set(), daPartida, doDuelo).id).toBe("p5");
+  });
+
+  it("quando acabam, voltam as da partida, mas não as do mesmo duelo", () => {
+    const banco = bancoDe(3);
+    const daPartida = new Set(["p1", "p2", "p3"]);
+    const doDuelo = new Set(["p1", "p2"]);
+    expect(sortearDoDuelo(banco, new Set(), daPartida, doDuelo).id).toBe("p3");
+  });
+
+  it("com o banco inteiro já usado no duelo, repete em vez de travar", () => {
+    const banco = bancoDe(2);
+    const doDuelo = new Set(["p1", "p2"]);
+    expect(["p1", "p2"]).toContain(sortearDoDuelo(banco, new Set(), doDuelo, doDuelo).id);
   });
 });

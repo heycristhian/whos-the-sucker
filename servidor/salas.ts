@@ -1,6 +1,7 @@
 // Salas em memória e a ligação entre cada conexão e o seu lugar na sala.
 // Modelo: specs/001-partida-basica/data-model.md. Mensagens: contracts/mensagens.md.
 // Parte 2 (presença, pausa, saídas): specs/002-entradas-e-saidas/data-model.md e research.md.
+// Parte 3 (duelo da bomba): specs/003-duelo-da-bomba/data-model.md e research.md.
 import { randomBytes, randomInt } from "node:crypto";
 import type {
   Boneco,
@@ -17,6 +18,8 @@ import type {
   Resposta,
   ServidorParaCliente,
   Situacao,
+  DicaDuelo,
+  EtapaDuelo,
 } from "../compartilhado/mensagens.ts";
 import {
   BONECOS,
@@ -31,7 +34,8 @@ import {
   PAUSA_FIM_CHUTE_MS,
   TOLERANCIA_QUEDA_MS,
 } from "../compartilhado/mensagens.ts";
-import { lerChute, pontuarRodada, type ResultadoRodada } from "../compartilhado/regras.ts";
+import { type GrupoEmpate, lerChute, pontuarRodada, type ResultadoRodada } from "../compartilhado/regras.ts";
+import type { Duelistas } from "./duelo.ts";
 import { BANCO, sortearUma } from "./perguntas.ts";
 import { cabeMais, conectados, naMesa } from "./presenca.ts";
 import { montarFoto } from "./visao.ts";
@@ -101,6 +105,33 @@ export interface Rodada {
   restanteAoEncerrar: number | null; // onde o cronômetro parou, para mostrar congelado
 }
 
+/* ---------- Duelo da bomba (parte 3, data-model.md) ---------- */
+
+/** A bomba acesa (data-model.md: Bomba). Nada daqui entra na foto além de "acesa" ou "parada". */
+export interface Bomba {
+  pavioMs: number; // o momento secreto da explosão, em tempo aceso
+  queimadoMs: number; // tempo aceso já gasto, sem pausas, respostas e quedas do dono
+  acesaDesde: number | null; // hora em que voltou a queimar; null quando parada
+  cancelar: (() => void) | null; // cancela o alarme da explosão
+}
+
+/** Chute do duelo (data-model.md: ChuteDuelo). */
+export interface ChuteDuelo {
+  valor: number;
+  dica: DicaDuelo;
+}
+
+/** O duelo em andamento (data-model.md: Duelo). */
+export interface Duelo extends Duelistas {
+  comBomba: number | null;
+  etapa: EtapaDuelo;
+  pergunta: Pergunta | null;
+  chutes: ChuteDuelo[]; // da pergunta atual, do mais antigo para o mais recente
+  bomba: Bomba | null;
+  usadas: Set<string>;
+  explodiu: number | null;
+}
+
 export interface Sala {
   codigo: string;
   config: Config;
@@ -124,6 +155,11 @@ export interface Sala {
   filaVaga: number[]; // ids de quem aguarda vaga, na ordem de chegada (FR-022a)
   tokensAssumidos: Set<string>; // tokens trocados por um pedido de volta aprovado: não valem mais
   proximoPedido: number;
+  // Parte 3 (data-model.md: Sala, campos novos)
+  filaDuelos: GrupoEmpate[]; // grupos que ainda faltam, do pior lugar para o melhor
+  duelo: Duelo | null;
+  desempate: Map<number, number>; // id → posição decidida no duelo
+  perguntasDosDuelos: Set<string>;
 }
 
 /** Agenda uma ação para daqui a `ms` e devolve como cancelar. Nos testes, um relógio falso. */
@@ -233,6 +269,10 @@ export class Salas {
       filaVaga: [],
       tokensAssumidos: new Set(),
       proximoPedido: 1,
+      filaDuelos: [],
+      duelo: null,
+      desempate: new Map(),
+      perguntasDosDuelos: new Set(),
     };
     this.salas.set(sala.codigo, sala);
     return sala;
@@ -452,7 +492,9 @@ export class Salas {
     sala.encerramentoChute = null;
 
     if (sala.numeroRodada >= sala.config.rodadas) {
-      sala.fase = "fim";
+      this.#garantirAnfitriao(sala);
+      this.#terminarPartida(sala);
+      return true;
     } else {
       sala.fase = "lobby";
       sala.partidaParada = { rodadasJogadas };
@@ -833,9 +875,8 @@ export class Salas {
     const { sala } = contexto;
     if (!sala.partidaParada) return falha("foraDeFase");
     sala.partidaParada = null;
-    sala.fase = "fim";
     this.tocar(sala);
-    this.transmitir(sala);
+    this.#terminarPartida(sala);
     return { ok: true };
   }
 
@@ -941,8 +982,10 @@ export class Salas {
     if (sala.fase === "placar") {
       sala.numeroRodada += 1;
       this.#abrirRodada(sala);
+    } else if (sala.numeroRodada >= sala.config.rodadas) {
+      this.#terminarPartida(sala);
     } else {
-      sala.fase = sala.numeroRodada >= sala.config.rodadas ? "fim" : "placar";
+      sala.fase = "placar";
       this.transmitir(sala);
     }
     return { ok: true };
@@ -970,6 +1013,10 @@ export class Salas {
     sala.partidaParada = null;
     sala.pendentes.clear();
     sala.pausa = null;
+    sala.filaDuelos = [];
+    sala.duelo = null;
+    sala.desempate = new Map();
+    sala.perguntasDosDuelos = new Set();
     this.#atrasadosViramJogadores(sala);
     this.tocar(sala);
     this.#mudouPresenca(sala);
@@ -1073,6 +1120,15 @@ export class Salas {
   }
 
   /* ---------- Passagem de fase ---------- */
+
+  /**
+   * Fim da última rodada, regra dos 4 na última rodada ou partida parada encerrada: todos os
+   * caminhos para o pódio passam por aqui (research.md §2), para nenhum pular o duelo.
+   */
+  #terminarPartida(sala: Sala): void {
+    sala.fase = "fim";
+    this.transmitir(sala);
+  }
 
   #abrirRodada(sala: Sala): void {
     // Uma pergunta nova por rodada aberta, sem repetir as desta partida (research.md §7).
