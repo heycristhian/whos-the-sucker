@@ -65,20 +65,20 @@ posição em disputa** é o de data-model.md (seção Duelo).
 
 ### Tests for User Story 1
 
-- [ ] T010 [P] [US1] Criar `testes/duelo.test.ts` com os cenários de aceitação 1 a 7 da US1: entra no duelo em vez do placar; abertura de 5 s e depois pergunta, com a bomba no primeiro da ordem sorteada; só o dono chuta (`soComBomba`); chute fora da margem entra com dica; chute repetido é recusado (`chuteRepetido`); acerto mostra a resposta por 2 s com a bomba parada e passa a bomba com pergunta nova; explosão no tempo sorteado (relógio falso e `aleatorio` fixo: 40 000 e 75 000 ms), contando só a etapa `pergunta`; vencedor; `avancar { de: "duelo" }` leva ao `fim` com o desempate; sem empate no pódio, vai direto ao `fim`
-- [ ] T011 [P] [US1] Casos novos em `testes/visao.test.ts` (contracts/mensagens.md, "O que nunca sai antes da hora"): nenhuma foto do duelo, em nenhuma etapa, tem o pavio, o tempo queimado ou tempo restante; `respostaCerta` só na etapa `acerto`; `pergunta` sem `certa`; `chutes` com no máximo 4, do mais recente ao mais antigo; nenhum token
+- [X] T010 [P] [US1] Criar `testes/duelo.test.ts` com os cenários de aceitação 1 a 7 da US1: entra no duelo em vez do placar; abertura de 5 s e depois pergunta, com a bomba no primeiro da ordem sorteada; só o dono chuta (`soComBomba`); chute fora da margem entra com dica; chute repetido é recusado (`chuteRepetido`); acerto mostra a resposta por 2 s com a bomba parada e passa a bomba com pergunta nova; explosão no tempo sorteado (relógio falso e `aleatorio` fixo: 40 000 e 75 000 ms), contando só a etapa `pergunta`; vencedor; `avancar { de: "duelo" }` leva ao `fim` com o desempate; sem empate no pódio, vai direto ao `fim`
+- [X] T011 [P] [US1] Casos novos em `testes/visao.test.ts` (contracts/mensagens.md, "O que nunca sai antes da hora"): nenhuma foto do duelo, em nenhuma etapa, tem o pavio, o tempo queimado ou tempo restante; `respostaCerta` só na etapa `acerto`; `pergunta` sem `certa`; `chutes` com no máximo 4, do mais recente ao mais antigo; nenhum token
 
 ### Implementation for User Story 1
 
-- [ ] T012 [US1] Em `servidor/salas.ts`, `#terminarPartida` monta a fila (`montarFila` + `prepararGrupo`, gravando em `Sala.desempate` quem não duela) e abre o primeiro duelo: ordem sorteada (`Duelo.ordem`), etapa `abertura` com o alarme de `ABERTURA_DUELO_MS`, depois etapa `pergunta` com a pergunta do duelo e a bomba no primeiro da ordem (data-model.md: Duelo, "Estados do duelo")
-- [ ] T013 [US1] Em `servidor/salas.ts`, criar a bomba (data-model.md: `Bomba.pavioMs`, `Bomba.queimadoMs`, `Bomba.acesaDesde`, `Bomba.cancelar`) com `pavioMs` sorteado pelo `aleatorio` da sala, e `#ajustarBomba`, que acende ou para conforme a regra "queima se, e só se" de data-model.md (research.md §3); chamar depois de toda mudança de etapa. Ao vencer o alarme: etapa `explosao` (`EXPLOSAO_DUELO_MS`), elimina quem tinha a bomba (`eliminar`, motivo `explodiu`) e, com um só vivo, etapa `vencedor` com o desempate gravado. Ampliar `testes/apoio.ts` com `chutarDuelo`
-- [ ] T014 [US1] Em `servidor/salas.ts`, o pedido `chutarDuelo` (validações da tabela de data-model.md), registrado em `atender`: lê com `lerChute`, guarda em `Duelo.chutes` com a dica; no acerto, etapa `acerto` por `RESPOSTA_DUELO_MS` (bomba parada) e depois `pergunta` nova com a bomba no próximo da ordem (`proximoDaOrdem`). `avancar` aceita `{ de: "duelo" }` na etapa `vencedor` e vai ao `fim` (ou ao próximo duelo, na US2). Ampliar `testes/apoio.ts` com `avancarDuelo`
-- [ ] T015 [US1] Em `servidor/visao.ts`, montar a `FotoDuelo` campo a campo, conforme `contracts/mensagens.md` (só os 4 últimos chutes, do mais recente; `respostaCerta` só no acerto; `bombaParada` falso por enquanto)
-- [ ] T016 [P] [US1] Em `cliente/src/conexao.svelte.ts`, a função de enviar `chutarDuelo`, no mesmo jeito de `chutar`
-- [ ] T017 [P] [US1] Criar `cliente/src/componentes/ChutesDuelo.svelte`: os chutes da foto (até 4), o mais recente em cima, os mais antigos esmaecendo, sem rolagem; números no formato brasileiro (`cliente/src/formato.ts`)
-- [ ] T018 [P] [US1] Criar `cliente/src/componentes/AberturaDuelo.svelte` (research.md §8): tarjas de cinema, "EMPATE!", "Valendo o Nº lugar", os duelistas entrando de lados opostos com "VS" e a bomba caindo; um toque esconde a cena só neste aparelho; respeita `prefers-reduced-motion`. Referência visual: `prototipo/jogo.css`, seção da abertura do empate
-- [ ] T019 [P] [US1] Criar `cliente/src/componentes/ExplosaoDuelo.svelte` (research.md §8): clarão, tela tremendo, onda de choque, estilhaços, "BUM!" e o boneco de quem explodiu arremessado e chamuscado, sem botão de pular; respeita `prefers-reduced-motion`. Referência visual: `prototipo/jogo.css`, seção da explosão
-- [ ] T020 [US1] Criar `cliente/src/telas/Duelo.svelte` e ligar em `cliente/src/telas/Fase.svelte`: abertura (com "Prepare-se..." depois de pulada), pergunta, duelistas com quem tem a bomba destacado, bomba acesa sem tempo (`cliente/src/componentes/Bomba.svelte` ou um desenho próprio, sem número), lista de chutes, campo de chute só para o dono (com os erros do servidor), resposta no acerto, explosão e tela do vencedor com o botão do anfitrião ("VER O PÓDIO")
+- [X] T012 [US1] Em `servidor/salas.ts`, `#terminarPartida` monta a fila (`montarFila` + `prepararGrupo`, gravando em `Sala.desempate` quem não duela) e abre o primeiro duelo: ordem sorteada (`Duelo.ordem`), etapa `abertura` com o alarme de `ABERTURA_DUELO_MS`, depois etapa `pergunta` com a pergunta do duelo e a bomba no primeiro da ordem (data-model.md: Duelo, "Estados do duelo")
+- [X] T013 [US1] Em `servidor/salas.ts`, criar a bomba (data-model.md: `Bomba.pavioMs`, `Bomba.queimadoMs`, `Bomba.acesaDesde`, `Bomba.cancelar`) com `pavioMs` sorteado pelo `aleatorio` da sala, e `#ajustarBomba`, que acende ou para conforme a regra "queima se, e só se" de data-model.md (research.md §3); chamar depois de toda mudança de etapa. Ao vencer o alarme: etapa `explosao` (`EXPLOSAO_DUELO_MS`), elimina quem tinha a bomba (`eliminar`, motivo `explodiu`) e, com um só vivo, etapa `vencedor` com o desempate gravado. Ampliar `testes/apoio.ts` com `chutarDuelo`
+- [X] T014 [US1] Em `servidor/salas.ts`, o pedido `chutarDuelo` (validações da tabela de data-model.md), registrado em `atender`: lê com `lerChute`, guarda em `Duelo.chutes` com a dica; no acerto, etapa `acerto` por `RESPOSTA_DUELO_MS` (bomba parada) e depois `pergunta` nova com a bomba no próximo da ordem (`proximoDaOrdem`). `avancar` aceita `{ de: "duelo" }` na etapa `vencedor` e vai ao `fim` (ou ao próximo duelo, na US2). Ampliar `testes/apoio.ts` com `avancarDuelo`
+- [X] T015 [US1] Em `servidor/visao.ts`, montar a `FotoDuelo` campo a campo, conforme `contracts/mensagens.md` (só os 4 últimos chutes, do mais recente; `respostaCerta` só no acerto; `bombaParada` falso por enquanto)
+- [X] T016 [P] [US1] Em `cliente/src/conexao.svelte.ts`, a função de enviar `chutarDuelo`, no mesmo jeito de `chutar`
+- [X] T017 [P] [US1] Criar `cliente/src/componentes/ChutesDuelo.svelte`: os chutes da foto (até 4), o mais recente em cima, os mais antigos esmaecendo, sem rolagem; números no formato brasileiro (`cliente/src/formato.ts`)
+- [X] T018 [P] [US1] Criar `cliente/src/componentes/AberturaDuelo.svelte` (research.md §8): tarjas de cinema, "EMPATE!", "Valendo o Nº lugar", os duelistas entrando de lados opostos com "VS" e a bomba caindo; um toque esconde a cena só neste aparelho; respeita `prefers-reduced-motion`. Referência visual: `prototipo/jogo.css`, seção da abertura do empate
+- [X] T019 [P] [US1] Criar `cliente/src/componentes/ExplosaoDuelo.svelte` (research.md §8): clarão, tela tremendo, onda de choque, estilhaços, "BUM!" e o boneco de quem explodiu arremessado e chamuscado, sem botão de pular; respeita `prefers-reduced-motion`. Referência visual: `prototipo/jogo.css`, seção da explosão
+- [X] T020 [US1] Criar `cliente/src/telas/Duelo.svelte` e ligar em `cliente/src/telas/Fase.svelte`: abertura (com "Prepare-se..." depois de pulada), pergunta, duelistas com quem tem a bomba destacado, bomba acesa sem tempo (`cliente/src/componentes/Bomba.svelte` ou um desenho próprio, sem número), lista de chutes, campo de chute só para o dono (com os erros do servidor), resposta no acerto, explosão e tela do vencedor com o botão do anfitrião ("VER O PÓDIO")
 
 **Checkpoint**: roteiros 2 a 5 do quickstart.md funcionam no navegador; `npm test` passa
 
@@ -92,13 +92,13 @@ posição em disputa** é o de data-model.md (seção Duelo).
 
 ### Tests for User Story 2
 
-- [ ] T021 [P] [US2] Casos novos em `testes/duelo.test.ts` com os cenários de aceitação 1 a 6 da US2: dois grupos (o de baixo primeiro); grupo do 4º sem duelo; grupo que começa no 3º e passa dele; três duelistas com duas explosões (3º, depois 2º); bomba nova com pavio novo começando pelo próximo depois de quem explodiu; acerto passa pela ordem pulando eliminados; botão do vencedor leva ao próximo duelo e, no último, ao `fim`; perguntas não se repetem entre os duelos da partida
+- [X] T021 [P] [US2] Casos novos em `testes/duelo.test.ts` com os cenários de aceitação 1 a 6 da US2: dois grupos (o de baixo primeiro); grupo do 4º sem duelo; grupo que começa no 3º e passa dele; três duelistas com duas explosões (3º, depois 2º); bomba nova com pavio novo começando pelo próximo depois de quem explodiu; acerto passa pela ordem pulando eliminados; botão do vencedor leva ao próximo duelo e, no último, ao `fim`; perguntas não se repetem entre os duelos da partida
 
 ### Implementation for User Story 2
 
-- [ ] T022 [US2] Em `servidor/salas.ts`, depois da explosão com dois ou mais vivos: etapa `pergunta` com pergunta nova e bomba nova (novo `Bomba.pavioMs`) no próximo da ordem depois de quem explodiu; `avancar { de: "duelo" }` abre o próximo grupo de `Sala.filaDuelos` (abertura de novo) ou vai ao `fim`; `Sala.perguntasDosDuelos` recebe as perguntas de cada duelo
-- [ ] T023 [US2] Em `servidor/visao.ts`, `ultimoDuelo`, `vivos` e `eliminados` com a posição de cada um (contracts/mensagens.md)
-- [ ] T024 [US2] Em `cliente/src/telas/Duelo.svelte`, mostrar os eliminados com a posição que ficaram (apagados) e o texto do botão do anfitrião: "PRÓXIMO DUELO" ou "VER O PÓDIO" (`ultimoDuelo`)
+- [X] T022 [US2] Em `servidor/salas.ts`, depois da explosão com dois ou mais vivos: etapa `pergunta` com pergunta nova e bomba nova (novo `Bomba.pavioMs`) no próximo da ordem depois de quem explodiu; `avancar { de: "duelo" }` abre o próximo grupo de `Sala.filaDuelos` (abertura de novo) ou vai ao `fim`; `Sala.perguntasDosDuelos` recebe as perguntas de cada duelo
+- [X] T023 [US2] Em `servidor/visao.ts`, `ultimoDuelo`, `vivos` e `eliminados` com a posição de cada um (contracts/mensagens.md)
+- [X] T024 [US2] Em `cliente/src/telas/Duelo.svelte`, mostrar os eliminados com a posição que ficaram (apagados) e o texto do botão do anfitrião: "PRÓXIMO DUELO" ou "VER O PÓDIO" (`ultimoDuelo`)
 
 **Checkpoint**: roteiro 7 do quickstart.md funciona; `npm test` passa
 
@@ -112,11 +112,11 @@ posição em disputa** é o de data-model.md (seção Duelo).
 
 ### Tests for User Story 3
 
-- [ ] T025 [P] [US3] Casos novos em `testes/duelo.test.ts`: um não duelista, um eliminado, um espectador atrasado e o anfitrião que só assiste recebem a mesma foto do duelo (pergunta, `comBomba`, chutes) e têm o `chutarDuelo` recusado (`soComBomba` ou `soJogador`); quem entra durante o duelo vira espectador atrasado
+- [X] T025 [P] [US3] Casos novos em `testes/duelo.test.ts`: um não duelista, um eliminado, um espectador atrasado e o anfitrião que só assiste recebem a mesma foto do duelo (pergunta, `comBomba`, chutes) e têm o `chutarDuelo` recusado (`soComBomba` ou `soJogador`); quem entra durante o duelo vira espectador atrasado
 
 ### Implementation for User Story 3
 
-- [ ] T026 [US3] Em `cliente/src/telas/Espectador.svelte`, mostrar a tela do duelo na TV (mesma classe de letras grandes da parte 2), sem campo de chute; em `cliente/src/telas/Duelo.svelte`, quem não tem a bomba vê "Vez de X" no lugar do campo
+- [X] T026 [US3] Em `cliente/src/telas/Espectador.svelte`, mostrar a tela do duelo na TV (mesma classe de letras grandes da parte 2), sem campo de chute; em `cliente/src/telas/Duelo.svelte`, quem não tem a bomba vê "Vez de X" no lugar do campo
 
 **Checkpoint**: roteiro 8 do quickstart.md funciona
 
@@ -130,14 +130,14 @@ posição em disputa** é o de data-model.md (seção Duelo).
 
 ### Tests for User Story 4
 
-- [ ] T027 [P] [US4] Casos novos em `testes/duelo.test.ts` com os cenários de aceitação 1 a 7 da US4: dono cai e a bomba para na hora (o tempo parado não conta), volta e ela continua; bomba passa para um duelista sem sinal e para na hora; 15 s fora pausa a sala e pergunta ao anfitrião; esperar e voltar continua com o tempo que faltava; continuar sem ele elimina com a pior posição (motivo `saiu`) e, se tinha a bomba, passa com pergunta nova e o mesmo pavio; sobra um, ele vence; não duelista que cai ou sai não pausa; remoção de duelista elimina; regra dos 4 não vale; a bomba nunca explode com o dono sem sinal (SC-002a)
+- [X] T027 [P] [US4] Casos novos em `testes/duelo.test.ts` com os cenários de aceitação 1 a 7 da US4: dono cai e a bomba para na hora (o tempo parado não conta), volta e ela continua; bomba passa para um duelista sem sinal e para na hora; 15 s fora pausa a sala e pergunta ao anfitrião; esperar e voltar continua com o tempo que faltava; continuar sem ele elimina com a pior posição (motivo `saiu`) e, se tinha a bomba, passa com pergunta nova e o mesmo pavio; sobra um, ele vence; não duelista que cai ou sai não pausa; remoção de duelista elimina; regra dos 4 não vale; a bomba nunca explode com o dono sem sinal (SC-002a)
 
 ### Implementation for User Story 4
 
-- [ ] T028 [US4] Em `servidor/salas.ts`, chamar `#ajustarBomba` depois de toda mudança de presença e de pausa (`desligar`, `#mudouPresenca`, `#esperarPor`, `#despausar`), para a bomba parar com o dono sem sinal (research.md §3)
-- [ ] T029 [US4] Em `servidor/salas.ts`, na fase `duelo`: `#venceuQueda` e `sair` deixam duelista pendente (pausa, como na partida) e não duelista `fora` sem pausa; depois de `decidirEspera` (continuar) e de `remover`, todo duelista que ficou `fora` é eliminado (`eliminar`, motivo `saiu`), com a bomba passando ao próximo com pergunta nova e o mesmo pavio, e vencedor se sobrar um (FR-024, FR-025, research.md §5)
-- [ ] T030 [US4] Em `servidor/visao.ts`, `bombaParada` verdadeiro quando o dono está sem sinal (data-model.md: regra "queima se, e só se"); caso em `testes/visao.test.ts`
-- [ ] T031 [US4] Em `cliente/src/telas/Duelo.svelte`, aviso "A bomba espera X voltar" quando `bombaParada`; a pausa da parte 2 (`cliente/src/componentes/Pausa.svelte`) continua por cima, sem mudança
+- [X] T028 [US4] Em `servidor/salas.ts`, chamar `#ajustarBomba` depois de toda mudança de presença e de pausa (`desligar`, `#mudouPresenca`, `#esperarPor`, `#despausar`), para a bomba parar com o dono sem sinal (research.md §3)
+- [X] T029 [US4] Em `servidor/salas.ts`, na fase `duelo`: `#venceuQueda` e `sair` deixam duelista pendente (pausa, como na partida) e não duelista `fora` sem pausa; depois de `decidirEspera` (continuar) e de `remover`, todo duelista que ficou `fora` é eliminado (`eliminar`, motivo `saiu`), com a bomba passando ao próximo com pergunta nova e o mesmo pavio, e vencedor se sobrar um (FR-024, FR-025, research.md §5)
+- [X] T030 [US4] Em `servidor/visao.ts`, `bombaParada` verdadeiro quando o dono está sem sinal (data-model.md: regra "queima se, e só se"); caso em `testes/visao.test.ts`
+- [X] T031 [US4] Em `cliente/src/telas/Duelo.svelte`, aviso "A bomba espera X voltar" quando `bombaParada`; a pausa da parte 2 (`cliente/src/componentes/Pausa.svelte`) continua por cima, sem mudança
 
 **Checkpoint**: roteiro 6 do quickstart.md funciona; `npm test` passa
 
@@ -145,9 +145,9 @@ posição em disputa** é o de data-model.md (seção Duelo).
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T032 Atualizar `REGRAS.md` com as decisões listadas no plan.md ("REGRAS.md a atualizar")
-- [ ] T033 [P] Conferir que `testes/carga.test.ts` continua passando e que nenhum alarme fica pendurado depois de apagar uma sala no meio de um duelo (`RelogioFalso.pendentes()`), inclusive a bomba
-- [ ] T034 Rodar `npm test`, `npm run check` e `npm run build`; validar com o Chrome (scripts de navegador no scratchpad, um perfil por jogador) os roteiros 2 a 8 do quickstart.md e conferir nas mensagens recebidas que nenhuma traz o pavio nem a resposta antes da hora
+- [X] T032 Atualizar `REGRAS.md` com as decisões listadas no plan.md ("REGRAS.md a atualizar")
+- [X] T033 [P] Conferir que `testes/carga.test.ts` continua passando e que nenhum alarme fica pendurado depois de apagar uma sala no meio de um duelo (`RelogioFalso.pendentes()`), inclusive a bomba
+- [X] T034 Rodar `npm test`, `npm run check` e `npm run build`; validar com o Chrome (scripts de navegador no scratchpad, um perfil por jogador) os roteiros 2 a 8 do quickstart.md e conferir nas mensagens recebidas que nenhuma traz o pavio nem a resposta antes da hora
 - [ ] T035 Playtest com celulares de verdade, seguindo o quickstart.md (feito pelo usuário)
 
 ---
