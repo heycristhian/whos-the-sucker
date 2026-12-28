@@ -99,7 +99,7 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 - A bomba explode num momento secreto, entre 40 e 75 segundos. Quem estiver com ela perde.
 - Com três ou mais empatados, quem explode sai com a pior posição e os demais continuam.
 - Duelista que sai e não é esperado fica com a pior posição em disputa; se sobrar um só, ele vence.
-- Só perguntas com resposta inteira, sem perguntas de ano.
+- Só perguntas com resposta inteira, sem perguntas de ano. Vêm do banco normal, filtrado, sem repetir as que já saíram na partida (decidido: não há banco próprio do duelo).
 - Os demais jogadores assistem.
 
 ### Telas
@@ -152,7 +152,6 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 ### Decidir
 
 - [ ] Na proporção, o que fazer com perguntas de resposta zero? (Sugestão: usar a diferença.)
-- [ ] O duelo usa um banco de perguntas próprio, de dificuldade parecida? Quantas?
 
 ### Fazer
 
