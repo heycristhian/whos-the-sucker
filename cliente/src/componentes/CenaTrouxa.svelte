@@ -1,10 +1,11 @@
 <!--
   Cena do trouxa em tela cheia (FR-018): escuro, holofote e o trouxa caindo com chapéu de burro.
-  Dura cerca de 4,5 s e some com um toque. Nesta versão é só visual (o som vem depois).
+  Dura cerca de 4,5 s e some com um toque. Tem um efeito de "fracasso" (parte 4), que para junto com a cena.
 -->
 <script lang="ts">
   import { onDestroy } from "svelte";
   import type { JogadorVisivel } from "../../../compartilhado/mensagens.ts";
+  import { tocarEfeito } from "../som.svelte.ts";
   import Boneco from "./Boneco.svelte";
 
   interface Props {
@@ -18,6 +19,9 @@
   const DURACAO_MS = 4500;
   const fim = setTimeout(() => aoTerminar(), DURACAO_MS);
   onDestroy(() => clearTimeout(fim));
+
+  // O efeito vive com a cena: pular a cena corta o som (parte 4, FR-020).
+  onDestroy(tocarEfeito("trouxa"));
 </script>
 
 <!-- Tocar em qualquer lugar da cena pula (no teclado: Enter, Espaço ou Esc). -->

@@ -15,6 +15,7 @@
   import ChutesDuelo from "../componentes/ChutesDuelo.svelte";
   import ExplosaoDuelo from "../componentes/ExplosaoDuelo.svelte";
   import { enviar } from "../conexao.svelte.ts";
+  import { tocarEfeito } from "../som.svelte.ts";
   import { comUnidade, jogadorDe, nomeDe } from "../formato.ts";
 
   let { foto }: { foto: FotoDuelo } = $props();
@@ -63,6 +64,15 @@
     avancando = false;
     erro = resposta.ok ? "" : resposta.erro;
   }
+
+  // Efeito de acerto, uma vez por pergunta: cada foto é um objeto novo, então compara com a última
+  // pergunta que já tocou (parte 4, FR-017).
+  let acertoTocado = "";
+  $effect(() => {
+    if (foto.etapa !== "acerto" || !foto.pergunta || foto.pergunta.texto === acertoTocado) return;
+    acertoTocado = foto.pergunta.texto;
+    tocarEfeito("acerto");
+  });
 
   const posicaoDe = (id: number) => foto.eliminados.find((e) => e.id === id)?.posicao;
 </script>
