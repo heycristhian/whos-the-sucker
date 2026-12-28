@@ -253,9 +253,11 @@ function batidaDoChute(quando: number, agora: number): number | null {
   return tensao.intervaloMs / 1000;
 }
 
-const INTERVALO_DUELO_S = 0.42;
-const BASE_DUELO = 98; // sol grave
-const DESENHO_DUELO = [1, 1.189, 1, 1.335];
+// A música do duelo já nasce no clima do fim do chute (rápida, aguda, dissonante) e fica assim do
+// começo ao fim: tensa o tempo todo, sem nunca mudar perto da explosão.
+const INTERVALO_DUELO_S = 0.24;
+const BASE_DUELO = 165; // mi, na altura do fim da música do chute
+const DESENHO_DUELO = [1, 1.059, 1, 1.414]; // tônica, segunda menor e trítono: notas que "brigam"
 
 /**
  * Batida da música do duelo (FR-015). Andamento, tom e volume fixos: nada aqui depende do tempo da
@@ -263,9 +265,10 @@ const DESENHO_DUELO = [1, 1.189, 1, 1.335];
  */
 function batidaDoDuelo(quando: number): number {
   const destino = barramentoMusica!;
-  nota(BASE_DUELO * DESENHO_DUELO[passo % 4]!, quando, 0.3, 0.3, "triangle", destino);
-  if (passo % 4 === 0) nota(BASE_DUELO / 2, quando, 0.45, 0.35, "sine", destino);
-  nota(passo % 2 === 0 ? 1760 : 1320, quando, 0.05, 0.07, "square", destino); // tique-taque
+  nota(BASE_DUELO * DESENHO_DUELO[passo % 4]!, quando, 0.2, 0.35, "triangle", destino);
+  if (passo % 4 < 2) nota(BASE_DUELO / 4, quando, 0.22, 0.45, "sine", destino); // coração: tum-tum
+  nota(passo % 2 === 0 ? 1760 : 1320, quando, 0.05, 0.1, "square", destino); // tique-taque
+  if (passo % 4 === 3) nota(BASE_DUELO * 4.24, quando, 0.15, 0.06, "sawtooth", destino); // alarme curto
   return INTERVALO_DUELO_S;
 }
 
