@@ -169,5 +169,2705 @@
     "ano": true,
     "categoria": "gerais",
     "fonte": "https://www.fifa.com/en/tournaments/mens/worldcup/uruguay-1930"
+  },
+  {
+    "id": "dentes-adulto",
+    "texto": "Quantos dentes tem a dentição completa de um adulto, contando os sisos?",
+    "unidade": "dentes",
+    "certa": 32,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Dente"
+  },
+  {
+    "id": "dentes-leite",
+    "texto": "Quantos dentes de leite tem uma criança?",
+    "unidade": "dentes",
+    "certa": 20,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Dente_decíduo"
+  },
+  {
+    "id": "ossos-cranio",
+    "texto": "Quantos ossos formam o crânio humano?",
+    "unidade": "ossos",
+    "certa": 22,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Crânio_humano"
+  },
+  {
+    "id": "costelas",
+    "texto": "Quantas costelas tem o corpo humano, somando os dois lados?",
+    "unidade": "costelas",
+    "certa": 24,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Costela"
+  },
+  {
+    "id": "ossos-pe",
+    "texto": "Quantos ossos tem um pé humano?",
+    "unidade": "ossos",
+    "certa": 26,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Pé"
+  },
+  {
+    "id": "cromossomos",
+    "texto": "Quantos cromossomos tem uma célula comum do corpo humano?",
+    "unidade": "cromossomos",
+    "certa": 46,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Cromossomo"
+  },
+  {
+    "id": "sangue-adulto",
+    "texto": "Quantos litros de sangue tem, em média, o corpo de um adulto?",
+    "unidade": "litros",
+    "certa": 5,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Sangue"
+  },
+  {
+    "id": "fios-cabelo",
+    "texto": "Em média, quantos fios de cabelo tem uma cabeça humana?",
+    "unidade": "fios",
+    "certa": 100000,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Hair"
+  },
+  {
+    "id": "nervos-cranianos",
+    "texto": "Quantos pares de nervos cranianos tem o ser humano?",
+    "unidade": "pares",
+    "certa": 12,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Nervos_cranianos"
+  },
+  {
+    "id": "nervos-espinhais",
+    "texto": "Quantos pares de nervos espinhais tem o ser humano?",
+    "unidade": "pares",
+    "certa": 31,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Nervo_espinal"
+  },
+  {
+    "id": "vertebras-pescoco",
+    "texto": "Quantas vértebras tem o pescoço humano?",
+    "unidade": "vértebras",
+    "certa": 7,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Vértebras_cervicais"
+  },
+  {
+    "id": "agua-corpo",
+    "texto": "Que porcentagem do corpo de um adulto é água, aproximadamente?",
+    "unidade": "%",
+    "certa": 60,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://www.usgs.gov/special-topics/water-science-school/science/water-you-water-and-human-body"
+  },
+  {
+    "id": "dentes-cachorro",
+    "texto": "Quantos dentes tem um cachorro adulto?",
+    "unidade": "dentes",
+    "certa": 42,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Cão"
+  },
+  {
+    "id": "dentes-gato",
+    "texto": "Quantos dentes tem um gato adulto?",
+    "unidade": "dentes",
+    "certa": 30,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Gato"
+  },
+  {
+    "id": "dedos-gato",
+    "texto": "Somando as quatro patas, quantos dedos tem um gato comum?",
+    "unidade": "dedos",
+    "certa": 18,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Gato"
+  },
+  {
+    "id": "gestacao-elefante",
+    "texto": "Quantos meses dura a gestação de uma elefanta-africana?",
+    "unidade": "meses",
+    "certa": 22,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/African_elephant"
+  },
+  {
+    "id": "gestacao-girafa",
+    "texto": "Quantos meses dura a gestação de uma girafa?",
+    "unidade": "meses",
+    "certa": 15,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Girafa"
+  },
+  {
+    "id": "gestacao-cadela",
+    "texto": "Quantos dias dura, em média, a gestação de uma cadela?",
+    "unidade": "dias",
+    "certa": 63,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Dog"
+  },
+  {
+    "id": "vertebras-girafa",
+    "texto": "Quantas vértebras tem o pescoço de uma girafa?",
+    "unidade": "vértebras",
+    "certa": 7,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Girafa"
+  },
+  {
+    "id": "bracos-lula",
+    "texto": "Somando braços e tentáculos, quantos tem uma lula?",
+    "unidade": "braços e tentáculos",
+    "certa": 10,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Lula_(molusco)"
+  },
+  {
+    "id": "comprimento-baleia-azul",
+    "texto": "Até quantos metros de comprimento pode chegar uma baleia-azul?",
+    "unidade": "metros",
+    "certa": 30,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Baleia-azul"
+  },
+  {
+    "id": "estomago-vaca",
+    "texto": "Em quantos compartimentos é dividido o estômago de uma vaca?",
+    "unidade": "compartimentos",
+    "certa": 4,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Ruminante"
+  },
+  {
+    "id": "asas-abelha",
+    "texto": "Quantas asas tem uma abelha?",
+    "unidade": "asas",
+    "certa": 4,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Abelha"
+  },
+  {
+    "id": "olhos-abelha",
+    "texto": "Quantos olhos tem uma abelha, contando os pequenos do alto da cabeça?",
+    "unidade": "olhos",
+    "certa": 5,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Abelha"
+  },
+  {
+    "id": "patas-caranguejo",
+    "texto": "Quantas patas tem um caranguejo, contando as duas garras?",
+    "unidade": "patas",
+    "certa": 10,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Caranguejo"
+  },
+  {
+    "id": "incubacao-galinha",
+    "texto": "Quantos dias leva para um ovo de galinha chocar?",
+    "unidade": "dias",
+    "certa": 21,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Galinha"
+  },
+  {
+    "id": "patas-escorpiao",
+    "texto": "Quantas patas tem um escorpião, sem contar as pinças?",
+    "unidade": "patas",
+    "certa": 8,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Escorpião"
+  },
+  {
+    "id": "coracao-baleia-azul",
+    "texto": "Quantos quilos pesa, em média, o coração de uma baleia-azul?",
+    "unidade": "quilos",
+    "certa": 180,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Blue_whale"
+  },
+  {
+    "id": "ovo-avestruz-galinhas",
+    "texto": "Um ovo de avestruz equivale a quantos ovos de galinha, aproximadamente?",
+    "unidade": "ovos",
+    "certa": 24,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Avestruz"
+  },
+  {
+    "id": "sono-coala",
+    "texto": "Até quantas horas por dia um coala dorme?",
+    "unidade": "horas",
+    "certa": 22,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Coala"
+  },
+  {
+    "id": "peso-filhote-panda",
+    "texto": "Quantos gramas pesa, em média, um panda-gigante recém-nascido?",
+    "unidade": "gramas",
+    "certa": 100,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Panda-gigante"
+  },
+  {
+    "id": "paises-fronteira-brasil",
+    "texto": "Com quantos países o Brasil faz fronteira?",
+    "unidade": "países",
+    "certa": 10,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Fronteiras_do_Brasil"
+  },
+  {
+    "id": "municipios-brasil",
+    "texto": "Quantos municípios tem o Brasil hoje?",
+    "unidade": "municípios",
+    "certa": 5571,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Municípios_do_Brasil"
+  },
+  {
+    "id": "area-brasil",
+    "texto": "Quantos milhões de km² tem a área do Brasil, aproximadamente?",
+    "unidade": "milhões de km²",
+    "certa": 8.5,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Geografia_do_Brasil"
+  },
+  {
+    "id": "populacao-brasil-2022",
+    "texto": "Segundo o Censo 2022, quantos milhões de habitantes tinha o Brasil?",
+    "unidade": "milhões de habitantes",
+    "certa": 203,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Censo_demográfico_do_Brasil_de_2022"
+  },
+  {
+    "id": "populacao-sp-2022",
+    "texto": "Segundo o Censo 2022, quantos milhões de habitantes tinha a cidade de São Paulo?",
+    "unidade": "milhões de habitantes",
+    "certa": 11.45,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/São_Paulo"
+  },
+  {
+    "id": "populacao-rio-2022",
+    "texto": "Segundo o Censo 2022, quantos milhões de habitantes tinha a cidade do Rio de Janeiro?",
+    "unidade": "milhões de habitantes",
+    "certa": 6.2,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Rio_de_Janeiro"
+  },
+  {
+    "id": "pico-neblina",
+    "texto": "Quantos metros de altitude tem o Pico da Neblina, o ponto mais alto do Brasil?",
+    "unidade": "metros",
+    "certa": 2995,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Pico_da_Neblina"
+  },
+  {
+    "id": "ponte-rio-niteroi",
+    "texto": "Quantos quilômetros de extensão tem a Ponte Rio-Niterói?",
+    "unidade": "km",
+    "certa": 13.29,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Ponte_Rio-Niterói"
+  },
+  {
+    "id": "pao-de-acucar",
+    "texto": "Quantos metros de altura tem o Pão de Açúcar, no Rio de Janeiro?",
+    "unidade": "metros",
+    "certa": 396,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Pão_de_Açúcar_(Rio_de_Janeiro)"
+  },
+  {
+    "id": "corcovado",
+    "texto": "Quantos metros de altitude tem o morro do Corcovado, onde fica o Cristo Redentor?",
+    "unidade": "metros",
+    "certa": 710,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Corcovado"
+  },
+  {
+    "id": "quedas-iguacu",
+    "texto": "Quantas quedas d'água formam as Cataratas do Iguaçu?",
+    "unidade": "quedas",
+    "certa": 275,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Cataratas_do_Iguaçu"
+  },
+  {
+    "id": "fusos-brasil",
+    "texto": "Quantos fusos horários tem o Brasil?",
+    "unidade": "fusos",
+    "certa": 4,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Fusos_horários_no_Brasil"
+  },
+  {
+    "id": "via-dutra",
+    "texto": "Quantos quilômetros tem a Via Dutra, entre São Paulo e Rio de Janeiro?",
+    "unidade": "km",
+    "certa": 402,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Rodovia_Presidente_Dutra"
+  },
+  {
+    "id": "estados-nordeste",
+    "texto": "Quantos estados tem a Região Nordeste?",
+    "unidade": "estados",
+    "certa": 9,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Região_Nordeste_do_Brasil"
+  },
+  {
+    "id": "amazonia-no-brasil",
+    "texto": "Que porcentagem da Floresta Amazônica fica no Brasil, aproximadamente?",
+    "unidade": "%",
+    "certa": 60,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Amazon_rainforest"
+  },
+  {
+    "id": "paises-amazonia",
+    "texto": "Por quantos países e territórios se estende a Floresta Amazônica?",
+    "unidade": "países e territórios",
+    "certa": 9,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Amazon_rainforest"
+  },
+  {
+    "id": "ilhas-noronha",
+    "texto": "Quantas ilhas e ilhotas formam o arquipélago de Fernando de Noronha?",
+    "unidade": "ilhas",
+    "certa": 21,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Fernando_de_Noronha"
+  },
+  {
+    "id": "estrelas-bandeira",
+    "texto": "Quantas estrelas tem a bandeira do Brasil?",
+    "unidade": "estrelas",
+    "certa": 27,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Bandeira_do_Brasil"
+  },
+  {
+    "id": "letras-ordem-progresso",
+    "texto": "Quantas letras tem a frase \"Ordem e Progresso\" da bandeira?",
+    "unidade": "letras",
+    "certa": 15,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Bandeira_do_Brasil"
+  },
+  {
+    "id": "deputados-federais",
+    "texto": "Quantos deputados federais tem o Brasil?",
+    "unidade": "deputados",
+    "certa": 513,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Câmara_dos_Deputados_do_Brasil"
+  },
+  {
+    "id": "vereadores-sp",
+    "texto": "Quantos vereadores tem a Câmara Municipal de São Paulo?",
+    "unidade": "vereadores",
+    "certa": 55,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Câmara_Municipal_de_São_Paulo"
+  },
+  {
+    "id": "idade-presidente",
+    "texto": "Qual a idade mínima, em anos, para ser presidente do Brasil?",
+    "unidade": "anos",
+    "certa": 35,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Presidente_do_Brasil"
+  },
+  {
+    "id": "mandato-senador",
+    "texto": "Quantos anos dura o mandato de um senador no Brasil?",
+    "unidade": "anos",
+    "certa": 8,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Senado_Federal_do_Brasil"
+  },
+  {
+    "id": "itaipu-unidades",
+    "texto": "Quantas unidades geradoras tem a usina de Itaipu?",
+    "unidade": "unidades",
+    "certa": 20,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Usina_Hidrelétrica_de_Itaipu"
+  },
+  {
+    "id": "itaipu-altura",
+    "texto": "Quantos metros de altura tem a barragem de Itaipu?",
+    "unidade": "metros",
+    "certa": 196,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Usina_Hidrelétrica_de_Itaipu"
+  },
+  {
+    "id": "escadaria-penha",
+    "texto": "Quantos degraus tem a escadaria da Igreja da Penha, no Rio de Janeiro?",
+    "unidade": "degraus",
+    "certa": 382,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Igreja_de_Nossa_Senhora_da_Penha_(Rio_de_Janeiro)"
+  },
+  {
+    "id": "profetas-congonhas",
+    "texto": "Quantas estátuas de profetas Aleijadinho esculpiu em Congonhas (MG)?",
+    "unidade": "estátuas",
+    "certa": 12,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Santuário_do_Bom_Jesus_de_Matosinhos"
+  },
+  {
+    "id": "ilhas-angra",
+    "texto": "Quantas ilhas tem a baía de Angra dos Reis, segundo a conta tradicional?",
+    "unidade": "ilhas",
+    "certa": 365,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Angra_dos_Reis"
+  },
+  {
+    "id": "pontos-cnh",
+    "texto": "Com quantos pontos na CNH o motorista sem infração gravíssima tem a carteira suspensa?",
+    "unidade": "pontos",
+    "certa": 40,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran"
+  },
+  {
+    "id": "digitos-cpf",
+    "texto": "Quantos dígitos tem um CPF?",
+    "unidade": "dígitos",
+    "certa": 11,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Cadastro_de_Pessoas_Físicas"
+  },
+  {
+    "id": "mega-sena-chance",
+    "texto": "Com uma aposta simples de 6 números, a chance de ganhar a Mega-Sena é de 1 em quantas?",
+    "unidade": "chances",
+    "certa": 50063860,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx"
+  },
+  {
+    "id": "cedulas-real",
+    "texto": "Quantos valores diferentes de cédulas do Real estão em circulação?",
+    "unidade": "cédulas",
+    "certa": 7,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Cédulas_do_Real"
+  },
+  {
+    "id": "moedas-real",
+    "texto": "Quantos valores diferentes de moedas do Real estão em circulação?",
+    "unidade": "moedas",
+    "certa": 6,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Moedas_do_Real"
+  },
+  {
+    "id": "ano-fundacao-sp",
+    "texto": "Em que ano foi fundada a cidade de São Paulo?",
+    "unidade": "",
+    "certa": 1554,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/São_Paulo"
+  },
+  {
+    "id": "ano-fundacao-rio",
+    "texto": "Em que ano foi fundada a cidade do Rio de Janeiro?",
+    "unidade": "",
+    "certa": 1565,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Rio_de_Janeiro"
+  },
+  {
+    "id": "ano-fundacao-salvador",
+    "texto": "Em que ano foi fundada a cidade de Salvador?",
+    "unidade": "",
+    "certa": 1549,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Salvador"
+  },
+  {
+    "id": "ano-fundacao-recife",
+    "texto": "Em que ano foi fundada a cidade do Recife?",
+    "unidade": "",
+    "certa": 1537,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Recife"
+  },
+  {
+    "id": "ano-fundacao-bh",
+    "texto": "Em que ano foi inaugurada a cidade de Belo Horizonte?",
+    "unidade": "",
+    "certa": 1897,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Belo_Horizonte"
+  },
+  {
+    "id": "ano-proclamacao-republica",
+    "texto": "Em que ano foi proclamada a República no Brasil?",
+    "unidade": "",
+    "certa": 1889,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Proclamação_da_República_do_Brasil"
+  },
+  {
+    "id": "ano-primeira-constituicao",
+    "texto": "Em que ano o Brasil teve sua primeira Constituição?",
+    "unidade": "",
+    "certa": 1824,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Constituição_brasileira_de_1824"
+  },
+  {
+    "id": "ano-cristo-redentor",
+    "texto": "Em que ano foi inaugurado o Cristo Redentor?",
+    "unidade": "",
+    "certa": 1931,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Cristo_Redentor"
+  },
+  {
+    "id": "ano-maracana",
+    "texto": "Em que ano foi inaugurado o Maracanã?",
+    "unidade": "",
+    "certa": 1950,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Estádio_do_Maracanã"
+  },
+  {
+    "id": "ano-plano-real",
+    "texto": "Em que ano o Real passou a ser a moeda do Brasil?",
+    "unidade": "",
+    "certa": 1994,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Real_(moeda_brasileira)"
+  },
+  {
+    "id": "ano-familia-real",
+    "texto": "Em que ano a família real portuguesa chegou ao Brasil?",
+    "unidade": "",
+    "certa": 1808,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Transferência_da_corte_portuguesa_para_o_Brasil"
+  },
+  {
+    "id": "ano-voto-feminino",
+    "texto": "Em que ano as mulheres conquistaram o direito de votar no Brasil?",
+    "unidade": "",
+    "certa": 1932,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Sufrágio_feminino_no_Brasil"
+  },
+  {
+    "id": "ano-tv-brasil",
+    "texto": "Em que ano aconteceu a primeira transmissão de televisão no Brasil?",
+    "unidade": "",
+    "certa": 1950,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Rede_Tupi"
+  },
+  {
+    "id": "ano-ponte-rio-niteroi",
+    "texto": "Em que ano foi inaugurada a Ponte Rio-Niterói?",
+    "unidade": "",
+    "certa": 1974,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Ponte_Rio-Niterói"
+  },
+  {
+    "id": "ano-avenida-paulista",
+    "texto": "Em que ano foi inaugurada a Avenida Paulista?",
+    "unidade": "",
+    "certa": 1891,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Avenida_Paulista"
+  },
+  {
+    "id": "ano-teatro-municipal-sp",
+    "texto": "Em que ano foi inaugurado o Theatro Municipal de São Paulo?",
+    "unidade": "",
+    "certa": 1911,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Theatro_Municipal_de_São_Paulo"
+  },
+  {
+    "id": "ano-sambodromo",
+    "texto": "Em que ano foi inaugurado o Sambódromo do Rio de Janeiro?",
+    "unidade": "",
+    "certa": 1984,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Sambódromo_da_Marquês_de_Sapucaí"
+  },
+  {
+    "id": "ano-masp",
+    "texto": "Em que ano o MASP foi inaugurado na Avenida Paulista?",
+    "unidade": "",
+    "certa": 1968,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Museu_de_Arte_de_São_Paulo"
+  },
+  {
+    "id": "ano-semana-arte-moderna",
+    "texto": "Em que ano aconteceu a Semana de Arte Moderna, em São Paulo?",
+    "unidade": "",
+    "certa": 1922,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Semana_de_Arte_Moderna"
+  },
+  {
+    "id": "ano-14-bis",
+    "texto": "Em que ano Santos Dumont voou com o 14-Bis em Paris?",
+    "unidade": "",
+    "certa": 1906,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/14-bis"
+  },
+  {
+    "id": "ano-internet-brasil",
+    "texto": "Em que ano a internet comercial chegou ao Brasil?",
+    "unidade": "",
+    "certa": 1995,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Internet_no_Brasil"
+  },
+  {
+    "id": "ano-jornal-nacional",
+    "texto": "Em que ano estreou o Jornal Nacional?",
+    "unidade": "",
+    "certa": 1969,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Jornal_Nacional"
+  },
+  {
+    "id": "ano-fusca-brasil",
+    "texto": "Em que ano o Fusca começou a ser fabricado no Brasil?",
+    "unidade": "",
+    "certa": 1959,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Volkswagen_Fusca"
+  },
+  {
+    "id": "ano-oscar-brasil",
+    "texto": "Em que ano um filme representando o Brasil ganhou pela primeira vez o Oscar de melhor filme internacional?",
+    "unidade": "",
+    "certa": 2025,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/I%27m_Still_Here_(2024_film)"
+  },
+  {
+    "id": "ano-nota-200",
+    "texto": "Em que ano foi lançada a nota de 200 reais?",
+    "unidade": "",
+    "certa": 2020,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Cédula_de_duzentos_reais"
+  },
+  {
+    "id": "ano-morte-getulio",
+    "texto": "Em que ano morreu Getúlio Vargas?",
+    "unidade": "",
+    "certa": 1954,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Getúlio_Vargas"
+  },
+  {
+    "id": "ano-fundacao-corinthians",
+    "texto": "Em que ano foi fundado o Corinthians?",
+    "unidade": "",
+    "certa": 1910,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Sport_Club_Corinthians_Paulista"
+  },
+  {
+    "id": "ano-fundacao-flamengo",
+    "texto": "Em que ano foi fundado o Flamengo?",
+    "unidade": "",
+    "certa": 1895,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Clube_de_Regatas_do_Flamengo"
+  },
+  {
+    "id": "ano-fundacao-palmeiras",
+    "texto": "Em que ano foi fundado o Palmeiras?",
+    "unidade": "",
+    "certa": 1914,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Sociedade_Esportiva_Palmeiras"
+  },
+  {
+    "id": "ano-garota-ipanema",
+    "texto": "Em que ano foi composta a música \"Garota de Ipanema\"?",
+    "unidade": "",
+    "certa": 1962,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Garota_de_Ipanema"
+  },
+  {
+    "id": "ano-dom-casmurro",
+    "texto": "Em que ano foi publicado o livro \"Dom Casmurro\", de Machado de Assis?",
+    "unidade": "",
+    "certa": 1899,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Dom_Casmurro"
+  },
+  {
+    "id": "ano-rock-in-rio",
+    "texto": "Em que ano aconteceu o primeiro Rock in Rio?",
+    "unidade": "",
+    "certa": 1985,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Rock_in_Rio_1985"
+  },
+  {
+    "id": "ano-marcos-pontes",
+    "texto": "Em que ano Marcos Pontes, o primeiro astronauta brasileiro, foi ao espaço?",
+    "unidade": "",
+    "certa": 2006,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Marcos_Pontes"
+  },
+  {
+    "id": "paises-onu",
+    "texto": "Quantos países fazem parte da ONU?",
+    "unidade": "países",
+    "certa": 193,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Estados-membros_das_Nações_Unidas"
+  },
+  {
+    "id": "paises-africa",
+    "texto": "Quantos países tem a África?",
+    "unidade": "países",
+    "certa": 54,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/África"
+  },
+  {
+    "id": "paises-america-sul",
+    "texto": "Quantos países tem a América do Sul?",
+    "unidade": "países",
+    "certa": 12,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/América_do_Sul"
+  },
+  {
+    "id": "paises-uniao-europeia",
+    "texto": "Quantos países fazem parte da União Europeia?",
+    "unidade": "países",
+    "certa": 27,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/União_Europeia"
+  },
+  {
+    "id": "paises-otan",
+    "texto": "Quantos países fazem parte da OTAN?",
+    "unidade": "países",
+    "certa": 32,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Organização_do_Tratado_do_Atlântico_Norte"
+  },
+  {
+    "id": "paises-cplp",
+    "texto": "Quantos países fazem parte da Comunidade dos Países de Língua Portuguesa?",
+    "unidade": "países",
+    "certa": 9,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Comunidade_dos_Países_de_Língua_Portuguesa"
+  },
+  {
+    "id": "fusos-russia",
+    "texto": "Quantos fusos horários tem a Rússia?",
+    "unidade": "fusos",
+    "certa": 11,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Time_in_Russia"
+  },
+  {
+    "id": "idiomas-suica",
+    "texto": "Quantos idiomas oficiais tem a Suíça?",
+    "unidade": "idiomas",
+    "certa": 4,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Suíça"
+  },
+  {
+    "id": "cantoes-suica",
+    "texto": "Quantos cantões tem a Suíça?",
+    "unidade": "cantões",
+    "certa": 26,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Cantões_da_Suíça"
+  },
+  {
+    "id": "paises-danubio",
+    "texto": "Por quantos países passa o rio Danúbio?",
+    "unidade": "países",
+    "certa": 10,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Rio_Danúbio"
+  },
+  {
+    "id": "aconcagua",
+    "texto": "Quantos metros de altitude tem o Aconcágua, a montanha mais alta das Américas?",
+    "unidade": "metros",
+    "certa": 6961,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Aconcágua"
+  },
+  {
+    "id": "kilimanjaro",
+    "texto": "Quantos metros de altitude tem o Kilimanjaro?",
+    "unidade": "metros",
+    "certa": 5895,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Quilimanjaro"
+  },
+  {
+    "id": "monte-fuji",
+    "texto": "Quantos metros de altitude tem o Monte Fuji?",
+    "unidade": "metros",
+    "certa": 3776,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Monte_Fuji"
+  },
+  {
+    "id": "matterhorn",
+    "texto": "Quantos metros de altitude tem o Matterhorn, nos Alpes?",
+    "unidade": "metros",
+    "certa": 4478,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Matterhorn"
+  },
+  {
+    "id": "fossa-marianas",
+    "texto": "Quantos quilômetros de profundidade tem a Fossa das Marianas, aproximadamente?",
+    "unidade": "km",
+    "certa": 11,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Fossa_das_Marianas"
+  },
+  {
+    "id": "muralha-china",
+    "texto": "Quantos quilômetros tem a Grande Muralha da China, somando todos os trechos?",
+    "unidade": "km",
+    "certa": 21196,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Grande_Muralha_da_China"
+  },
+  {
+    "id": "canal-panama",
+    "texto": "Quantos quilômetros de extensão tem o Canal do Panamá?",
+    "unidade": "km",
+    "certa": 82,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Panama_Canal"
+  },
+  {
+    "id": "canal-suez",
+    "texto": "Quantos quilômetros de extensão tem o Canal de Suez?",
+    "unidade": "km",
+    "certa": 193,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Canal_de_Suez"
+  },
+  {
+    "id": "eurotunel",
+    "texto": "Quantos quilômetros tem o Eurotúnel, entre a Inglaterra e a França?",
+    "unidade": "km",
+    "certa": 50,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Channel_Tunnel"
+  },
+  {
+    "id": "area-russia",
+    "texto": "Quantos milhões de km² tem a Rússia, aproximadamente?",
+    "unidade": "milhões de km²",
+    "certa": 17.1,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Russia"
+  },
+  {
+    "id": "area-vaticano",
+    "texto": "Quantos km² tem o Vaticano?",
+    "unidade": "km²",
+    "certa": 0.44,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Vaticano"
+  },
+  {
+    "id": "baikal-profundidade",
+    "texto": "Quantos metros de profundidade tem o Lago Baikal, o mais fundo do mundo?",
+    "unidade": "metros",
+    "certa": 1642,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Lago_Baikal"
+  },
+  {
+    "id": "rio-danubio",
+    "texto": "Quantos quilômetros tem o rio Danúbio, aproximadamente?",
+    "unidade": "km",
+    "certa": 2850,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Danube"
+  },
+  {
+    "id": "salto-angel",
+    "texto": "Quantos metros de queda tem o Salto Ángel, a maior cachoeira do mundo?",
+    "unidade": "metros",
+    "certa": 979,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Salto_Ángel"
+  },
+  {
+    "id": "machu-picchu",
+    "texto": "Quantos metros de altitude tem Machu Picchu?",
+    "unidade": "metros",
+    "certa": 2430,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Machu_Picchu"
+  },
+  {
+    "id": "terra-lua-distancia",
+    "texto": "Quantos quilômetros separam, em média, a Terra da Lua?",
+    "unidade": "km",
+    "certa": 384400,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Lunar_distance"
+  },
+  {
+    "id": "big-ben",
+    "texto": "Quantos metros de altura tem a torre do Big Ben, em Londres?",
+    "unidade": "metros",
+    "certa": 96,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Big_Ben"
+  },
+  {
+    "id": "estatua-liberdade",
+    "texto": "Quantos metros tem a Estátua da Liberdade, do chão até a tocha?",
+    "unidade": "metros",
+    "certa": 93,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Estátua_da_Liberdade"
+  },
+  {
+    "id": "pontas-coroa-liberdade",
+    "texto": "Quantas pontas tem a coroa da Estátua da Liberdade?",
+    "unidade": "pontas",
+    "certa": 7,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Estátua_da_Liberdade"
+  },
+  {
+    "id": "janelas-coroa-liberdade",
+    "texto": "Quantas janelas tem a coroa da Estátua da Liberdade?",
+    "unidade": "janelas",
+    "certa": 25,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Estátua_da_Liberdade"
+  },
+  {
+    "id": "torre-pisa",
+    "texto": "Quantos metros de altura tem a Torre de Pisa?",
+    "unidade": "metros",
+    "certa": 56,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Torre_de_Pisa"
+  },
+  {
+    "id": "piramide-queops",
+    "texto": "Quantos metros de altura tinha originalmente a Pirâmide de Quéops?",
+    "unidade": "metros",
+    "certa": 146,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza"
+  },
+  {
+    "id": "empire-state",
+    "texto": "Quantos metros tem o Empire State Building, até a ponta da antena?",
+    "unidade": "metros",
+    "certa": 443,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Empire_State_Building"
+  },
+  {
+    "id": "janelas-empire-state",
+    "texto": "Quantas janelas tem o Empire State Building?",
+    "unidade": "janelas",
+    "certa": 6514,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Empire_State_Building"
+  },
+  {
+    "id": "golden-gate",
+    "texto": "Quantos metros tem o vão principal da ponte Golden Gate, entre as duas torres?",
+    "unidade": "metros",
+    "certa": 1280,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Ponte_Golden_Gate"
+  },
+  {
+    "id": "petronas",
+    "texto": "Quantos metros de altura têm as Torres Petronas, na Malásia?",
+    "unidade": "metros",
+    "certa": 452,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Torres_Petronas"
+  },
+  {
+    "id": "tokyo-skytree",
+    "texto": "Quantos metros de altura tem a Tokyo Skytree?",
+    "unidade": "metros",
+    "certa": 634,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Tokyo_Skytree"
+  },
+  {
+    "id": "shanghai-tower",
+    "texto": "Quantos metros de altura tem a Shanghai Tower?",
+    "unidade": "metros",
+    "certa": 632,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Shanghai_Tower"
+  },
+  {
+    "id": "cn-tower",
+    "texto": "Quantos metros de altura tem a CN Tower, em Toronto?",
+    "unidade": "metros",
+    "certa": 553,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/CN_Tower"
+  },
+  {
+    "id": "one-wtc",
+    "texto": "Quantos metros de altura tem o One World Trade Center, em Nova York?",
+    "unidade": "metros",
+    "certa": 541,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/One_World_Trade_Center"
+  },
+  {
+    "id": "london-eye",
+    "texto": "Quantos metros de altura tem a roda-gigante London Eye?",
+    "unidade": "metros",
+    "certa": 135,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/London_Eye"
+  },
+  {
+    "id": "burj-al-arab",
+    "texto": "Quantos metros de altura tem o hotel Burj Al Arab, em Dubai?",
+    "unidade": "metros",
+    "certa": 321,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Burj_Al_Arab"
+  },
+  {
+    "id": "atomium",
+    "texto": "Quantos metros de altura tem o Atomium, em Bruxelas?",
+    "unidade": "metros",
+    "certa": 102,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Atomium"
+  },
+  {
+    "id": "rushmore-rostos",
+    "texto": "Quantos metros de altura tem cada rosto esculpido no Monte Rushmore?",
+    "unidade": "metros",
+    "certa": 18,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Mount_Rushmore"
+  },
+  {
+    "id": "andares-pentagono",
+    "texto": "Quantos andares acima do chão tem o Pentágono, nos EUA?",
+    "unidade": "andares",
+    "certa": 5,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Pentágono"
+  },
+  {
+    "id": "ano-torre-eiffel",
+    "texto": "Em que ano foi inaugurada a Torre Eiffel?",
+    "unidade": "",
+    "certa": 1889,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Torre_Eiffel"
+  },
+  {
+    "id": "ano-opera-sydney",
+    "texto": "Em que ano foi inaugurada a Ópera de Sydney?",
+    "unidade": "",
+    "certa": 1973,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Ópera_de_Sydney"
+  },
+  {
+    "id": "ano-canal-panama",
+    "texto": "Em que ano foi inaugurado o Canal do Panamá?",
+    "unidade": "",
+    "certa": 1914,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Canal_do_Panamá"
+  },
+  {
+    "id": "comprimento-titanic",
+    "texto": "Quantos metros de comprimento tinha o Titanic?",
+    "unidade": "metros",
+    "certa": 269,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/RMS_Titanic"
+  },
+  {
+    "id": "assentos-a380",
+    "texto": "Quantos passageiros, no máximo, um Airbus A380 pode levar?",
+    "unidade": "passageiros",
+    "certa": 853,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Airbus_A380"
+  },
+  {
+    "id": "ano-marte",
+    "texto": "Quantos dias terrestres Marte leva para dar uma volta no Sol?",
+    "unidade": "dias",
+    "certa": 687,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Marte_(planeta)"
+  },
+  {
+    "id": "ano-mercurio",
+    "texto": "Quantos dias terrestres Mercúrio leva para dar uma volta no Sol?",
+    "unidade": "dias",
+    "certa": 88,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Mercúrio_(planeta)"
+  },
+  {
+    "id": "ano-plutao",
+    "texto": "Quantos anos terrestres Plutão leva para dar uma volta no Sol?",
+    "unidade": "anos",
+    "certa": 248,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Plutão"
+  },
+  {
+    "id": "rotacao-venus",
+    "texto": "Quantos dias terrestres Vênus leva para girar uma vez em torno de si mesmo?",
+    "unidade": "dias",
+    "certa": 243,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Vênus_(planeta)"
+  },
+  {
+    "id": "temperatura-venus",
+    "texto": "Qual a temperatura média na superfície de Vênus, em °C?",
+    "unidade": "°C",
+    "certa": 464,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Vênus_(planeta)"
+  },
+  {
+    "id": "temperatura-sol",
+    "texto": "Qual a temperatura da superfície do Sol, em °C, aproximadamente?",
+    "unidade": "°C",
+    "certa": 5500,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Sun"
+  },
+  {
+    "id": "luz-sol-terra",
+    "texto": "Quantos minutos a luz do Sol leva para chegar à Terra, aproximadamente?",
+    "unidade": "minutos",
+    "certa": 8,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Unidade_astronômica"
+  },
+  {
+    "id": "velocidade-luz",
+    "texto": "Quantos quilômetros por segundo percorre a luz no vácuo?",
+    "unidade": "km/s",
+    "certa": 299792,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Velocidade_da_luz"
+  },
+  {
+    "id": "terra-sol-distancia",
+    "texto": "Quantos milhões de km separam, em média, a Terra do Sol?",
+    "unidade": "milhões de km",
+    "certa": 150,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Unidade_astronômica"
+  },
+  {
+    "id": "diametro-terra",
+    "texto": "Quantos quilômetros tem o diâmetro da Terra?",
+    "unidade": "km",
+    "certa": 12742,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Terra"
+  },
+  {
+    "id": "circunferencia-terra",
+    "texto": "Quantos quilômetros tem a volta da Terra pela linha do Equador?",
+    "unidade": "km",
+    "certa": 40075,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Earth"
+  },
+  {
+    "id": "diametro-lua",
+    "texto": "Quantos quilômetros tem o diâmetro da Lua?",
+    "unidade": "km",
+    "certa": 3474,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Moon"
+  },
+  {
+    "id": "terras-no-sol",
+    "texto": "Quantas Terras caberiam dentro do Sol, aproximadamente?",
+    "unidade": "Terras",
+    "certa": 1300000,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Sol"
+  },
+  {
+    "id": "terras-em-jupiter",
+    "texto": "Quantas Terras caberiam dentro de Júpiter, aproximadamente?",
+    "unidade": "Terras",
+    "certa": 1300,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Júpiter_(planeta)"
+  },
+  {
+    "id": "pessoas-na-lua",
+    "texto": "Quantas pessoas já pisaram na Lua?",
+    "unidade": "pessoas",
+    "certa": 12,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/List_of_people_who_have_walked_on_the_Moon"
+  },
+  {
+    "id": "altitude-iss",
+    "texto": "A quantos quilômetros de altitude orbita a Estação Espacial Internacional, aproximadamente?",
+    "unidade": "km",
+    "certa": 400,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Estação_Espacial_Internacional"
+  },
+  {
+    "id": "voltas-iss",
+    "texto": "Quantas voltas na Terra a Estação Espacial Internacional dá por dia, aproximadamente?",
+    "unidade": "voltas",
+    "certa": 16,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Estação_Espacial_Internacional"
+  },
+  {
+    "id": "idade-universo",
+    "texto": "Quantos bilhões de anos tem o Universo, aproximadamente?",
+    "unidade": "bilhões de anos",
+    "certa": 13.8,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Age_of_the_universe"
+  },
+  {
+    "id": "idade-terra",
+    "texto": "Quantos bilhões de anos tem a Terra, aproximadamente?",
+    "unidade": "bilhões de anos",
+    "certa": 4.5,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Age_of_Earth"
+  },
+  {
+    "id": "gravidade-lua",
+    "texto": "A gravidade na Lua é quantas vezes menor que a da Terra, aproximadamente?",
+    "unidade": "vezes",
+    "certa": 6,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Lua"
+  },
+  {
+    "id": "velocidade-terra-orbita",
+    "texto": "A quantos km/h a Terra viaja em volta do Sol, aproximadamente?",
+    "unidade": "km/h",
+    "certa": 107000,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Earth%27s_orbit"
+  },
+  {
+    "id": "ano-sputnik",
+    "texto": "Em que ano foi lançado o Sputnik, o primeiro satélite artificial?",
+    "unidade": "",
+    "certa": 1957,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Sputnik_1"
+  },
+  {
+    "id": "ano-gagarin",
+    "texto": "Em que ano Yuri Gagarin se tornou o primeiro ser humano no espaço?",
+    "unidade": "",
+    "certa": 1961,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Iuri_Gagarin"
+  },
+  {
+    "id": "ano-plutao-rebaixado",
+    "texto": "Em que ano Plutão deixou de ser considerado planeta?",
+    "unidade": "",
+    "certa": 2006,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Plutão"
+  },
+  {
+    "id": "jogadores-rugbi",
+    "texto": "Quantos jogadores de cada time ficam em campo numa partida de rúgbi (rugby union)?",
+    "unidade": "jogadores",
+    "certa": 15,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Rugby_union"
+  },
+  {
+    "id": "jogadores-handebol",
+    "texto": "Quantos jogadores de cada time ficam em quadra no handebol, contando o goleiro?",
+    "unidade": "jogadores",
+    "certa": 7,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Handebol"
+  },
+  {
+    "id": "bases-beisebol",
+    "texto": "Quantos metros separam uma base da outra no beisebol?",
+    "unidade": "metros",
+    "certa": 27.43,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Baseball_field"
+  },
+  {
+    "id": "rede-volei",
+    "texto": "Quantos metros de altura tem a rede de vôlei masculino?",
+    "unidade": "metros",
+    "certa": 2.43,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Voleibol"
+  },
+  {
+    "id": "aro-basquete",
+    "texto": "Quantos metros de altura tem o aro de basquete?",
+    "unidade": "metros",
+    "certa": 3.05,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Basquetebol"
+  },
+  {
+    "id": "altura-gol",
+    "texto": "Quantos metros de altura tem um gol de futebol oficial?",
+    "unidade": "metros",
+    "certa": 2.44,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Goal_(sports)"
+  },
+  {
+    "id": "distancia-penalti",
+    "texto": "A quantos metros do gol fica a marca do pênalti?",
+    "unidade": "metros",
+    "certa": 11,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Pênalti"
+  },
+  {
+    "id": "quadra-tenis",
+    "texto": "Quantos metros de comprimento tem uma quadra de tênis?",
+    "unidade": "metros",
+    "certa": 23.77,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Tennis_court"
+  },
+  {
+    "id": "meia-maratona",
+    "texto": "Quantos quilômetros tem uma meia maratona?",
+    "unidade": "km",
+    "certa": 21.1,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Meia_maratona"
+  },
+  {
+    "id": "ironman",
+    "texto": "Quantos quilômetros, somando natação, bicicleta e corrida, tem uma prova de Ironman?",
+    "unidade": "km",
+    "certa": 226,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Ironman_Triathlon"
+  },
+  {
+    "id": "pecas-xadrez",
+    "texto": "Quantas peças cada jogador tem no início de uma partida de xadrez?",
+    "unidade": "peças",
+    "certa": 16,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Xadrez"
+  },
+  {
+    "id": "pecas-domino",
+    "texto": "Quantas peças tem um jogo de dominó comum?",
+    "unidade": "peças",
+    "certa": 28,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Dominó"
+  },
+  {
+    "id": "soma-dado",
+    "texto": "Quanto dá a soma de todas as faces de um dado comum?",
+    "unidade": "pontos",
+    "certa": 21,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Dice"
+  },
+  {
+    "id": "voltas-indy500",
+    "texto": "Quantas voltas tem a corrida das 500 Milhas de Indianápolis?",
+    "unidade": "voltas",
+    "certa": 200,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/500_Milhas_de_Indianápolis"
+  },
+  {
+    "id": "ouros-brasil-rio2016",
+    "texto": "Quantas medalhas de ouro o Brasil ganhou nas Olimpíadas do Rio, em 2016?",
+    "unidade": "medalhas",
+    "certa": 7,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Brasil_nos_Jogos_Olímpicos_de_Verão_de_2016"
+  },
+  {
+    "id": "ouros-brasil-paris2024",
+    "texto": "Quantas medalhas de ouro o Brasil ganhou nas Olimpíadas de Paris, em 2024?",
+    "unidade": "medalhas",
+    "certa": 3,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Brasil_nos_Jogos_Olímpicos_de_Verão_de_2024"
+  },
+  {
+    "id": "idade-pele-1958",
+    "texto": "Quantos anos tinha Pelé quando ganhou a Copa do Mundo de 1958?",
+    "unidade": "anos",
+    "certa": 17,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Pelé"
+  },
+  {
+    "id": "recorde-100m",
+    "texto": "Qual o recorde mundial dos 100 metros rasos masculino, em segundos?",
+    "unidade": "segundos",
+    "certa": 9.58,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Usain_Bolt"
+  },
+  {
+    "id": "recorde-salto-altura",
+    "texto": "Qual o recorde mundial do salto em altura masculino, em metros?",
+    "unidade": "metros",
+    "certa": 2.45,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Javier_Sotomayor"
+  },
+  {
+    "id": "titulos-schumacher",
+    "texto": "Quantos títulos mundiais de Fórmula 1 ganhou Michael Schumacher?",
+    "unidade": "títulos",
+    "certa": 7,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Michael_Schumacher"
+  },
+  {
+    "id": "titulos-senna",
+    "texto": "Quantos títulos mundiais de Fórmula 1 ganhou Ayrton Senna?",
+    "unidade": "títulos",
+    "certa": 3,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Ayrton_Senna"
+  },
+  {
+    "id": "vitorias-senna",
+    "texto": "Quantas corridas de Fórmula 1 Ayrton Senna venceu?",
+    "unidade": "vitórias",
+    "certa": 41,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Ayrton_Senna"
+  },
+  {
+    "id": "medalhas-phelps",
+    "texto": "Quantas medalhas olímpicas ganhou Michael Phelps?",
+    "unidade": "medalhas",
+    "certa": 28,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Michael_Phelps"
+  },
+  {
+    "id": "ouros-phelps",
+    "texto": "Quantas medalhas de ouro olímpicas ganhou Michael Phelps?",
+    "unidade": "medalhas",
+    "certa": 23,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Michael_Phelps"
+  },
+  {
+    "id": "medalhas-rebeca",
+    "texto": "Quantas medalhas olímpicas Rebeca Andrade ganhou em Tóquio 2020 e Paris 2024, somadas?",
+    "unidade": "medalhas",
+    "certa": 6,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Rebeca_Andrade"
+  },
+  {
+    "id": "premios-marta",
+    "texto": "Quantas vezes Marta foi eleita a melhor jogadora do mundo pela FIFA?",
+    "unidade": "vezes",
+    "certa": 6,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Marta_(futebolista)"
+  },
+  {
+    "id": "selecoes-copa-2026",
+    "texto": "Quantas seleções disputam a Copa do Mundo de 2026?",
+    "unidade": "seleções",
+    "certa": 48,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Copa_do_Mundo_FIFA_de_2026"
+  },
+  {
+    "id": "gols-brasil-2002",
+    "texto": "Quantos gols o Brasil marcou na Copa do Mundo de 2002?",
+    "unidade": "gols",
+    "certa": 18,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Copa_do_Mundo_FIFA_de_2002"
+  },
+  {
+    "id": "ano-primeira-olimpiada",
+    "texto": "Em que ano aconteceram os primeiros Jogos Olímpicos da era moderna?",
+    "unidade": "",
+    "certa": 1896,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Jogos_Olímpicos_de_Verão_de_1896"
+  },
+  {
+    "id": "ano-primeira-copa-brasil",
+    "texto": "Em que ano o Brasil ganhou sua primeira Copa do Mundo?",
+    "unidade": "",
+    "certa": 1958,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Copa_do_Mundo_FIFA_de_1958"
+  },
+  {
+    "id": "gomos-bola",
+    "texto": "Quantos gomos tem a bola de futebol clássica, de gomos brancos e pretos?",
+    "unidade": "gomos",
+    "certa": 32,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Adidas_Telstar"
+  },
+  {
+    "id": "temporadas-friends",
+    "texto": "Quantas temporadas tem a série Friends?",
+    "unidade": "temporadas",
+    "certa": 10,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Friends"
+  },
+  {
+    "id": "episodios-friends",
+    "texto": "Quantos episódios tem a série Friends?",
+    "unidade": "episódios",
+    "certa": 236,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Friends"
+  },
+  {
+    "id": "temporadas-got",
+    "texto": "Quantas temporadas tem Game of Thrones?",
+    "unidade": "temporadas",
+    "certa": 8,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Game_of_Thrones"
+  },
+  {
+    "id": "capitulos-avenida-brasil",
+    "texto": "Quantos capítulos teve a novela Avenida Brasil?",
+    "unidade": "capítulos",
+    "certa": 179,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Avenida_Brasil_(telenovela)"
+  },
+  {
+    "id": "oscars-titanic",
+    "texto": "Quantos Oscars ganhou o filme Titanic?",
+    "unidade": "Oscars",
+    "certa": 11,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Titanic_(filme_de_1997)"
+  },
+  {
+    "id": "duracao-titanic",
+    "texto": "Quantos minutos dura o filme Titanic, de 1997?",
+    "unidade": "minutos",
+    "certa": 194,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Titanic_(filme_de_1997)"
+  },
+  {
+    "id": "ano-star-wars",
+    "texto": "Em que ano estreou o primeiro filme de Star Wars?",
+    "unidade": "",
+    "certa": 1977,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Star_Wars_(filme)"
+  },
+  {
+    "id": "ano-titanic-filme",
+    "texto": "Em que ano estreou o filme Titanic, de James Cameron?",
+    "unidade": "",
+    "certa": 1997,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Titanic_(filme_de_1997)"
+  },
+  {
+    "id": "ano-rei-leao",
+    "texto": "Em que ano estreou a animação \"O Rei Leão\"?",
+    "unidade": "",
+    "certa": 1994,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/The_Lion_King"
+  },
+  {
+    "id": "ano-toy-story",
+    "texto": "Em que ano estreou o primeiro Toy Story?",
+    "unidade": "",
+    "certa": 1995,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Toy_Story"
+  },
+  {
+    "id": "ano-cidade-de-deus",
+    "texto": "Em que ano estreou o filme \"Cidade de Deus\"?",
+    "unidade": "",
+    "certa": 2002,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Cidade_de_Deus_(filme)"
+  },
+  {
+    "id": "ano-tropa-de-elite",
+    "texto": "Em que ano estreou o filme \"Tropa de Elite\"?",
+    "unidade": "",
+    "certa": 2007,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Tropa_de_Elite_(filme)"
+  },
+  {
+    "id": "ano-mickey",
+    "texto": "Em que ano o Mickey Mouse apareceu pela primeira vez?",
+    "unidade": "",
+    "certa": 1928,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Mickey_Mouse"
+  },
+  {
+    "id": "ano-simpsons",
+    "texto": "Em que ano estreou a série Os Simpsons?",
+    "unidade": "",
+    "certa": 1989,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Os_Simpsons"
+  },
+  {
+    "id": "sinfonias-beethoven",
+    "texto": "Quantas sinfonias Beethoven compôs?",
+    "unidade": "sinfonias",
+    "certa": 9,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Ludwig_van_Beethoven"
+  },
+  {
+    "id": "idade-mozart",
+    "texto": "Com quantos anos Mozart morreu?",
+    "unidade": "anos",
+    "certa": 35,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Wolfgang_Amadeus_Mozart"
+  },
+  {
+    "id": "cordas-harpa",
+    "texto": "Quantas cordas tem uma harpa de concerto?",
+    "unidade": "cordas",
+    "certa": 47,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Harpa"
+  },
+  {
+    "id": "teclas-brancas-piano",
+    "texto": "Quantas teclas brancas tem um piano comum?",
+    "unidade": "teclas",
+    "certa": 52,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Piano"
+  },
+  {
+    "id": "ano-thriller",
+    "texto": "Em que ano foi lançado o álbum Thriller, de Michael Jackson?",
+    "unidade": "",
+    "certa": 1982,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Thriller_(álbum)"
+  },
+  {
+    "id": "altura-mona-lisa",
+    "texto": "Quantos centímetros de altura tem o quadro da Mona Lisa?",
+    "unidade": "centímetros",
+    "certa": 77,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Mona_Lisa"
+  },
+  {
+    "id": "ano-roubo-mona-lisa",
+    "texto": "Em que ano a Mona Lisa foi roubada do Louvre?",
+    "unidade": "",
+    "certa": 1911,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Mona_Lisa"
+  },
+  {
+    "id": "anos-capela-sistina",
+    "texto": "Quantos anos Michelangelo levou para pintar o teto da Capela Sistina?",
+    "unidade": "anos",
+    "certa": 4,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Teto_da_Capela_Sistina"
+  },
+  {
+    "id": "pokemon-primeira-geracao",
+    "texto": "Quantos Pokémon existiam na primeira geração dos jogos?",
+    "unidade": "Pokémon",
+    "certa": 151,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Lista_de_Pokémon"
+  },
+  {
+    "id": "fantasmas-pacman",
+    "texto": "Quantos fantasmas perseguem o Pac-Man no jogo original?",
+    "unidade": "fantasmas",
+    "certa": 4,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Pac-Man"
+  },
+  {
+    "id": "pecas-tetris",
+    "texto": "Quantos formatos diferentes de peça existem no Tetris?",
+    "unidade": "formatos",
+    "certa": 7,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Tetris"
+  },
+  {
+    "id": "pecinhas-cubo-magico",
+    "texto": "Quantas pecinhas visíveis tem um Cubo Mágico 3x3x3?",
+    "unidade": "pecinhas",
+    "certa": 26,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Cubo_de_Rubik"
+  },
+  {
+    "id": "casas-banco-imobiliario",
+    "texto": "Quantas casas tem o tabuleiro do Banco Imobiliário (Monopoly), contando os cantos?",
+    "unidade": "casas",
+    "certa": 40,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Monopoly_(game)"
+  },
+  {
+    "id": "ano-playstation",
+    "texto": "Em que ano foi lançado o primeiro PlayStation, no Japão?",
+    "unidade": "",
+    "certa": 1994,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/PlayStation_(console)"
+  },
+  {
+    "id": "ano-super-mario",
+    "texto": "Em que ano foi lançado o jogo Super Mario Bros.?",
+    "unidade": "",
+    "certa": 1985,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Super_Mario_Bros."
+  },
+  {
+    "id": "ano-iphone",
+    "texto": "Em que ano foi lançado o primeiro iPhone?",
+    "unidade": "",
+    "certa": 2007,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/IPhone_(1.ª_geração)"
+  },
+  {
+    "id": "ano-google",
+    "texto": "Em que ano o Google foi fundado?",
+    "unidade": "",
+    "certa": 1998,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Google"
+  },
+  {
+    "id": "ano-facebook",
+    "texto": "Em que ano o Facebook foi criado?",
+    "unidade": "",
+    "certa": 2004,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Facebook"
+  },
+  {
+    "id": "ano-whatsapp",
+    "texto": "Em que ano foi lançado o WhatsApp?",
+    "unidade": "",
+    "certa": 2009,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/WhatsApp"
+  },
+  {
+    "id": "ano-youtube",
+    "texto": "Em que ano o YouTube foi criado?",
+    "unidade": "",
+    "certa": 2005,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/YouTube"
+  },
+  {
+    "id": "ano-orkut",
+    "texto": "Em que ano foi lançado o Orkut?",
+    "unidade": "",
+    "certa": 2004,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Orkut"
+  },
+  {
+    "id": "ano-primeiro-email",
+    "texto": "Em que ano foi enviado o primeiro e-mail?",
+    "unidade": "",
+    "certa": 1971,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/E-mail"
+  },
+  {
+    "id": "ano-telefone",
+    "texto": "Em que ano Graham Bell patenteou o telefone?",
+    "unidade": "",
+    "certa": 1876,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Telefone"
+  },
+  {
+    "id": "ano-primeiro-carro",
+    "texto": "Em que ano Karl Benz patenteou o primeiro automóvel?",
+    "unidade": "",
+    "certa": 1886,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Benz_Patent-Motorwagen"
+  },
+  {
+    "id": "ano-irmaos-wright",
+    "texto": "Em que ano os irmãos Wright fizeram seu primeiro voo?",
+    "unidade": "",
+    "certa": 1903,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Irmãos_Wright"
+  },
+  {
+    "id": "bytes-kilobyte",
+    "texto": "Quantos bytes tem um kilobyte, na conta dos computadores (potência de 2)?",
+    "unidade": "bytes",
+    "certa": 1024,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Kibibyte"
+  },
+  {
+    "id": "ano-inicio-segunda-guerra",
+    "texto": "Em que ano começou a Segunda Guerra Mundial?",
+    "unidade": "",
+    "certa": 1939,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Segunda_Guerra_Mundial"
+  },
+  {
+    "id": "ano-fim-primeira-guerra",
+    "texto": "Em que ano terminou a Primeira Guerra Mundial?",
+    "unidade": "",
+    "certa": 1918,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Primeira_Guerra_Mundial"
+  },
+  {
+    "id": "ano-revolucao-francesa",
+    "texto": "Em que ano começou a Revolução Francesa?",
+    "unidade": "",
+    "certa": 1789,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Revolução_Francesa"
+  },
+  {
+    "id": "ano-constantinopla",
+    "texto": "Em que ano caiu Constantinopla?",
+    "unidade": "",
+    "certa": 1453,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Queda_de_Constantinopla"
+  },
+  {
+    "id": "ano-colombo",
+    "texto": "Em que ano Cristóvão Colombo chegou à América?",
+    "unidade": "",
+    "certa": 1492,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Cristóvão_Colombo"
+  },
+  {
+    "id": "ano-independencia-eua",
+    "texto": "Em que ano os Estados Unidos declararam independência?",
+    "unidade": "",
+    "certa": 1776,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Declaração_da_Independência_dos_Estados_Unidos"
+  },
+  {
+    "id": "ano-revolucao-russa",
+    "texto": "Em que ano aconteceu a Revolução Russa?",
+    "unidade": "",
+    "certa": 1917,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Revolução_Russa"
+  },
+  {
+    "id": "ano-fundacao-onu",
+    "texto": "Em que ano foi criada a ONU?",
+    "unidade": "",
+    "certa": 1945,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Organização_das_Nações_Unidas"
+  },
+  {
+    "id": "ano-fim-roma",
+    "texto": "Em que ano caiu o Império Romano do Ocidente?",
+    "unidade": "",
+    "certa": 476,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Queda_do_Império_Romano_do_Ocidente"
+  },
+  {
+    "id": "ano-mandela-libertado",
+    "texto": "Em que ano Nelson Mandela foi libertado da prisão?",
+    "unidade": "",
+    "certa": 1990,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Nelson_Mandela"
+  },
+  {
+    "id": "ano-penicilina",
+    "texto": "Em que ano Alexander Fleming descobriu a penicilina?",
+    "unidade": "",
+    "certa": 1928,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Penicilina"
+  },
+  {
+    "id": "ano-origem-especies",
+    "texto": "Em que ano Darwin publicou \"A Origem das Espécies\"?",
+    "unidade": "",
+    "certa": 1859,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/A_Origem_das_Espécies"
+  },
+  {
+    "id": "ano-relatividade",
+    "texto": "Em que ano Einstein publicou a Teoria da Relatividade Restrita?",
+    "unidade": "",
+    "certa": 1905,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Relatividade_restrita"
+  },
+  {
+    "id": "ano-descoberta-tumba-tutancamon",
+    "texto": "Em que ano foi descoberta a tumba de Tutancâmon?",
+    "unidade": "",
+    "certa": 1922,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/KV62"
+  },
+  {
+    "id": "elementos-tabela",
+    "texto": "Quantos elementos químicos tem a tabela periódica hoje?",
+    "unidade": "elementos",
+    "certa": 118,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Tabela_periódica"
+  },
+  {
+    "id": "numero-atomico-ouro",
+    "texto": "Quantos prótons tem o núcleo de um átomo de ouro (o número atômico)?",
+    "unidade": "prótons",
+    "certa": 79,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Ouro"
+  },
+  {
+    "id": "numero-atomico-ferro",
+    "texto": "Quantos prótons tem o núcleo de um átomo de ferro (o número atômico)?",
+    "unidade": "prótons",
+    "certa": 26,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Ferro"
+  },
+  {
+    "id": "fusao-ferro",
+    "texto": "A quantos °C o ferro derrete?",
+    "unidade": "°C",
+    "certa": 1538,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Ferro"
+  },
+  {
+    "id": "velocidade-som",
+    "texto": "A quantos metros por segundo o som viaja no ar, à temperatura ambiente?",
+    "unidade": "m/s",
+    "certa": 343,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Velocidade_do_som"
+  },
+  {
+    "id": "oxigenio-ar",
+    "texto": "Que porcentagem do ar que respiramos é oxigênio?",
+    "unidade": "%",
+    "certa": 21,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Atmosfera_terrestre"
+  },
+  {
+    "id": "nitrogenio-ar",
+    "texto": "Que porcentagem do ar que respiramos é nitrogênio?",
+    "unidade": "%",
+    "certa": 78,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Atmosphere_of_Earth"
+  },
+  {
+    "id": "agua-superficie-terra",
+    "texto": "Que porcentagem da superfície da Terra é coberta por água?",
+    "unidade": "%",
+    "certa": 71,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Earth"
+  },
+  {
+    "id": "agua-doce",
+    "texto": "Que porcentagem de toda a água do planeta é doce, aproximadamente?",
+    "unidade": "%",
+    "certa": 2.5,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Água_doce"
+  },
+  {
+    "id": "zero-absoluto",
+    "texto": "Quantos graus abaixo de zero fica o zero absoluto, em °C?",
+    "unidade": "°C abaixo de zero",
+    "certa": 273.15,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Zero_absoluto"
+  },
+  {
+    "id": "temperatura-minima-terra",
+    "texto": "Quantos graus abaixo de zero marcou a temperatura mais baixa já medida na Terra, em °C?",
+    "unidade": "°C abaixo de zero",
+    "certa": 89.2,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Estação_Vostok"
+  },
+  {
+    "id": "temperatura-maxima-terra",
+    "texto": "Qual a temperatura mais alta já registrada na Terra, em °C?",
+    "unidade": "°C",
+    "certa": 56.7,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Vale_da_Morte"
+  },
+  {
+    "id": "temperatura-raio",
+    "texto": "A quantos °C chega um raio, aproximadamente?",
+    "unidade": "°C",
+    "certa": 30000,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Lightning"
+  },
+  {
+    "id": "arvore-mais-alta",
+    "texto": "Quantos metros de altura tem Hyperion, a árvore mais alta do mundo?",
+    "unidade": "metros",
+    "certa": 116,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Hyperion_(tree)"
+  },
+  {
+    "id": "fahrenheit-congela",
+    "texto": "A quantos graus Fahrenheit a água congela?",
+    "unidade": "°F",
+    "certa": 32,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Fahrenheit"
+  },
+  {
+    "id": "polegada-cm",
+    "texto": "Quantos centímetros tem uma polegada?",
+    "unidade": "centímetros",
+    "certa": 2.54,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Polegada"
+  },
+  {
+    "id": "milha-metros",
+    "texto": "Quantos metros tem uma milha terrestre?",
+    "unidade": "metros",
+    "certa": 1609,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Mile"
+  },
+  {
+    "id": "milha-nautica",
+    "texto": "Quantos metros tem uma milha náutica?",
+    "unidade": "metros",
+    "certa": 1852,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Milha_náutica"
+  },
+  {
+    "id": "libra-gramas",
+    "texto": "Quantos gramas tem uma libra?",
+    "unidade": "gramas",
+    "certa": 453.6,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Pound_(mass)"
+  },
+  {
+    "id": "galao-litros",
+    "texto": "Quantos litros tem um galão americano?",
+    "unidade": "litros",
+    "certa": 3.785,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Gallon"
+  },
+  {
+    "id": "hectare-m2",
+    "texto": "Quantos metros quadrados tem um hectare?",
+    "unidade": "m²",
+    "certa": 10000,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Hectare"
+  },
+  {
+    "id": "alqueire-paulista",
+    "texto": "Quantos metros quadrados tem um alqueire paulista?",
+    "unidade": "m²",
+    "certa": 24200,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Alqueire"
+  },
+  {
+    "id": "segundos-dia",
+    "texto": "Quantos segundos tem um dia?",
+    "unidade": "segundos",
+    "certa": 86400,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Dia"
+  },
+  {
+    "id": "horas-semana",
+    "texto": "Quantas horas tem uma semana?",
+    "unidade": "horas",
+    "certa": 168,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Semana"
+  },
+  {
+    "id": "grosa",
+    "texto": "Quantas unidades tem uma grosa?",
+    "unidade": "unidades",
+    "certa": 144,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Gross_(unit)"
+  },
+  {
+    "id": "colheres-cha",
+    "texto": "Quantas colheres de chá cabem em uma colher de sopa?",
+    "unidade": "colheres",
+    "certa": 3,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Tablespoon"
+  },
+  {
+    "id": "bodas-diamante",
+    "texto": "Quantos anos de casamento comemoram as bodas de diamante?",
+    "unidade": "anos",
+    "certa": 60,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Wedding_anniversary"
+  },
+  {
+    "id": "letras-grego",
+    "texto": "Quantas letras tem o alfabeto grego?",
+    "unidade": "letras",
+    "certa": 24,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Alfabeto_grego"
+  },
+  {
+    "id": "letras-russo",
+    "texto": "Quantas letras tem o alfabeto russo?",
+    "unidade": "letras",
+    "certa": 33,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Alfabeto_russo"
+  },
+  {
+    "id": "kanji-basicos",
+    "texto": "Quantos kanjis fazem parte da lista oficial de uso comum no Japão (jōyō)?",
+    "unidade": "kanjis",
+    "certa": 2136,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Jōyō_kanji"
+  },
+  {
+    "id": "idiomas-mundo",
+    "texto": "Quantos idiomas são falados no mundo hoje, aproximadamente?",
+    "unidade": "idiomas",
+    "certa": 7000,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://www.ethnologue.com/insights/how-many-languages/"
+  },
+  {
+    "id": "palavra-mais-longa",
+    "texto": "Quantas letras tem \"pneumoultramicroscopicossilicovulcanoconiótico\", a maior palavra do português?",
+    "unidade": "letras",
+    "certa": 46,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Pneumoultramicroscopicossilicovulcanoconiótico"
+  },
+  {
+    "id": "pessoa-mais-alta",
+    "texto": "Quantos metros de altura tinha Robert Wadlow, o homem mais alto da história?",
+    "unidade": "metros",
+    "certa": 2.72,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Robert_Wadlow"
+  },
+  {
+    "id": "pessoa-mais-velha",
+    "texto": "Quantos anos viveu Jeanne Calment, a pessoa mais velha já registrada?",
+    "unidade": "anos",
+    "certa": 122,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://pt.wikipedia.org/wiki/Jeanne_Calment"
+  },
+  {
+    "id": "altura-coliseu",
+    "texto": "Quantos metros de altura tem a parede externa do Coliseu, em Roma?",
+    "unidade": "metros",
+    "certa": 48,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Colosseum"
+  },
+  {
+    "id": "linha-karman",
+    "texto": "A quantos quilômetros de altitude fica a linha que marca o começo do espaço (linha de Kármán)?",
+    "unidade": "km",
+    "certa": 100,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/K%C3%A1rm%C3%A1n_line"
+  },
+  {
+    "id": "luas-marte",
+    "texto": "Quantas luas tem Marte?",
+    "unidade": "luas",
+    "certa": 2,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Moons_of_Mars"
+  },
+  {
+    "id": "orbita-halley",
+    "texto": "De quantos em quantos anos, aproximadamente, o cometa Halley volta a passar perto da Terra?",
+    "unidade": "anos",
+    "certa": 76,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Halley%27s_Comet"
+  },
+  {
+    "id": "ano-tri-brasil",
+    "texto": "Em que ano o Brasil ganhou sua terceira Copa do Mundo?",
+    "unidade": "",
+    "certa": 1970,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/1970_FIFA_World_Cup"
+  },
+  {
+    "id": "casas-xadrez",
+    "texto": "Quantas casas tem um tabuleiro de xadrez?",
+    "unidade": "casas",
+    "certa": 64,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Chessboard"
+  },
+  {
+    "id": "piscina-olimpica",
+    "texto": "Quantos metros de comprimento tem uma piscina olímpica?",
+    "unidade": "metros",
+    "certa": 50,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Olympic-size_swimming_pool"
+  },
+  {
+    "id": "cartas-baralho",
+    "texto": "Quantas cartas tem um baralho comum, sem contar os coringas?",
+    "unidade": "cartas",
+    "certa": 52,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Standard_52-card_deck"
+  },
+  {
+    "id": "jogadores-volei",
+    "texto": "Quantos jogadores de cada time ficam em quadra no vôlei?",
+    "unidade": "jogadores",
+    "certa": 6,
+    "ano": false,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Volleyball"
+  },
+  {
+    "id": "ano-harry-potter-filme",
+    "texto": "Em que ano estreou o primeiro filme de Harry Potter?",
+    "unidade": "",
+    "certa": 2001,
+    "ano": true,
+    "categoria": "gerais",
+    "fonte": "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Philosopher%27s_Stone_(film)"
   }
 ]

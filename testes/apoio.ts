@@ -1,6 +1,7 @@
 // Ajudantes dos testes: conexões falsas, relógio falso e banco de perguntas fixo.
 // Não é um arquivo de teste (não termina em .test.ts): só é importado por eles.
 import type { Config, Foto, Pergunta, Sessao } from "../compartilhado/mensagens.ts";
+import { DURACAO_CHUTE_MS, PAUSA_FIM_CHUTE_MS } from "../compartilhado/mensagens.ts";
 import { type CanalComPedidos, Salas } from "../servidor/salas.ts";
 
 /* ---------- Conexão falsa ---------- */
@@ -202,4 +203,23 @@ export function montarMesa(
     sessoes.push({ codigo: r.codigo, token: r.token });
   }
   return { salas, relogio, codigo: criada.codigo, anfitriao, jogadores, sessoes, sessaoAnfitriao };
+}
+
+/* ---------- Fim da partida com empate (parte 3) ---------- */
+
+/**
+ * Começa a partida e pula direto para a última rodada, com os pontos escolhidos (o 1º valor é do
+ * jogador de id 1...). Ninguém chuta, para os pontos não mudarem; a votação é encerrada e o
+ * anfitrião avança da revelação sem chutes, que é o fim da partida (e o começo do duelo, se houver
+ * empate no pódio). O banco falso só tem perguntas inteiras e sem ano, que servem para o duelo.
+ */
+export function terminarComPontos(mesa: Mesa, pontos: number[]) {
+  const sala = mesa.salas.buscar(mesa.codigo)!;
+  const comecou = mesa.salas.comecar(mesa.anfitriao, {});
+  if (!comecou.ok) throw new Error(comecou.erro);
+  sala.numeroRodada = sala.config.rodadas;
+  sala.jogadores.forEach((j, i) => (j.pontos = pontos[i] ?? 0));
+  mesa.relogio.avancar(DURACAO_CHUTE_MS + PAUSA_FIM_CHUTE_MS);
+  mesa.salas.encerrarVotacao(mesa.anfitriao, {});
+  return mesa.salas.avancar(mesa.anfitriao, { de: "revelacao" });
 }

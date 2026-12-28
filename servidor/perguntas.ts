@@ -83,3 +83,28 @@ export function sortearUma(
   usadas.add(escolhida.id);
   return escolhida;
 }
+
+/* ---------- Duelo da bomba (parte 3, research.md §6) ---------- */
+
+/** O banco do duelo: só perguntas de resposta inteira e que não são de ano (FR-015). */
+export function bancoDoDuelo(banco: readonly Pergunta[]): Pergunta[] {
+  return banco.filter((p) => !p.ano && Number.isInteger(p.certa));
+}
+
+/**
+ * Sorteia a pergunta seguinte do duelo (FR-016), reaproveitando `sortearUma`: o "da partida" são as
+ * perguntas da partida mais as já usadas nos duelos dela. Quando essas acabam, voltam as da partida,
+ * mas nunca uma do mesmo duelo enquanto houver outra.
+ */
+export function sortearDoDuelo(
+  banco: readonly Pergunta[],
+  usadas: Set<string>,
+  daPartida: ReadonlySet<string>,
+  doDuelo: ReadonlySet<string>,
+  aleatorio: () => number = Math.random,
+): Pergunta {
+  const doBanco = bancoDoDuelo(banco);
+  if (doBanco.length === 0) throw new Error("O banco não tem perguntas que sirvam para o duelo.");
+  const semEsteDuelo = doBanco.filter((p) => !doDuelo.has(p.id));
+  return sortearUma(semEsteDuelo.length > 0 ? semEsteDuelo : doBanco, usadas, daPartida, aleatorio);
+}

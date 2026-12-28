@@ -1,7 +1,17 @@
 // Testes das regras de pontuação (tasks.md T020).
 // Exemplos da spec (US3 e casos de borda) e do data-model.md ("Regras de cálculo").
 import { describe, expect, it } from "vitest";
-import { classificar, distancia, lerChute, pontuarRodada, premios, trouxas } from "../compartilhado/regras.ts";
+import {
+  acertouNoDuelo,
+  classificar,
+  dicaDoDuelo,
+  distancia,
+  gruposDeEmpate,
+  lerChute,
+  pontuarRodada,
+  premios,
+  trouxas,
+} from "../compartilhado/regras.ts";
 
 /* ---------- Ajudantes ---------- */
 
@@ -271,5 +281,81 @@ describe("premios (FR-028)", () => {
 
   it("ninguém foi trouxa (nenhum chute na partida): não há maior trouxa", () => {
     expect(premios(jogadores([0, 0], [0, 0]))).toEqual([]);
+  });
+});
+
+/* ---------- Duelo da bomba (parte 3, tasks.md T004) ---------- */
+
+/** Classificação a partir dos pontos de cada jogador (o 1º valor é do jogador 1...). */
+const classificacaoDe = (...pontos: number[]) => classificar(pontos.map((p, i) => ({ id: i + 1, pontos: p })));
+
+describe("gruposDeEmpate (FR-001 a FR-003)", () => {
+  it("empate no 1º lugar vira um grupo valendo o 1º", () => {
+    expect(gruposDeEmpate(classificacaoDe(10, 10, 5, 3))).toEqual([{ lugar: 1, ids: [1, 2] }]);
+  });
+
+  it("empates no 2º e no 3º entram; o do pior lugar vem primeiro", () => {
+    // 10 (1º) | 8, 8 (2º, disputam o 2º e o 3º) | 5, 5 (4º, sem duelo)
+    expect(gruposDeEmpate(classificacaoDe(10, 8, 8, 5, 5))).toEqual([{ lugar: 2, ids: [2, 3] }]);
+    expect(gruposDeEmpate(classificacaoDe(10, 10, 6, 6, 1))).toEqual([
+      { lugar: 3, ids: [3, 4] },
+      { lugar: 1, ids: [1, 2] },
+    ]);
+  });
+
+  it("empate que começa no 4º lugar não tem duelo (FR-002)", () => {
+    expect(gruposDeEmpate(classificacaoDe(10, 9, 8, 3, 3))).toEqual([]);
+  });
+
+  it("grupo que começa no 3º e passa dele entra inteiro", () => {
+    expect(gruposDeEmpate(classificacaoDe(10, 9, 4, 4, 4, 4))).toEqual([{ lugar: 3, ids: [3, 4, 5, 6] }]);
+  });
+
+  it("três empatados no 1º formam um grupo só", () => {
+    expect(gruposDeEmpate(classificacaoDe(7, 7, 7, 2))).toEqual([{ lugar: 1, ids: [1, 2, 3] }]);
+  });
+
+  it("sem empate no pódio, nenhum grupo", () => {
+    expect(gruposDeEmpate(classificacaoDe(5, 4, 3, 2))).toEqual([]);
+  });
+});
+
+describe("acertouNoDuelo e dicaDoDuelo (FR-008, FR-009)", () => {
+  it("exatamente 10% de distância vale; um pouco mais, não", () => {
+    expect(acertouNoDuelo(110, 100)).toBe(true);
+    expect(acertouNoDuelo(90, 100)).toBe(true);
+    expect(acertouNoDuelo(110.1, 100)).toBe(false);
+    expect(acertouNoDuelo(89.9, 100)).toBe(false);
+  });
+
+  it("com resposta pequena, chute inteiro só vale se for o exato", () => {
+    expect(acertouNoDuelo(2, 2)).toBe(true);
+    expect(acertouNoDuelo(3, 2)).toBe(false);
+    expect(acertouNoDuelo(1, 2)).toBe(false);
+  });
+
+  it("10% sem erro de conta com vírgula: 1,1 para 1", () => {
+    expect(acertouNoDuelo(1.1, 1)).toBe(true);
+  });
+
+  it("dica: 'mais' quando a resposta é maior, 'menos' quando é menor", () => {
+    expect(dicaDoDuelo(50, 100)).toBe("mais");
+    expect(dicaDoDuelo(200, 100)).toBe("menos");
+    expect(dicaDoDuelo(105, 100)).toBe("acertou");
+  });
+});
+
+describe("classificar com desempate (FR-022)", () => {
+  it("o desempate tira o empate e mantém os pontos", () => {
+    const jogadores = [
+      { id: 1, pontos: 10 },
+      { id: 2, pontos: 10 },
+      { id: 3, pontos: 4 },
+    ];
+    expect(classificar(jogadores, new Map([[2, 1], [1, 2]]))).toEqual([
+      { id: 2, pontos: 10, posicao: 1 },
+      { id: 1, pontos: 10, posicao: 2 },
+      { id: 3, pontos: 4, posicao: 3 },
+    ]);
   });
 });

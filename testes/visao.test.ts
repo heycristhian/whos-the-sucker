@@ -6,9 +6,26 @@
 //   resposta certa 707707; chutes 101101 (J1), 202202 (J2), 303303 (J3); J4 não chuta.
 //   Diferença: o J1 passa mais longe e é o trouxa. Votos: J1→J2, J2→J1, J3→J1, J4→J3.
 import { describe, expect, it } from "vitest";
-import type { Foto, FotoFim, FotoLobby, FotoTrouxa, FotoVotacao } from "../compartilhado/mensagens.ts";
-import { DURACAO_CHUTE_MS, ERROS, PAUSA_FIM_CHUTE_MS } from "../compartilhado/mensagens.ts";
-import { avancar, type CanalFalso, type Mesa, montarMesa, novoCanalAtendido, remover, voltar } from "./apoio.ts";
+import type { Foto, FotoDuelo, FotoFim, FotoLobby, FotoTrouxa, FotoVotacao } from "../compartilhado/mensagens.ts";
+import {
+  ABERTURA_DUELO_MS,
+  DURACAO_CHUTE_MS,
+  ERROS,
+  EXPLOSAO_DUELO_MS,
+  PAUSA_FIM_CHUTE_MS,
+  RESPOSTA_DUELO_MS,
+} from "../compartilhado/mensagens.ts";
+import {
+  avancar,
+  bancoFalso,
+  type CanalFalso,
+  type Mesa,
+  montarMesa,
+  novoCanalAtendido,
+  remover,
+  terminarComPontos,
+  voltar,
+} from "./apoio.ts";
 
 const CERTA = "707707";
 const CHUTES = ["101101", "202202", "303303"];
@@ -21,6 +38,10 @@ const CAMPOS: Record<Foto["fase"], string[]> = {
   revelacao: [...BASE, "contagemVotos", "criterioAplicado", "ehUltimaRodada", "pergunta", "respostaCerta", "semChutes"],
   trouxa: [...BASE, "contagemVotos", "criterioAplicado", "ehUltimaRodada", "pergunta", "respostaCerta", "semChutes", "trouxas"],
   placar: [...BASE, "linhas", "pergunta"],
+  duelo: [
+    ...BASE, "bombaParada", "chutes", "comBomba", "duelistas", "eliminados", "etapa", "explodiu", "lugar",
+    "pergunta", "respostaCerta", "ultimoDuelo", "vencedor", "vivos",
+  ],
   fim: [...BASE, "demais", "podio", "premios"],
 };
 
@@ -417,5 +438,91 @@ describe("lobby da partida parada (parte 2, T035)", () => {
     expect(foto.partidaParada).toEqual({ rodadasJogadas: 0, totalRodadas: 3 });
     expect(foto.jogadores.map((j) => j.id)).toEqual([1, 2, 3]);
     expect(foto.podeComecar).toBe(false);
+  });
+});
+
+describe("pódio com o desempate dos duelos (parte 3, T009)", () => {
+  it("entre empatados em pontos, vale a posição do desempate, e os pontos não mudam", () => {
+    const mesa = montarMesa(4);
+    terminarComPontos(mesa, [5, 9, 9, 1]);
+    const sala = mesa.salas.buscar(mesa.codigo)!;
+    // Como se o duelo já tivesse acontecido: o 3 ganhou o 1º lugar.
+    sala.duelo = null;
+    sala.filaDuelos = [];
+    sala.desempate = new Map([[3, 1], [2, 2]]);
+    sala.fase = "fim";
+    mesa.salas.transmitir(sala);
+    const fim = mesa.jogadores[0]!.ultimaFoto() as FotoFim;
+    expect(fim.podio).toEqual([
+      { id: 3, posicao: 1, pontos: 9 },
+      { id: 2, posicao: 2, pontos: 9 },
+      { id: 1, posicao: 3, pontos: 5 },
+    ]);
+    expect(fim.demais).toEqual([{ id: 4, posicao: 4, pontos: 1 }]);
+  });
+});
+
+describe("segredo do duelo (parte 3, T011)", () => {
+  /**
+   * Duelo de dois (J1 e J2) com o anfitrião só assistindo, pavio de 75 s. Passa por todas as etapas:
+   * abertura, pergunta com 5 chutes errados, acerto, pergunta nova, explosão e vencedor.
+   * Devolve todas as fotos que cada aparelho recebeu durante o duelo.
+   */
+  function duelo() {
+    const mesa = montarMesa(4, { anfitriaoJoga: false }, bancoFalso(40), (n) => n - 1);
+    terminarComPontos(mesa, [9, 9, 3, 1]);
+    const olhos = { j1: mesa.jogadores[0]!, j2: mesa.jogadores[1]!, j3: mesa.jogadores[2]!, tv: mesa.anfitriao };
+    const desde = Object.fromEntries(Object.entries(olhos).map(([k, c]) => [k, c.recebidos.length - 1]));
+    mesa.relogio.avancar(ABERTURA_DUELO_MS);
+    for (const texto of ["1", "2", "3", "4", "5"]) mesa.salas.chutarDuelo(olhos.j1, { texto });
+    mesa.salas.chutarDuelo(olhos.j1, { texto: "707707" });
+    mesa.relogio.avancar(RESPOSTA_DUELO_MS);
+    mesa.relogio.avancar(80_000);
+    mesa.relogio.avancar(EXPLOSAO_DUELO_MS);
+    const fotos = Object.entries(olhos).flatMap(([quem, canal]) =>
+      canal.recebidos
+        .slice(desde[quem])
+        .filter((r) => r.evento === "estado" && (r.dados as Foto).fase === "duelo")
+        .map((r) => ({ quem, foto: r.dados as FotoDuelo })),
+    );
+    return { mesa, fotos };
+  }
+
+  it("passa por todas as etapas, para todos os aparelhos", () => {
+    const { fotos } = duelo();
+    for (const quem of ["j1", "j2", "j3", "tv"]) {
+      const etapas = new Set(fotos.filter((f) => f.quem === quem).map((f) => f.foto.etapa));
+      expect([...etapas].sort()).toEqual(["abertura", "acerto", "explosao", "pergunta", "vencedor"]);
+    }
+  });
+
+  it("nenhuma foto tem o momento da explosão, o tempo queimado ou tempo restante", () => {
+    const { mesa, fotos } = duelo();
+    for (const { foto } of fotos) {
+      conferirCampos(foto);
+      semTokens(mesa, foto);
+      const texto = JSON.stringify(foto);
+      expect(texto).not.toMatch(/pavio|queimado|restante|acesaDesde|75000/i);
+    }
+  });
+
+  it("a resposta certa só aparece na etapa de acerto, e a pergunta nunca leva a resposta", () => {
+    const { fotos } = duelo();
+    for (const { foto } of fotos) {
+      if (foto.pergunta) expect(Object.keys(foto.pergunta).sort()).toEqual(["ano", "texto", "unidade"]);
+      const texto = JSON.stringify(foto);
+      if (foto.etapa === "acerto") {
+        expect(foto.respostaCerta).toBe(707707);
+      } else {
+        expect(foto.respostaCerta).toBeNull();
+        expect(texto).not.toContain(CERTA);
+      }
+    }
+  });
+
+  it("a lista leva no máximo 4 chutes, do mais recente ao mais antigo", () => {
+    const { fotos } = duelo();
+    const comCinco = fotos.find((f) => f.foto.etapa === "pergunta" && f.foto.chutes[0]?.valor === 5)!;
+    expect(comCinco.foto.chutes.map((c) => c.valor)).toEqual([5, 4, 3, 2]);
   });
 });

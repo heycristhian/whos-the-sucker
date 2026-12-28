@@ -629,15 +629,27 @@ describe("revelação, trouxa e placar", () => {
     expect(mesa.salas.buscar(mesa.codigo)!.jogadores.every((j) => j.pontos === 0)).toBe(true);
   });
 
-  it("rodada sem chutes na última rodada vai ao fim", () => {
+  it("rodada sem chutes na última rodada termina a partida", () => {
     const mesa = montarMesa(4, { rodadas: 3 });
     const sala = mesa.salas.buscar(mesa.codigo)!;
     mesa.salas.comecar(mesa.anfitriao, {});
     sala.numeroRodada = 3; // atalho: já na última
+    sala.jogadores.forEach((j, i) => (j.pontos = 10 - i)); // sem empate no pódio
     mesa.relogio.avancar(DURACAO_CHUTE_MS + PAUSA_FIM_CHUTE_MS);
     mesa.salas.encerrarVotacao(mesa.anfitriao, {});
     expect(avancar(mesa)).toEqual({ ok: true });
     expect(sala.fase).toBe("fim");
+  });
+
+  it("com todos empatados no fim, vem o duelo e não o pódio (parte 3)", () => {
+    const mesa = montarMesa(4, { rodadas: 3 });
+    const sala = mesa.salas.buscar(mesa.codigo)!;
+    mesa.salas.comecar(mesa.anfitriao, {});
+    sala.numeroRodada = 3;
+    mesa.relogio.avancar(DURACAO_CHUTE_MS + PAUSA_FIM_CHUTE_MS);
+    mesa.salas.encerrarVotacao(mesa.anfitriao, {});
+    expect(avancar(mesa)).toEqual({ ok: true });
+    expect(sala.fase).toBe("duelo");
   });
 });
 

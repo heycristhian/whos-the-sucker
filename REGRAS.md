@@ -96,10 +96,15 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 - Quem começa com a bomba é sorteado.
 - Quem está com a bomba chuta até acertar; a cada erro aparece "é mais" ou "é menos".
 - Acerto vale com até 10% de margem. A resposta aparece, a bomba passa e vem uma pergunta nova.
-- A bomba explode num momento secreto, entre 40 e 75 segundos. Quem estiver com ela perde.
-- Com três ou mais empatados, quem explode sai com a pior posição e os demais continuam.
-- Duelista que sai e não é esperado fica com a pior posição em disputa; se sobrar um só, ele vence.
-- Só perguntas com resposta inteira, sem perguntas de ano.
+- A bomba explode num momento secreto, entre 40 e 75 segundos de tempo acesa. Quem estiver com ela perde.
+- A bomba para enquanto a resposta certa aparece (2 segundos) e volta a correr com a pergunta nova.
+- A bomba para na hora em que quem está com ela perde o sinal, e continua quando ele volta. Com a sala pausada, ela também para.
+- Com três ou mais empatados, quem explode sai com a pior posição e os demais continuam, com uma bomba nova.
+- Empate grande segue a mesma regra, mesmo que demore.
+- Duelista que sai e não é esperado fica com a pior posição em disputa; se estava com a bomba, ela passa ao próximo com pergunta nova. Se sobrar um só, ele vence.
+- Quem não duela pode cair ou sair sem pausar o duelo. A regra dos 4 não vale no duelo.
+- Empatado que já estava fora no fim da partida fica com o pior lugar do grupo, sem duelar.
+- Só perguntas com resposta inteira, sem perguntas de ano. Vêm do banco normal, filtrado, sem repetir as que já saíram na partida (decidido: não há banco próprio do duelo).
 - Os demais jogadores assistem.
 
 ### Telas
@@ -152,7 +157,6 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 ### Decidir
 
 - [ ] Na proporção, o que fazer com perguntas de resposta zero? (Sugestão: usar a diferença.)
-- [ ] O duelo usa um banco de perguntas próprio, de dificuldade parecida? Quantas?
 
 ### Fazer
 
