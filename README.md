@@ -16,8 +16,11 @@ Abra `http://localhost:3000`. O terminal também mostra o endereço para abrir n
 rede Wi-Fi.
 
 No PowerShell, se `npm` não rodar ("a execução de scripts foi desabilitada"), use `npm.cmd`.
-Isso e o passo a passo para jogar com várias abas, com celulares e com amigos fora de casa estão no
-[quickstart](specs/001-partida-basica/quickstart.md).
+Isso e o passo a passo para jogar sozinho no computador, com celulares e com amigos fora de casa
+estão no [quickstart](specs/001-partida-basica/quickstart.md).
+
+Para testar sozinho, cada jogador precisa de um **perfil do Chrome ou navegador diferente**: abas do
+mesmo navegador são o mesmo jogador (o aparelho é lembrado mesmo depois de fechar a aba).
 
 ## Comandos
 

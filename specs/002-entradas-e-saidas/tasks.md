@@ -181,10 +181,10 @@ aprovar; ele continua com os pontos e o aparelho antigo perde o lugar.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T047 Atualizar `REGRAS.md` com as decisões listadas no plan.md ("REGRAS.md a atualizar") e tirar de "Em aberto" as perguntas decididas
-- [ ] T048 [P] Atualizar `README.md` e `specs/001-partida-basica/quickstart.md` ("Jogar sozinho no computador"): cada jogador num perfil ou navegador diferente, não em abas
-- [ ] T049 [P] Conferir que `testes/carga.test.ts` continua passando e que nenhum alarme fica pendurado depois de apagar uma sala com quedas e pausas (`RelogioFalso.pendentes()`)
-- [ ] T050 Rodar `npm test`, `npm run check` e `npm run build`; validar com o Chrome (scripts de navegador no scratchpad, um perfil por jogador) os roteiros 2 a 15 do quickstart.md e o roteiro 14 (mensagens sem segredo)
+- [X] T047 Atualizar `REGRAS.md` com as decisões listadas no plan.md ("REGRAS.md a atualizar") e tirar de "Em aberto" as perguntas decididas
+- [X] T048 [P] Atualizar `README.md` e `specs/001-partida-basica/quickstart.md` ("Jogar sozinho no computador"): cada jogador num perfil ou navegador diferente, não em abas
+- [X] T049 [P] Conferir que `testes/carga.test.ts` continua passando e que nenhum alarme fica pendurado depois de apagar uma sala com quedas e pausas (`RelogioFalso.pendentes()`)
+- [X] T050 Rodar `npm test`, `npm run check` e `npm run build`; validar com o Chrome (scripts de navegador no scratchpad, um perfil por jogador) os roteiros 2 a 15 do quickstart.md e o roteiro 14 (mensagens sem segredo)
 - [ ] T051 Playtest com celulares de verdade, seguindo o quickstart.md (feito pelo usuário)
 
 ---
