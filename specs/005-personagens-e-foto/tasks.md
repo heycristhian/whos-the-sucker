@@ -123,8 +123,8 @@ lugar, com contorno de situação e enfeites.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T035 Atualizar `REGRAS.md` conforme o plan.md ("REGRAS.md a atualizar"): personagens, foto opcional (câmera ou galeria), troca só no lobby e só pelo dono, e a nota de privacidade
-- [ ] T036 Rodar `npm test`, `npm run check` e `npm run build`; rodar os roteiros 1 a 5 do quickstart.md; conferir que o build não leva a vitrine nem imagens novas
+- [X] T035 Atualizar `REGRAS.md` conforme o plan.md ("REGRAS.md a atualizar"): personagens, foto opcional (câmera ou galeria), troca só no lobby e só pelo dono, e a nota de privacidade
+- [X] T036 Rodar `npm test`, `npm run check` e `npm run build`; rodar os roteiros 1 a 5 do quickstart.md; conferir que o build não leva a vitrine nem imagens novas
 - [ ] T037 Playtest com celulares de verdade (iPhone e Android): tirar foto na hora, escolher da galeria, e a mesa na TV a 3 m (roteiro 6 do quickstart.md, SC-001, SC-006, SC-007) (feito pelo usuário)
 
 ---
