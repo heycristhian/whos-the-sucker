@@ -30,7 +30,7 @@ comportamento.
 
 ## Phase 1: Setup
 
-- [ ] T001 Criar o script de navegador do som no scratchpad (`navegador/som.mjs`, puppeteer-core com o Chrome instalado): injeta antes da página um envoltório de `AudioContext`/`OscillatorNode.start` que registra cada nota (frequência, instante) e permite ler o registro por aba (research.md §10); reaproveita o jeito de montar 4 abas de `navegador/duelo.mjs`
+- [X] T001 Criar o script de navegador do som no scratchpad (`navegador/som.mjs`, puppeteer-core com o Chrome instalado): injeta antes da página um envoltório de `AudioContext`/`OscillatorNode.start` que registra cada nota (frequência, instante) e permite ler o registro por aba (research.md §10); reaproveita o jeito de montar 4 abas de `navegador/duelo.mjs`
 
 ---
 
@@ -38,9 +38,9 @@ comportamento.
 
 **Purpose**: a decisão "o que toca agora" e o motor que toca. Nenhuma história funciona sem isso.
 
-- [ ] T002 [P] Criar `cliente/src/trilha.ts` (puro, sem Svelte nem áudio): o tipo `Trilha` e `trilhaDaFoto(foto, conectado, agora)` com as regras em ordem de data-model.md (seção "Trilha"), e `tensaoDoChute(restanteMs)` com `intervaloMs`, `semitons`, `volume`, `tiqueTaque` e `alarme` conforme a tabela de data-model.md; a `Trilha` do duelo sem campo de tempo (research.md §6)
-- [ ] T003 [P] Criar `testes/trilha.test.ts`: trilha por fase (lobby, votação, revelação, placar, fim → nenhuma), chute correndo → chute com o restante, chute com `encerramento` → nenhuma, pausa → nenhuma, desconectado → nenhuma, duelo em cada etapa (só `pergunta` sem `bombaParada` → duelo), a trilha do duelo não tem nenhum campo além de `musica`; curva de tensão nos extremos (30 s, 10 s, 5 s, 0), monotônica e limitada
-- [ ] T004 Criar `cliente/src/som.svelte.ts` com a interface de contracts/som.md: preferência (data-model.md: `Preferência de som.ligado`, chave do research.md §8, leitura protegida), destravar no primeiro toque com ouvintes permanentes (research.md §2), modo silencioso do iPhone (`audioSession` e `<audio>` de silêncio gerado em memória, research.md §3), agendador pelo relógio do áudio que não acumula atraso e suspende em segundo plano (research.md §4; data-model.md: `Estado do motor.proximaBatida`), ganho mestre e mistura com a música abaixando durante efeitos (research.md §9), `tocarTrilha` idempotente que nunca deixa duas músicas tocando (data-model.md: `Estado do motor.trilhaAtual`), `tocarEfeito` que devolve `cortar` e descarta o pedido se desligado ou não destravado (data-model.md: `Estado do motor.destravado`, `Estado do motor.efeitos`)
+- [X] T002 [P] Criar `cliente/src/trilha.ts` (puro, sem Svelte nem áudio): o tipo `Trilha` e `trilhaDaFoto(foto, conectado, agora)` com as regras em ordem de data-model.md (seção "Trilha"), e `tensaoDoChute(restanteMs)` com `intervaloMs`, `semitons`, `volume`, `tiqueTaque` e `alarme` conforme a tabela de data-model.md; a `Trilha` do duelo sem campo de tempo (research.md §6)
+- [X] T003 [P] Criar `testes/trilha.test.ts`: trilha por fase (lobby, votação, revelação, placar, fim → nenhuma), chute correndo → chute com o restante, chute com `encerramento` → nenhuma, pausa → nenhuma, desconectado → nenhuma, duelo em cada etapa (só `pergunta` sem `bombaParada` → duelo), a trilha do duelo não tem nenhum campo além de `musica`; curva de tensão nos extremos (30 s, 10 s, 5 s, 0), monotônica e limitada
+- [X] T004 Criar `cliente/src/som.svelte.ts` com a interface de contracts/som.md: preferência (data-model.md: `Preferência de som.ligado`, chave do research.md §8, leitura protegida), destravar no primeiro toque com ouvintes permanentes (research.md §2), modo silencioso do iPhone (`audioSession` e `<audio>` de silêncio gerado em memória, research.md §3), agendador pelo relógio do áudio que não acumula atraso e suspende em segundo plano (research.md §4; data-model.md: `Estado do motor.proximaBatida`), ganho mestre e mistura com a música abaixando durante efeitos (research.md §9), `tocarTrilha` idempotente que nunca deixa duas músicas tocando (data-model.md: `Estado do motor.trilhaAtual`), `tocarEfeito` que devolve `cortar` e descarta o pedido se desligado ou não destravado (data-model.md: `Estado do motor.destravado`, `Estado do motor.efeitos`)
 
 **Checkpoint**: `npm test` com a trilha passando; nada toca ainda.
 
@@ -54,9 +54,9 @@ comportamento.
 tique-taque nos últimos 10 s, para no fim ou quando todos chutam, para na pausa e volta na tensão
 do tempo que faltava.
 
-- [ ] T005 [US1] Em `cliente/src/som.svelte.ts`, a música do chute: a cada batida calcula o restante (`restanteMs − (agora − recebidaEm)`, nunca abaixo de 0) e usa `tensaoDoChute` para andamento, tom, volume, tique-taque e alarme, no estilo do protótipo (`prototipo/musica.js`: acorde menor, baixo a cada 4 batidas); para sozinha ao chegar a 0
-- [ ] T006 [US1] Em `cliente/src/App.svelte`, um `$effect` que chama `tocarTrilha(trilhaDaFoto(jogo.foto, jogo.conectado, ...))` a cada foto e mudança de conexão (contracts/som.md, "O que toca em cada situação"), registrando o instante em que a foto chegou para o restante do chute
-- [ ] T007 [US1] Validar no navegador com `navegador/som.mjs`: notas durante o chute com intervalo diminuindo e frequência subindo, notas agudas de tique-taque só nos últimos 10 s, nenhuma nota depois de todos chutarem, nenhuma durante a pausa e retomada depois
+- [X] T005 [US1] Em `cliente/src/som.svelte.ts`, a música do chute: a cada batida calcula o restante (`restanteMs − (agora − recebidaEm)`, nunca abaixo de 0) e usa `tensaoDoChute` para andamento, tom, volume, tique-taque e alarme, no estilo do protótipo (`prototipo/musica.js`: acorde menor, baixo a cada 4 batidas); para sozinha ao chegar a 0
+- [X] T006 [US1] Em `cliente/src/App.svelte`, um `$effect` que chama `tocarTrilha(trilhaDaFoto(jogo.foto, jogo.conectado, ...))` a cada foto e mudança de conexão (contracts/som.md, "O que toca em cada situação"), registrando o instante em que a foto chegou para o restante do chute
+- [X] T007 [US1] Validar no navegador com `navegador/som.mjs`: notas durante o chute com intervalo diminuindo e frequência subindo, notas agudas de tique-taque só nos últimos 10 s, nenhuma nota depois de todos chutarem, nenhuma durante a pausa e retomada depois
 
 **Checkpoint**: uma partida comum já tem música.
 
@@ -68,9 +68,9 @@ do tempo que faltava.
 
 **Independent Test**: roteiros 4 e 5 do quickstart.md.
 
-- [ ] T008 [P] [US2] Criar `cliente/src/componentes/BotaoSom.svelte`: pílula 🔊/🔇 com `aria-pressed` e rótulo em português, que chama `alternarSom` e mostra `som.ligado` (data-model.md: `Preferência de som.ligado`)
-- [ ] T009 [US2] Em `cliente/src/App.svelte`, colocar o `BotaoSom` no cabeçalho, ao lado de "Sair", visível em todas as telas (inclusive Início, TV, cenas e pausa: o cabeçalho já fica por cima das cenas; conferir que continua acima do aviso de pausa e do pedido de volta)
-- [ ] T010 [US2] Em `cliente/src/som.svelte.ts`, desligar silencia tudo em até 0,5 s (música, efeitos e `<audio>` de silêncio) e religar destrava e retoma a trilha atual; validar no navegador: desligar numa aba para as notas só nela, recarregar continua desligado, religar volta na situação atual, e sem toque nada toca até o primeiro toque
+- [X] T008 [P] [US2] Criar `cliente/src/componentes/BotaoSom.svelte`: pílula 🔊/🔇 com `aria-pressed` e rótulo em português, que chama `alternarSom` e mostra `som.ligado` (data-model.md: `Preferência de som.ligado`)
+- [X] T009 [US2] Em `cliente/src/App.svelte`, colocar o `BotaoSom` no cabeçalho, ao lado de "Sair", visível em todas as telas (inclusive Início, TV, cenas e pausa: o cabeçalho já fica por cima das cenas; conferir que continua acima do aviso de pausa e do pedido de volta)
+- [X] T010 [US2] Em `cliente/src/som.svelte.ts`, desligar silencia tudo em até 0,5 s (música, efeitos e `<audio>` de silêncio) e religar destrava e retoma a trilha atual; validar no navegador: desligar numa aba para as notas só nela, recarregar continua desligado, religar volta na situação atual, e sem toque nada toca até o primeiro toque
 
 **Checkpoint**: o som é controlável e começa do jeito certo.
 
@@ -83,10 +83,10 @@ do tempo que faltava.
 **Independent Test**: roteiro 6 do quickstart.md, com o andamento e as frequências da música iguais
 do começo ao "BUM".
 
-- [ ] T011 [US3] Em `cliente/src/som.svelte.ts`, a música do duelo (laço fixo com tique-taque, andamento, tom e volume constantes, research.md §6) e os efeitos `abertura`, `acerto` e `bum` (o `bum` com ruído gerado em memória, research.md §1; data-model.md, seção "Efeitos")
-- [ ] T012 [P] [US3] Em `cliente/src/componentes/AberturaDuelo.svelte` e `cliente/src/componentes/ExplosaoDuelo.svelte`: tocar o efeito ao aparecer; a abertura corta ao sumir, a explosão não (research.md §7)
-- [ ] T013 [P] [US3] Em `cliente/src/telas/Duelo.svelte`, tocar `acerto` quando chegar a etapa `acerto` de uma pergunta nova (chave pelo texto da pergunta, para não repetir a cada foto)
-- [ ] T014 [US3] Validar no navegador com `navegador/som.mjs` num duelo de 4 empatados: efeito na abertura (e corte numa aba que pula), notas do duelo com intervalos e frequências constantes até o "BUM", silêncio da música durante o acerto e na tela do vencedor
+- [X] T011 [US3] Em `cliente/src/som.svelte.ts`, a música do duelo (laço fixo com tique-taque, andamento, tom e volume constantes, research.md §6) e os efeitos `abertura`, `acerto` e `bum` (o `bum` com ruído gerado em memória, research.md §1; data-model.md, seção "Efeitos")
+- [X] T012 [P] [US3] Em `cliente/src/componentes/AberturaDuelo.svelte` e `cliente/src/componentes/ExplosaoDuelo.svelte`: tocar o efeito ao aparecer; a abertura corta ao sumir, a explosão não (research.md §7)
+- [X] T013 [P] [US3] Em `cliente/src/telas/Duelo.svelte`, tocar `acerto` quando chegar a etapa `acerto` de uma pergunta nova (chave pelo texto da pergunta, para não repetir a cada foto)
+- [X] T014 [US3] Validar no navegador com `navegador/som.mjs` num duelo de 4 empatados: efeito na abertura (e corte numa aba que pula), notas do duelo com intervalos e frequências constantes até o "BUM", silêncio da música durante o acerto e na tela do vencedor
 
 **Checkpoint**: o duelo tem som sem entregar a explosão.
 
@@ -98,8 +98,8 @@ do começo ao "BUM".
 
 **Independent Test**: roteiro 7 do quickstart.md.
 
-- [ ] T015 [US4] Em `cliente/src/som.svelte.ts`, o efeito `trouxa` (descida de tom "fracasso", no ritmo da cena de ~4,5 s: começa no suspense e cai junto com o trouxa) e em `cliente/src/componentes/CenaTrouxa.svelte` tocar ao aparecer e cortar ao sumir (research.md §7)
-- [ ] T016 [US4] Validar no navegador: efeito em todas as abas ao revelar; a aba que pula para de tocar e as outras seguem; rodada sem chutes não tem efeito
+- [X] T015 [US4] Em `cliente/src/som.svelte.ts`, o efeito `trouxa` (descida de tom "fracasso", no ritmo da cena de ~4,5 s: começa no suspense e cai junto com o trouxa) e em `cliente/src/componentes/CenaTrouxa.svelte` tocar ao aparecer e cortar ao sumir (research.md §7)
+- [X] T016 [US4] Validar no navegador: efeito em todas as abas ao revelar; a aba que pula para de tocar e as outras seguem; rodada sem chutes não tem efeito
 
 **Checkpoint**: todas as histórias funcionando.
 
@@ -107,9 +107,9 @@ do começo ao "BUM".
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T017 Atualizar `REGRAS.md` conforme o plan.md ("REGRAS.md a atualizar"): seção Som com as decisões, e a pergunta da resposta zero na proporção movida de "Em aberto" para a seção de distância (vale a diferença)
-- [ ] T018 Conferir que o servidor e `compartilhado/mensagens.ts` não mudaram nesta feature (`git diff main --stat`) (SC-004) e que o build não ganhou arquivos de áudio (SC-006)
-- [ ] T019 Rodar `npm test`, `npm run check` e `npm run build`; rodar os roteiros 1 a 7 do quickstart.md com `navegador/som.mjs` e conferir que não há erros no navegador
+- [X] T017 Atualizar `REGRAS.md` conforme o plan.md ("REGRAS.md a atualizar"): seção Som com as decisões, e a pergunta da resposta zero na proporção movida de "Em aberto" para a seção de distância (vale a diferença)
+- [X] T018 Conferir que o servidor e `compartilhado/mensagens.ts` não mudaram nesta feature (`git diff main --stat`) (SC-004) e que o build não ganhou arquivos de áudio (SC-006)
+- [X] T019 Rodar `npm test`, `npm run check` e `npm run build`; rodar os roteiros 1 a 7 do quickstart.md com `navegador/som.mjs` e conferir que não há erros no navegador
 - [ ] T020 Playtest com celulares de verdade, inclusive iPhone com a chave do silencioso ligada (roteiro 8 do quickstart.md, SC-005, SC-007) (feito pelo usuário)
 
 ---

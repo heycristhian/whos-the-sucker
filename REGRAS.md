@@ -63,6 +63,7 @@ Memória das decisões antes de começar o Spec Kit.
 - **Critério de distância:** o anfitrião escolhe entre diferença (padrão) e proporção, e a tela explica cada um com exemplos.
 - O critério escolhido vale para definir o trouxa e também os mais próximos.
 - Em perguntas de ano vale sempre a diferença, mesmo com proporção escolhida.
+- Em perguntas de resposta zero também vale sempre a diferença, porque não existe proporção de zero (decidido).
 
 ## Pontuação
 
@@ -131,11 +132,15 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 
 ## Som
 
-- Música de suspense que fica mais tensa conforme o tempo acaba.
-- No duelo, a música não pode entregar o momento da explosão.
-- Efeitos sonoros na abertura do duelo e na cena do trouxa.
-- Começa ligado em todos os aparelhos, do anfitrião e dos jogadores.
-- Cada um pode desligar e religar o som no próprio aparelho.
+- Música e efeitos são gerados no próprio celular, sem arquivos de áudio.
+- **Chute:** música de suspense que fica mais rápida e mais aguda conforme o tempo acaba, com tique-taque nos últimos 10 segundos. Para quando o chute termina e quando o jogo pausa; ao voltar, continua na tensão do tempo que faltava.
+- **Duelo:** música de tensão constante enquanto a bomba está acesa. Nunca muda perto da explosão: o primeiro aviso é o próprio "BUM". Para enquanto a bomba está parada.
+- **Efeitos:** abertura do duelo, acerto no duelo, explosão ("BUM") e cena do trouxa. Pular a cena corta o efeito dela.
+- Lobby, votação, revelação, placar e pódio ficam em silêncio.
+- Começa ligado em todos os aparelhos, do anfitrião e dos jogadores, e toca a partir do primeiro toque na tela (regra dos navegadores).
+- Cada um pode desligar e religar o som no próprio aparelho, por um botão sempre visível. A escolha fica guardada no aparelho.
+- Deve tocar com o iPhone no modo silencioso.
+- O som usa só o que o celular já sabe: nunca adianta a resposta, o trouxa nem a hora da explosão.
 - As cenas e animações aparecem em todos os celulares.
 
 ## Visual
@@ -153,10 +158,6 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 - As respostas certas não podem chegar ao celular antes da revelação.
 
 ## Em aberto
-
-### Decidir
-
-- [ ] Na proporção, o que fazer com perguntas de resposta zero? (Sugestão: usar a diferença.)
 
 ### Fazer
 
