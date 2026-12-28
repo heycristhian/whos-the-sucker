@@ -30,8 +30,8 @@ interface" do plan.md.
 
 ## Phase 1: Setup
 
-- [ ] T001 Criar o script de navegador `navegador/fotos.mjs` no scratchpad (puppeteer-core com o Chrome instalado, no molde de `navegador/duelo.mjs`): abre N abas numa sala, envia um arquivo de imagem pelo `<input type="file">` com `uploadFile`, e lê de cada aba as imagens mostradas (tamanho natural, quantidade) e os eventos `fotoJogador` recebidos
-- [ ] T002 [P] Gerar no scratchpad as imagens de teste: uma foto grande (ex.: 4000×3000) com orientação EXIF 6 (deitada), uma panorâmica e um arquivo `.txt` renomeado para `.jpg`
+- [X] T001 Criar o script de navegador `navegador/fotos.mjs` no scratchpad (puppeteer-core com o Chrome instalado, no molde de `navegador/duelo.mjs`): abre N abas numa sala, envia um arquivo de imagem pelo `<input type="file">` com `uploadFile`, e lê de cada aba as imagens mostradas (tamanho natural, quantidade) e os eventos `fotoJogador` recebidos
+- [X] T002 [P] Gerar no scratchpad as imagens de teste: uma foto grande (ex.: 4000×3000) com orientação EXIF 6 (deitada), uma panorâmica e um arquivo `.txt` renomeado para `.jpg`
 
 ---
 
@@ -74,18 +74,18 @@ lugar, com contorno de situação e enfeites.
 
 **Independent Test**: roteiros 2 e 3 do quickstart.md.
 
-- [ ] T015 [P] [US2] Criar `servidor/fotos.ts` com `lerFoto(valor)` puro (data-model.md, "Foto válida": tamanho até `MAX_FOTO_BYTES`, assinatura JPEG, quadro SOF quadrado de 16 a `LADO_FOTO`)
-- [ ] T016 [P] [US2] Criar `testes/fotos.test.ts` com ajudante que monta bytes mínimos de JPEG (SOI + SOF0 com largura e altura) e testes de `lerFoto`: aceita 256×256 e 128×128; recusa não quadrado, maior que 256, sem assinatura, vazio, acima de 64 KB, texto, número e `null`
-- [ ] T017 [US2] Em `servidor/salas.ts`, o pedido `definirFoto` (contracts/mensagens.md): quem pode e erros (`semSala`, `soJogador`, `partidaEmAndamento`, `fotoInvalida`); grava em `Jogador.foto` ou `Espectador.foto` (atrasado), soma `Jogador.versaoFoto` (data-model.md), envia `fotoJogador` a todas as ligações da sala e transmite o estado; `null` remove
-- [ ] T018 [US2] Em `servidor/salas.ts`, enviar todas as fotos da sala a um aparelho logo depois da primeira foto de estado que ele recebe ao criar, entrar, retomar e ter a volta aprovada (contracts/mensagens.md, `fotoJogador`), sem reenviar a quem já tem
-- [ ] T019 [US2] Em `testes/fotos.test.ts`, os testes de `definirFoto` e da entrega: jogador no lobby define, troca e remove (versão sobe, todos da sala recebem, o estado leva a versão e nunca bytes); recusa para anfitrião que só assiste, fora do lobby e foto inválida; quem entra depois e quem retoma recebe todas as fotos
-- [ ] T020 [P] [US2] Criar `cliente/src/foto.ts` com `prepararFoto(arquivo) → Blob` (research.md §3: recorte central, em pé pela orientação que o navegador aplica, 256×256, JPEG 0,8, qualidade menor se passar de `MAX_FOTO_BYTES`), com erro claro para arquivo que não abre
-- [ ] T021 [P] [US2] Criar `cliente/src/fotos.svelte.ts` (data-model.md, "Estado no cliente"): mapa `id → { versao, url }`, cria e revoga URLs de objeto, esvazia ao mudar de sala, `salaEncerrada`, `removido` e sair; em `cliente/src/conexao.svelte.ts`, ouvir `fotoJogador` e expor `definirFoto(imagem)`
-- [ ] T022 [US2] Criar `cliente/src/componentes/EscolhaFoto.svelte` (research.md §4): botões "📷 Tirar foto" (`capture="user"`) e "🖼️ Escolher foto", prévia redonda da foto preparada, "Remover", aviso simples se falhar ("Não deu para usar essa foto. Tente outra.")
-- [ ] T023 [US2] Em `cliente/src/telas/Inicio.svelte`, a `EscolhaFoto` abaixo da escolha de personagem, ao criar sala (anfitrião que joga) e ao entrar; depois do `ok`, enviar `definirFoto`; se falhar, entrar mesmo assim e avisar que dá para tentar de novo no lobby (FR-014)
-- [ ] T024 [US2] Em `cliente/src/componentes/Avatar.svelte`, mostrar a foto quando `fotos` tem a versão anunciada em `JogadorVisivel.foto`: círculo com contorno grosso na cor da situação, apagado igual ao boneco, gota de suor quando `suando` (research.md §8); senão, o `Boneco`
-- [ ] T025 [US2] Enfeites da foto nas cenas: o chapéu de `CenaTrouxa.svelte` por cima da foto, o chamuscado de `ExplosaoDuelo.svelte` (filtro + manchas de fuligem em SVG) e o contorno laranja na `AberturaDuelo.svelte`; conferir com `prefers-reduced-motion`
-- [ ] T026 [US2] Validar no navegador com `navegador/fotos.mjs`: foto grande e deitada chega em pé e 256×256 nas outras 3 abas em até 3 s; arquivo inválido mostra o aviso e entra com o personagem; foto na mesa com as quatro cores, suando, apagada, na cena do trouxa e na explosão
+- [X] T015 [P] [US2] Criar `servidor/fotos.ts` com `lerFoto(valor)` puro (data-model.md, "Foto válida": tamanho até `MAX_FOTO_BYTES`, assinatura JPEG, quadro SOF quadrado de 16 a `LADO_FOTO`)
+- [X] T016 [P] [US2] Criar `testes/fotos.test.ts` com ajudante que monta bytes mínimos de JPEG (SOI + SOF0 com largura e altura) e testes de `lerFoto`: aceita 256×256 e 128×128; recusa não quadrado, maior que 256, sem assinatura, vazio, acima de 64 KB, texto, número e `null`
+- [X] T017 [US2] Em `servidor/salas.ts`, o pedido `definirFoto` (contracts/mensagens.md): quem pode e erros (`semSala`, `soJogador`, `partidaEmAndamento`, `fotoInvalida`); grava em `Jogador.foto` ou `Espectador.foto` (atrasado), soma `Jogador.versaoFoto` (data-model.md), envia `fotoJogador` a todas as ligações da sala e transmite o estado; `null` remove
+- [X] T018 [US2] Em `servidor/salas.ts`, enviar todas as fotos da sala a um aparelho logo depois da primeira foto de estado que ele recebe ao criar, entrar, retomar e ter a volta aprovada (contracts/mensagens.md, `fotoJogador`), sem reenviar a quem já tem
+- [X] T019 [US2] Em `testes/fotos.test.ts`, os testes de `definirFoto` e da entrega: jogador no lobby define, troca e remove (versão sobe, todos da sala recebem, o estado leva a versão e nunca bytes); recusa para anfitrião que só assiste, fora do lobby e foto inválida; quem entra depois e quem retoma recebe todas as fotos
+- [X] T020 [P] [US2] Criar `cliente/src/foto.ts` com `prepararFoto(arquivo) → Blob` (research.md §3: recorte central, em pé pela orientação que o navegador aplica, 256×256, JPEG 0,8, qualidade menor se passar de `MAX_FOTO_BYTES`), com erro claro para arquivo que não abre
+- [X] T021 [P] [US2] Criar `cliente/src/fotos.svelte.ts` (data-model.md, "Estado no cliente"): mapa `id → { versao, url }`, cria e revoga URLs de objeto, esvazia ao mudar de sala, `salaEncerrada`, `removido` e sair; em `cliente/src/conexao.svelte.ts`, ouvir `fotoJogador` e expor `definirFoto(imagem)`
+- [X] T022 [US2] Criar `cliente/src/componentes/EscolhaFoto.svelte` (research.md §4): botões "📷 Tirar foto" (`capture="user"`) e "🖼️ Escolher foto", prévia redonda da foto preparada, "Remover", aviso simples se falhar ("Não deu para usar essa foto. Tente outra.")
+- [X] T023 [US2] Em `cliente/src/telas/Inicio.svelte`, a `EscolhaFoto` abaixo da escolha de personagem, ao criar sala (anfitrião que joga) e ao entrar; depois do `ok`, enviar `definirFoto`; se falhar, entrar mesmo assim e avisar que dá para tentar de novo no lobby (FR-014)
+- [X] T024 [US2] Em `cliente/src/componentes/Avatar.svelte`, mostrar a foto quando `fotos` tem a versão anunciada em `JogadorVisivel.foto`: círculo com contorno grosso na cor da situação, apagado igual ao boneco, gota de suor quando `suando` (research.md §8); senão, o `Boneco`
+- [X] T025 [US2] Enfeites da foto nas cenas: o chapéu de `CenaTrouxa.svelte` por cima da foto, o chamuscado de `ExplosaoDuelo.svelte` (filtro + manchas de fuligem em SVG) e o contorno laranja na `AberturaDuelo.svelte`; conferir com `prefers-reduced-motion`
+- [X] T026 [US2] Validar no navegador com `navegador/fotos.mjs`: foto grande e deitada chega em pé e 256×256 nas outras 3 abas em até 3 s; arquivo inválido mostra o aviso e entra com o personagem; foto na mesa com as quatro cores, suando, apagada, na cena do trouxa e na explosão
 
 **Checkpoint**: a foto funciona de ponta a ponta.
 
@@ -97,11 +97,11 @@ lugar, com contorno de situação e enfeites.
 
 **Independent Test**: roteiro 5 do quickstart.md.
 
-- [ ] T027 [US4] Em `servidor/salas.ts`, apagar `Jogador.foto` (e somar `versaoFoto`, avisando a sala com `fotoJogador` nulo) ao ficar `fora` por `saiu` ou `removido` e em `#tirarDaLista`; manter em `caiu`, `pendente` e `dispensado` (data-model.md: `Jogador.foto`, regras "Some" e "Fica")
-- [ ] T028 [US4] Em `servidor/salas.ts`, o espectador atrasado que vira jogador no próximo lobby leva `Espectador.foto` para o `Jogador` e a sala recebe a foto (data-model.md: `Espectador.foto`); `consultarSala` passa a mandar `ausentes[].foto`
-- [ ] T029 [US4] Em `cliente/src/telas/Inicio.svelte`, mostrar a foto dos ausentes no pedido de volta (Avatar com a imagem vinda de `InfoSala`, URL revogada ao sair da tela)
-- [ ] T030 [US4] Em `testes/fotos.test.ts`, as garantias de privacidade (contracts/mensagens.md, 1 a 5): duas salas, nenhuma `fotoJogador` cruza; foto mantida na queda, na dispensa e no pedido de volta aprovado; apagada em saiu, removido e ao sair da lista; nenhuma foto depois de a sala ser apagada (encerrar e limpar paradas); atrasado vira jogador com a foto; `consultarSala` com a foto dos ausentes
-- [ ] T031 [US4] Validar no navegador: quinta aba em outra sala não recebe nenhuma foto; aba com foto cai e volta com a mesma foto; sair de vez some a foto em todas as abas
+- [X] T027 [US4] Em `servidor/salas.ts`, apagar `Jogador.foto` (e somar `versaoFoto`, avisando a sala com `fotoJogador` nulo) ao ficar `fora` por `saiu` ou `removido` e em `#tirarDaLista`; manter em `caiu`, `pendente` e `dispensado` (data-model.md: `Jogador.foto`, regras "Some" e "Fica")
+- [X] T028 [US4] Em `servidor/salas.ts`, o espectador atrasado que vira jogador no próximo lobby leva `Espectador.foto` para o `Jogador` e a sala recebe a foto (data-model.md: `Espectador.foto`); `consultarSala` passa a mandar `ausentes[].foto`
+- [X] T029 [US4] Em `cliente/src/telas/Inicio.svelte`, mostrar a foto dos ausentes no pedido de volta (Avatar com a imagem vinda de `InfoSala`, URL revogada ao sair da tela)
+- [X] T030 [US4] Em `testes/fotos.test.ts`, as garantias de privacidade (contracts/mensagens.md, 1 a 5): duas salas, nenhuma `fotoJogador` cruza; foto mantida na queda, na dispensa e no pedido de volta aprovado; apagada em saiu, removido e ao sair da lista; nenhuma foto depois de a sala ser apagada (encerrar e limpar paradas); atrasado vira jogador com a foto; `consultarSala` com a foto dos ausentes
+- [X] T031 [US4] Validar no navegador: quinta aba em outra sala não recebe nenhuma foto; aba com foto cai e volta com a mesma foto; sair de vez some a foto em todas as abas
 
 **Checkpoint**: privacidade garantida por teste.
 
@@ -113,9 +113,9 @@ lugar, com contorno de situação e enfeites.
 
 **Independent Test**: roteiro 4 do quickstart.md.
 
-- [ ] T032 [US3] Em `cliente/src/telas/Lobby.svelte`, junto do próprio jogador, a `EscolhaFoto` (adicionar, trocar, remover) visível só no lobby e só para si; esconder para o anfitrião que só assiste
-- [ ] T033 [US3] Em `testes/fotos.test.ts`: depois de `comecar`, `definirFoto` do jogador é recusado com `partidaEmAndamento`; no lobby da partida parada volta a valer; o pedido nunca altera a foto de outro jogador
-- [ ] T034 [US3] Validar no navegador: trocar e remover no lobby refletem nas outras abas; começar a partida esconde a opção
+- [X] T032 [US3] Em `cliente/src/telas/Lobby.svelte`, junto do próprio jogador, a `EscolhaFoto` (adicionar, trocar, remover) visível só no lobby e só para si; esconder para o anfitrião que só assiste
+- [X] T033 [US3] Em `testes/fotos.test.ts`: depois de `comecar`, `definirFoto` do jogador é recusado com `partidaEmAndamento`; no lobby da partida parada volta a valer; o pedido nunca altera a foto de outro jogador
+- [X] T034 [US3] Validar no navegador: trocar e remover no lobby refletem nas outras abas; começar a partida esconde a opção
 
 **Checkpoint**: todas as histórias funcionando.
 

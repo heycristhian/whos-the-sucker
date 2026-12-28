@@ -29,7 +29,7 @@
     </div>
     <p class="bum">BUM!</p>
     <div class="chamuscado">
-      <Avatar jogador={perdeu} cor="cinza" expressao="susto" tamanho={110} />
+      <Avatar jogador={perdeu} cor="cinza" expressao="susto" fuligem tamanho={110} />
       <span class="nome">{perdeu.id === voceId ? "Você" : perdeu.apelido}</span>
     </div>
   </div>

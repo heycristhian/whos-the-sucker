@@ -2,15 +2,18 @@
   Lobby: código e link da sala, quem já entrou e, para o anfitrião, as opções e o botão de começar.
   Parte 2: a coroa mostra quem comanda; o anfitrião remove alguém tocando no boneco; no lobby da
   partida parada (menos de 4 na mesa), o anfitrião continua a partida ou a encerra (FR-017 a FR-018a).
+  Parte 5: cada jogador adiciona, troca ou remove a própria foto aqui, antes de a partida começar.
 -->
 <script lang="ts">
   import type { Criterio, FotoLobby, JogadorVisivel, Rodadas } from "../../../compartilhado/mensagens.ts";
   import { MAX_JOGADORES, MIN_JOGADORES } from "../../../compartilhado/mensagens.ts";
   import Avatar from "../componentes/Avatar.svelte";
   import Confirmar from "../componentes/Confirmar.svelte";
+  import EscolhaFoto from "../componentes/EscolhaFoto.svelte";
   import Opcoes from "../componentes/Opcoes.svelte";
   import Remover from "../componentes/Remover.svelte";
-  import { enviar } from "../conexao.svelte.ts";
+  import { enviar, enviarFoto, jogo } from "../conexao.svelte.ts";
+  import { urlDaFoto } from "../fotos.svelte.ts";
 
   let { foto }: { foto: FotoLobby } = $props();
 
@@ -62,6 +65,15 @@
   const naMesa = $derived(foto.jogadores.filter((j) => j.situacao !== "aguardando").length);
   const parada = $derived(foto.partidaParada);
   const tv = $derived(foto.voce.espectador && !foto.voce.aguardando);
+
+  // A própria foto (parte 5, FR-015): só quem joga, e só a sua.
+  const eu = $derived(foto.voce.espectador ? null : (foto.jogadores.find((j) => j.id === foto.voce.id) ?? null));
+  const minhaFoto = $derived(eu ? urlDaFoto(eu.id, eu.foto) : null);
+  async function trocarFoto(nova: Blob | null) {
+    const falha = await enviarFoto(nova);
+    if (!falha) jogo.avisoFoto = "";
+    return falha;
+  }
 
   let removendo: JogadorVisivel | null = $state(null);
   let perguntandoEncerrar = $state(false);
@@ -120,6 +132,11 @@
 
   <div class="coluna">
   <p class="erro" role="alert">{erro}</p>
+
+  {#if eu}
+    {#if jogo.avisoFoto}<p class="caixa rosa" role="status">{jogo.avisoFoto}</p>{/if}
+    <EscolhaFoto url={minhaFoto} aoEscolher={trocarFoto} aoRemover={() => trocarFoto(null)} />
+  {/if}
 
   {#if foto.voce.anfitriao && parada}
     <button class="botao comando" type="button" disabled={!foto.podeComecar || comecando} onclick={comecar}>CONTINUAR A PARTIDA</button>

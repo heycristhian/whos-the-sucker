@@ -9,10 +9,12 @@
 <script lang="ts">
   import type { Boneco, Criterio, InfoSala, Rodadas } from "../../../compartilhado/mensagens.ts";
   import { ERROS } from "../../../compartilhado/mensagens.ts";
-  import BonecoFigura from "../componentes/Boneco.svelte";
+  import Avatar from "../componentes/Avatar.svelte";
   import EscolhaBoneco from "../componentes/EscolhaBoneco.svelte";
+  import EscolhaFoto from "../componentes/EscolhaFoto.svelte";
   import Opcoes from "../componentes/Opcoes.svelte";
-  import { enviar, enviarSemDesistir, esquecerSessao, guardarSessao, jogo, lerSessao } from "../conexao.svelte.ts";
+  import { urlDeImagem } from "../fotos.svelte.ts";
+  import { enviar, enviarFoto, enviarSemDesistir, esquecerSessao, guardarSessao, jogo, lerSessao } from "../conexao.svelte.ts";
 
   // Código vindo do link da sala, se houver.
   const codigoDoLink = (new URLSearchParams(location.search).get("sala") ?? "").trim().toUpperCase();
@@ -26,6 +28,25 @@
   let rodadas: Rodadas = $state(5);
   let criterio: Criterio = $state("diferenca");
   let anfitriaoJoga = $state(true);
+
+  // Foto opcional (parte 5): preparada aqui, enviada logo depois de entrar (research.md §5).
+  let foto: Blob | null = $state(null);
+  let previa: string | null = $state(null);
+  function escolherFoto(nova: Blob | null) {
+    if (previa) URL.revokeObjectURL(previa);
+    foto = nova;
+    previa = nova ? URL.createObjectURL(nova) : null;
+  }
+  $effect(() => () => {
+    if (previa) URL.revokeObjectURL(previa);
+  });
+
+  /** Já está na sala: manda a foto escolhida. Se falhar, entra mesmo assim e o lobby avisa (FR-014). */
+  async function mandarFoto() {
+    if (!foto) return;
+    const erroFoto = await enviarFoto(foto);
+    jogo.avisoFoto = erroFoto ? "Não deu para enviar sua foto. Tente de novo aqui no lobby." : "";
+  }
 
   let erro = $state("");
   let enviando = $state(false);
@@ -59,16 +80,20 @@
       config: { categoria: "gerais", rodadas, criterio, anfitriaoJoga },
       ...(anfitriaoJoga ? { apelido, boneco } : {}),
     });
-    if (resposta.ok) guardarSessao({ codigo: resposta.codigo, token: resposta.token }, anfitriaoJoga ? apelido.trim() : null);
-    else erro = resposta.erro;
+    if (resposta.ok) {
+      guardarSessao({ codigo: resposta.codigo, token: resposta.token }, anfitriaoJoga ? apelido.trim() : null);
+      if (anfitriaoJoga) await mandarFoto();
+    } else erro = resposta.erro;
     // Deu certo: o servidor manda a foto do lobby e o App troca de tela sozinho.
   }
 
   async function entrar(evento: SubmitEvent) {
     evento.preventDefault();
     const resposta = await pedir("entrarSala", { codigo, apelido, boneco });
-    if (resposta.ok) guardarSessao({ codigo: resposta.codigo, token: resposta.token }, apelido.trim());
-    else {
+    if (resposta.ok) {
+      guardarSessao({ codigo: resposta.codigo, token: resposta.token }, apelido.trim());
+      await mandarFoto();
+    } else {
       erro = resposta.erro;
       if (ERROS_DA_SALA.includes(resposta.erro)) esquecerLink();
     }
@@ -113,6 +138,19 @@
   /* ---------- Já estava jogando? (parte 2, US5) ---------- */
 
   let info: InfoSala | null = $state(null);
+
+  // Fotos dos ausentes (parte 5): vêm na consulta, só para mostrar quem é quem aqui.
+  const fotosAusentes = $derived.by(() => {
+    const urls = new Map<number, string>();
+    for (const ausente of info?.ausentes ?? []) {
+      if (ausente.foto) urls.set(ausente.id, urlDeImagem(ausente.foto));
+    }
+    return urls;
+  });
+  $effect(() => {
+    const urls = fotosAusentes;
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  });
   let pedindo = $state(false); // esperando o anfitrião aprovar
 
   // Link de uma sala onde este aparelho não tem lugar: pergunta quem está ausente.
@@ -186,6 +224,7 @@
           <input bind:value={apelido} autocomplete="off" required />
         </label>
         <EscolhaBoneco bind:valor={boneco} />
+        <EscolhaFoto url={previa} aoEscolher={escolherFoto} aoRemover={() => escolherFoto(null)} />
       {/if}
 
       <p class="erro" role="alert">{erro}</p>
@@ -201,12 +240,12 @@
       {#if codigoFixo && info && info.ausentes.length > 0}
         <div class="caixa amarela">
           <p class="destaque">Já estava jogando?</p>
-          <p>Toque no seu boneco para voltar por este aparelho.</p>
+          <p>Toque em você para voltar por este aparelho.</p>
           <ul class="grade">
             {#each info.ausentes as ausente (ausente.id)}
               <li>
                 <button type="button" onclick={() => pedirVolta(ausente.id)}>
-                  <BonecoFigura tipo={ausente.boneco} cor="cinza" expressao="seria" />
+                  <Avatar jogador={{ ...ausente, foto: null }} url={fotosAusentes.get(ausente.id) ?? null} cor="cinza" expressao="seria" />
                   <span class="nome">{ausente.apelido}</span>
                 </button>
               </li>
@@ -241,6 +280,7 @@
         <input bind:value={apelido} autocomplete="off" required />
       </label>
       <EscolhaBoneco bind:valor={boneco} />
+      <EscolhaFoto url={previa} aoEscolher={escolherFoto} aoRemover={() => escolherFoto(null)} />
 
       <p class="erro" role="alert">{erro}</p>
       {#if demorando}<p class="aviso" role="status">Demorando mais que o normal... esperando o servidor.</p>{/if}

@@ -49,6 +49,7 @@ import {
 } from "../compartilhado/regras.ts";
 import { type Duelistas, eliminar, embaralhar, montarFila, prepararGrupo, proximoDaOrdem } from "./duelo.ts";
 import { BANCO, sortearDoDuelo, sortearUma } from "./perguntas.ts";
+import { lerFoto } from "./fotos.ts";
 import { cabeMais, conectados, naMesa } from "./presenca.ts";
 import { montarFoto } from "./visao.ts";
 
@@ -230,6 +231,8 @@ interface Ligacao {
   canal: Canal;
   codigo: string;
   token: string;
+  /** Já recebeu as fotos da sala (parte 5): elas vão uma vez, logo depois do primeiro estado. */
+  fotosEnviadas: boolean;
 }
 
 export interface Contexto {
@@ -309,7 +312,7 @@ export class Salas {
    * para quem chamou saber se precisa avisar a sala toda (o boneco acende de novo).
    */
   ligar(canal: Canal, sala: Sala, token: string): boolean {
-    this.#ligacoes.set(canal.id, { canal, codigo: sala.codigo, token });
+    this.#ligacoes.set(canal.id, { canal, codigo: sala.codigo, token, fotosEnviadas: false });
     this.#cancelarQueda(sala, token); // vale também para o anfitrião que só assiste
     const jogador = sala.jogadores.find((j) => j.token === token);
     return jogador ? this.#marcarConectado(sala, jogador) : false;
@@ -528,6 +531,8 @@ export class Salas {
     sala.espectadores = sala.espectadores.filter((e) => !e.atrasado);
     for (const espectador of atrasados) {
       const jogador = this.#adicionarJogador(sala, espectador.token, espectador.apelido!, espectador.boneco!);
+      // A foto escolhida enquanto assistia vem junto (parte 5, data-model.md: Espectador.foto).
+      if (espectador.foto) this.#mudarFoto(sala, jogador, espectador.foto);
       if (this.#temConexao(sala, jogador.token)) continue;
       // Já tinha ido embora: entra como caído, e sai da lista se não voltar em 15 s.
       jogador.situacao = "caiu";
@@ -578,6 +583,7 @@ export class Salas {
 
   /** Tira o jogador da lista (lobby sem partida: lá ninguém tem pontos para guardar). */
   #tirarDaLista(sala: Sala, jogador: Jogador): void {
+    this.#apagarFoto(sala, jogador);
     sala.jogadores = sala.jogadores.filter((j) => j !== jogador);
     sala.filaVaga = sala.filaVaga.filter((id) => id !== jogador.id);
     this.#cancelarQueda(sala, jogador.token);
@@ -609,9 +615,73 @@ export class Salas {
     // etapa, a pausa e a presença do dono (parte 3, research.md §3). Nunca queima com o dono sem sinal.
     this.#ajustarBomba(sala);
     const agora = this.agora();
-    for (const { canal, codigo, token } of this.#ligacoes.values()) {
-      if (codigo === sala.codigo) canal.emit("estado", montarFoto(sala, token, agora));
+    for (const ligacao of this.#ligacoes.values()) {
+      if (ligacao.codigo !== sala.codigo) continue;
+      ligacao.canal.emit("estado", montarFoto(sala, ligacao.token, agora));
+      this.#enviarFotosSeFaltam(sala, ligacao);
     }
+  }
+
+  /* ---------- Fotos dos jogadores (parte 5) ---------- */
+
+  /**
+   * Quem acabou de chegar (criar, entrar, retomar, voltar) recebe todas as fotos da sala, uma vez,
+   * logo depois do primeiro estado: assim o aparelho já sabe em que sala está (research.md §1).
+   */
+  #enviarFotosSeFaltam(sala: Sala, ligacao: Ligacao): void {
+    if (ligacao.fotosEnviadas) return;
+    ligacao.fotosEnviadas = true;
+    for (const jogador of sala.jogadores) {
+      if (jogador.foto) ligacao.canal.emit("fotoJogador", { id: jogador.id, versao: jogador.versaoFoto, imagem: jogador.foto });
+    }
+  }
+
+  /** Avisa a sala inteira (e só ela) da foto nova ou removida de um jogador (FR-018). */
+  #avisarFoto(sala: Sala, jogador: Jogador): void {
+    const dados = { id: jogador.id, versao: jogador.versaoFoto, imagem: jogador.foto };
+    for (const ligacao of this.#ligacoes.values()) {
+      if (ligacao.codigo === sala.codigo && ligacao.fotosEnviadas) ligacao.canal.emit("fotoJogador", dados);
+    }
+  }
+
+  /** Troca ou tira a foto de um jogador e avisa a sala. */
+  #mudarFoto(sala: Sala, jogador: Jogador, foto: Uint8Array | null): void {
+    jogador.foto = foto;
+    jogador.versaoFoto += 1;
+    this.#avisarFoto(sala, jogador);
+  }
+
+  /** Quem sai de vez ou é removido leva a foto junto (FR-019, data-model.md: Jogador.foto). */
+  #apagarFoto(sala: Sala, jogador: Jogador): void {
+    if (jogador.foto) this.#mudarFoto(sala, jogador, null);
+  }
+
+  /**
+   * A própria foto (contracts/mensagens.md, definirFoto): o jogador no lobby, ou o espectador
+   * atrasado, que ainda não joga. Ninguém mexe na foto de outra pessoa (FR-016, FR-017).
+   */
+  definirFoto(canal: Canal, dados: unknown): Pedidos["definirFoto"][1] {
+    const contexto = this.exigir(canal);
+    if (typeof contexto === "string") return falha(contexto);
+    if (!ehObjeto(dados) || !("imagem" in dados)) return falha("pedidoInvalido");
+    let foto: Uint8Array | null = null;
+    if (dados.imagem !== null) {
+      foto = lerFoto(dados.imagem);
+      if (!foto) return falha("fotoInvalida");
+    }
+    const { sala, token, jogador } = contexto;
+    if (jogador) {
+      if (sala.fase !== "lobby") return falha("partidaEmAndamento");
+      this.tocar(sala);
+      this.#mudarFoto(sala, jogador, foto);
+      this.transmitir(sala);
+      return { ok: true };
+    }
+    const atrasado = sala.espectadores.find((e) => e.token === token && e.atrasado);
+    if (!atrasado) return falha("soJogador");
+    this.tocar(sala);
+    atrasado.foto = foto;
+    return { ok: true };
   }
 
   /** Apaga a sala e avisa quem estava nela (e quem esperava aprovação para voltar). */
@@ -636,6 +706,8 @@ export class Salas {
   /** Envia a foto só para uma conexão (quem acabou de retomar). */
   #enviarPara(canal: Canal, sala: Sala, token: string): void {
     canal.emit("estado", montarFoto(sala, token, this.agora()));
+    const ligacao = this.#ligacoes.get(canal.id);
+    if (ligacao) this.#enviarFotosSeFaltam(sala, ligacao);
   }
 
   /** Apaga as salas sem atividade há 1 hora ou mais (FR-006a). */
@@ -672,6 +744,7 @@ export class Salas {
     tratar(canal, "pedirVolta", (dados) => this.pedirVolta(canal, dados));
     tratar(canal, "responderVolta", (dados) => this.responderVolta(canal, dados));
     tratar(canal, "chutarDuelo", (dados) => this.chutarDuelo(canal, dados));
+    tratar(canal, "definirFoto", (dados) => this.definirFoto(canal, dados));
   }
 
   /* ---------- Pedidos da sala e do lobby (US2) ---------- */
@@ -827,9 +900,11 @@ export class Salas {
       jogador.situacao = "fora";
       jogador.motivoFora = "saiu";
       sala.filaVaga = sala.filaVaga.filter((id) => id !== jogador.id);
+      this.#apagarFoto(sala, jogador);
     } else {
       jogador.situacao = "pendente";
       jogador.motivoFora = "saiu";
+      this.#apagarFoto(sala, jogador);
       this.#esperarPor(sala, jogador);
     }
 
@@ -860,6 +935,7 @@ export class Salas {
     } else {
       alvo.situacao = "fora";
       alvo.motivoFora = "removido";
+      this.#apagarFoto(sala, alvo);
       sala.filaVaga = sala.filaVaga.filter((outro) => outro !== alvo.id);
       sala.pendentes.delete(alvo.id);
     }
@@ -1101,7 +1177,7 @@ export class Salas {
       ok: true,
       emAndamento: sala.fase !== "lobby",
       cheia: !cabeMais(sala.jogadores, sala.espectadores),
-      ausentes: sala.jogadores.filter(ausente).map(({ id, apelido, boneco }) => ({ id, apelido, boneco, foto: null })),
+      ausentes: sala.jogadores.filter(ausente).map(({ id, apelido, boneco, foto }) => ({ id, apelido, boneco, foto })),
     };
   }
 
