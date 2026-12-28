@@ -1,7 +1,8 @@
 // Tipos das mensagens entre aparelho e servidor.
 // Fonte: specs/001-partida-basica/contracts/mensagens.md e data-model.md,
 // ampliados por specs/002-entradas-e-saidas/contracts/mensagens.md e data-model.md,
-// e por specs/003-duelo-da-bomba/contracts/mensagens.md e data-model.md.
+// por specs/003-duelo-da-bomba/contracts/mensagens.md e data-model.md,
+// e por specs/005-personagens-e-foto/contracts/mensagens.md e data-model.md.
 // Este arquivo só tem tipos e textos: nada aqui guarda segredo.
 
 /* ---------- Valores básicos (data-model.md) ---------- */
@@ -24,7 +25,20 @@ export type MotivoFora = "saiu" | "removido" | "dispensado"; // Jogador.motivoFo
 export const CATEGORIAS: readonly Categoria[] = ["gerais"];
 export const OPCOES_RODADAS: readonly Rodadas[] = [3, 5, 10, 15];
 export const CRITERIOS: readonly Criterio[] = ["diferenca", "proporcao"];
-export const BONECOS: readonly Boneco[] = ["menino", "menina"];
+/** Personagens, na ordem da escolha; o primeiro vem marcado (parte 5, data-model.md: Personagem). */
+export const BONECOS: readonly Boneco[] = ["menina", "menino"];
+export const PERSONAGENS: Record<Boneco, { nome: string }> = {
+  menina: { nome: "Menina" },
+  menino: { nome: "Menino" },
+};
+/** Teto da lista de personagens (parte 5, FR-001). */
+export const MAX_PERSONAGENS = 16;
+
+/* Foto do jogador (parte 5, data-model.md: "Constantes novas"). */
+/** Lado, em pixels, da foto quadrada preparada no aparelho, e o maior aceito pelo servidor. */
+export const LADO_FOTO = 256;
+/** Maior foto aceita, em bytes. */
+export const MAX_FOTO_BYTES = 65_536;
 
 export const MIN_JOGADORES = 4;
 export const MAX_JOGADORES = 16;
@@ -102,6 +116,7 @@ export const ERROS = {
   pedidoEncerrado: "Esse pedido não vale mais.",
   soComBomba: "Só quem está com a bomba pode chutar.",
   chuteRepetido: "Esse número já foi chutado nesta pergunta.",
+  fotoInvalida: "Não deu para usar essa foto. Tente outra.",
 } as const;
 
 export type CodigoErro = keyof typeof ERROS;
@@ -154,13 +169,18 @@ export interface Pedidos {
   encerrarPartida: [Vazio, Resposta];
   // Parte 3: duelo da bomba (specs/003-duelo-da-bomba/contracts/mensagens.md)
   chutarDuelo: [{ texto: string }, Resposta]; // só quem está com a bomba
+  // Parte 5: foto do jogador (specs/005-personagens-e-foto/contracts/mensagens.md)
+  definirFoto: [{ imagem: Imagem | null }, Resposta]; // a própria foto; null remove
 }
+
+/** Bytes de uma foto JPEG (no servidor chega como Buffer, que é um Uint8Array). */
+export type Imagem = Uint8Array | ArrayBuffer;
 
 /** O que um aparelho sem lugar na sala pode saber antes de entrar (consultarSala). */
 export interface InfoSala {
   emAndamento: boolean;
   cheia: boolean;
-  ausentes: { id: number; apelido: string; boneco: Boneco }[];
+  ausentes: { id: number; apelido: string; boneco: Boneco; foto: Imagem | null }[];
 }
 
 /** Motivo do aviso `removido`: o anfitrião removeu, ou a pessoa saiu por outra aba. */
@@ -179,6 +199,8 @@ export interface ServidorParaCliente {
   removido: (dados: { motivo: MotivoRemovido }) => void;
   voltaAprovada: (sessao: Sessao) => void; // só para a conexão que pediu
   voltaRecusada: (dados: { motivo: string }) => void;
+  /** Foto de um jogador da sala, nova ou removida (imagem null). Nunca vai para outra sala. */
+  fotoJogador: (dados: { id: number; versao: number; imagem: Imagem | null }) => void;
 }
 
 /* ---------- A foto (o que cada aparelho pode ver) ---------- */
@@ -188,6 +210,7 @@ export interface JogadorVisivel {
   apelido: string;
   boneco: Boneco;
   situacao: Situacao; // caiu, pendente e fora aparecem com o boneco apagado
+  foto: number | null; // versão da foto (chega à parte, em fotoJogador), ou null sem foto
 }
 
 export interface Voce {

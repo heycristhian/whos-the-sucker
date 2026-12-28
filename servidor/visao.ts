@@ -41,6 +41,8 @@ export function montarFoto(sala: Sala, token: string, agora: number): Foto {
     apelido: j.apelido,
     boneco: j.boneco,
     situacao: j.situacao,
+    // Só a versão: a imagem viaja à parte, uma vez por aparelho (parte 5, research.md §1).
+    foto: j.foto ? j.versaoFoto : null,
   }));
   const base = {
     codigo: sala.codigo,

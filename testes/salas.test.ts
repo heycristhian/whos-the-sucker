@@ -79,7 +79,7 @@ describe("criar sala", () => {
     expect(codigo).toMatch(/^[A-HJ-NP-Z]{4}$/); // 4 letras, sem I e O
     expect(foto.fase).toBe("lobby");
     expect(foto.voce).toEqual({ anfitriao: true, espectador: false, id: 1, atrasado: false, aguardando: false });
-    expect(foto.jogadores).toEqual([{ id: 1, apelido: "Ana", boneco: "menina", situacao: "conectado" }]);
+    expect(foto.jogadores).toEqual([{ id: 1, apelido: "Ana", boneco: "menina", situacao: "conectado", foto: null }]);
     expect(foto.anfitriaoId).toBe(1);
   });
 

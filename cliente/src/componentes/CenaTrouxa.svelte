@@ -6,7 +6,7 @@
   import { onDestroy } from "svelte";
   import type { JogadorVisivel } from "../../../compartilhado/mensagens.ts";
   import { tocarEfeito } from "../som.svelte.ts";
-  import Boneco from "./Boneco.svelte";
+  import Avatar from "./Avatar.svelte";
 
   interface Props {
     trouxas: JogadorVisivel[];
@@ -39,7 +39,7 @@
     {#each trouxas as trouxa (trouxa.id)}
       <div class="coroado">
         <svg class="chapeu" viewBox="0 0 60 64" aria-hidden="true"><path d="M30 3L54 60H6z" /><text x="30" y="48">T</text></svg>
-        <Boneco tipo={trouxa.boneco} cor="laranja" expressao="susto" suando tamanho={trouxas.length > 2 ? 90 : 130} />
+        <Avatar jogador={trouxa} cor="laranja" expressao="susto" suando tamanho={trouxas.length > 2 ? 90 : 130} />
         <span class="nome">{trouxa.id === voceId ? "Você" : trouxa.apelido}</span>
       </div>
     {/each}

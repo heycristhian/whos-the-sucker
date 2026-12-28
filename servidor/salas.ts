@@ -69,6 +69,9 @@ export interface Jogador {
   situacao: Situacao;
   caiuEm: number | null; // quando a última conexão fechou
   motivoFora: MotivoFora | null; // saiu e removido não voltam sozinhos (FR-013)
+  // Parte 5 (data-model.md: Jogador.foto, Jogador.versaoFoto). Só memória, nunca em disco.
+  foto: Uint8Array | null;
+  versaoFoto: number; // sobe a cada troca ou remoção; é o que vai na foto do estado
 }
 
 /** Quem assiste sem jogar (data-model.md: Espectador). */
@@ -77,6 +80,7 @@ export interface Espectador {
   apelido: string | null; // null para o antigo anfitrião espectador
   boneco: Boneco | null;
   atrasado: boolean; // chegou com a partida em andamento: entra como jogador no próximo lobby
+  foto: Uint8Array | null; // só o atrasado (parte 5): passa para o Jogador quando ele entra
 }
 
 /** Relógio em andamento da sala: o fim do chute ou os 2,5 s antes da votação (research.md §3). */
@@ -463,7 +467,7 @@ export class Salas {
     const candidatos = conectados(sala.jogadores);
     if (candidatos.length === 0) return;
     const novo = candidatos[this.#aleatorio(candidatos.length)]!;
-    if (assistia) sala.espectadores.push({ token, apelido: null, boneco: null, atrasado: false });
+    if (assistia) sala.espectadores.push({ token, apelido: null, boneco: null, atrasado: false, foto: null });
     sala.anfitriaoToken = novo.token;
     sala.config.anfitriaoJoga = true;
   }
@@ -730,7 +734,7 @@ export class Salas {
     this.#liberarLugarAnterior(canal);
     const token = gerarToken();
     if (sala.fase === "lobby") this.#adicionarJogador(sala, token, apelido, boneco);
-    else sala.espectadores.push({ token, apelido, boneco, atrasado: true });
+    else sala.espectadores.push({ token, apelido, boneco, atrasado: true, foto: null });
     this.ligar(canal, sala, token);
     this.tocar(sala);
     this.#mudouPresenca(sala);
@@ -1097,7 +1101,7 @@ export class Salas {
       ok: true,
       emAndamento: sala.fase !== "lobby",
       cheia: !cabeMais(sala.jogadores, sala.espectadores),
-      ausentes: sala.jogadores.filter(ausente).map(({ id, apelido, boneco }) => ({ id, apelido, boneco })),
+      ausentes: sala.jogadores.filter(ausente).map(({ id, apelido, boneco }) => ({ id, apelido, boneco, foto: null })),
     };
   }
 
@@ -1484,6 +1488,8 @@ export class Salas {
       situacao: "conectado",
       caiuEm: null,
       motivoFora: null,
+      foto: null,
+      versaoFoto: 0,
     };
     sala.jogadores.push(jogador);
     return jogador;

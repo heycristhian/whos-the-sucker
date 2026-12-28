@@ -16,7 +16,7 @@ export function comUnidade(valor: number, pergunta: PerguntaVisivel): string {
 
 /** O jogador com esse id, ou um substituto se ele não estiver mais na foto. */
 export function jogadorDe(foto: Foto, id: number): JogadorVisivel {
-  return foto.jogadores.find((j) => j.id === id) ?? { id, apelido: "?", boneco: "menino", situacao: "fora" };
+  return foto.jogadores.find((j) => j.id === id) ?? { id, apelido: "?", boneco: "menino", situacao: "fora", foto: null };
 }
 
 /** Apelido para mostrar: "Você" quando é a própria pessoa. */

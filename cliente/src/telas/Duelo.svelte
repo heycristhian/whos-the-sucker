@@ -11,7 +11,7 @@
 <script lang="ts">
   import type { FotoDuelo } from "../../../compartilhado/mensagens.ts";
   import AberturaDuelo from "../componentes/AberturaDuelo.svelte";
-  import Boneco from "../componentes/Boneco.svelte";
+  import Avatar from "../componentes/Avatar.svelte";
   import ChutesDuelo from "../componentes/ChutesDuelo.svelte";
   import ExplosaoDuelo from "../componentes/ExplosaoDuelo.svelte";
   import { enviar } from "../conexao.svelte.ts";
@@ -87,8 +87,8 @@
       {@const posicao = posicaoDe(id)}
       {@const comBomba = foto.comBomba === id}
       <li class:com-bomba={comBomba} class:fora={posicao !== undefined}>
-        <Boneco
-          tipo={jogador.boneco}
+        <Avatar
+          jogador={jogador}
           cor={comBomba ? "laranja" : "verde"}
           expressao={comBomba ? "susto" : "feliz"}
           suando={comBomba}
@@ -144,7 +144,7 @@
   {#if foto.etapa === "vencedor" && foto.vencedor !== null}
     {@const vencedor = jogadorDe(foto, foto.vencedor)}
     <div class="vencedor" role="status">
-      <Boneco tipo={vencedor.boneco} expressao="feliz" tamanho={120} />
+      <Avatar jogador={vencedor} expressao="feliz" tamanho={120} />
       <p class="gigante">{nomeDe(foto, foto.vencedor)}</p>
       <p class="destaque">ficou com o {foto.lugar}º lugar!</p>
     </div>

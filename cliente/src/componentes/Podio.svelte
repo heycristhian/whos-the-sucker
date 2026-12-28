@@ -6,7 +6,7 @@
 <script lang="ts">
   import type { Colocado, Foto } from "../../../compartilhado/mensagens.ts";
   import { jogadorDe, nomeDe } from "../formato.ts";
-  import Boneco from "./Boneco.svelte";
+  import Avatar from "./Avatar.svelte";
 
   interface Props {
     podio: Colocado[];
@@ -47,7 +47,7 @@
               {#if lugar === 1}
                 <svg class="coroa" viewBox="0 0 40 26" aria-hidden="true"><path d="M4 23L2 5l10 8 8-11 8 11 10-8-2 18z" /></svg>
               {/if}
-              <Boneco tipo={jogadorDe(foto, colocado.id).boneco} tamanho={(lugar === 1 ? 66 : 50) * (grande ? 1.5 : 1)} />
+              <Avatar jogador={jogadorDe(foto, colocado.id)} tamanho={(lugar === 1 ? 66 : 50) * (grande ? 1.5 : 1)} />
               <span class="nome">{nomeDe(foto, colocado.id)}</span>
             </li>
           {/each}

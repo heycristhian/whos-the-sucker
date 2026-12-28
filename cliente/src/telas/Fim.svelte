@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import type { FotoFim, Premio } from "../../../compartilhado/mensagens.ts";
-  import Boneco from "../componentes/Boneco.svelte";
+  import Avatar from "../componentes/Avatar.svelte";
   import Podio from "../componentes/Podio.svelte";
   import { enviar } from "../conexao.svelte.ts";
   import { jogadorDe, nomeDe } from "../formato.ts";
@@ -38,7 +38,7 @@
       {#each foto.demais as colocado (colocado.id)}
         <li class:eu={colocado.id === foto.voce.id}>
           <span>{colocado.posicao}º</span>
-          <Boneco tipo={jogadorDe(foto, colocado.id).boneco} tamanho={36} />
+          <Avatar jogador={jogadorDe(foto, colocado.id)} tamanho={36} />
           <span>{nomeDe(foto, colocado.id)}</span>
           <b>{colocado.pontos}</b>
         </li>
@@ -53,7 +53,7 @@
       <div class="ganhadores">
         {#each premio.ids as id (id)}
           <div>
-            <Boneco tipo={jogadorDe(foto, id).boneco} cor={premio.tipo === "maiorTrouxa" ? "laranja" : "verde"} expressao={premio.tipo === "maiorTrouxa" ? "susto" : "feliz"} tamanho={48} />
+            <Avatar jogador={jogadorDe(foto, id)} cor={premio.tipo === "maiorTrouxa" ? "laranja" : "verde"} expressao={premio.tipo === "maiorTrouxa" ? "susto" : "feliz"} tamanho={48} />
             <span class="nome">{nomeDe(foto, id)}</span>
           </div>
         {/each}

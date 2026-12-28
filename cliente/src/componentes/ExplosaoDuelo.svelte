@@ -7,7 +7,7 @@
 <script lang="ts">
   import type { JogadorVisivel } from "../../../compartilhado/mensagens.ts";
   import { tocarEfeito } from "../som.svelte.ts";
-  import Boneco from "./Boneco.svelte";
+  import Avatar from "./Avatar.svelte";
 
   let { perdeu, voceId }: { perdeu: JogadorVisivel; voceId: number | null } = $props();
 
@@ -29,7 +29,7 @@
     </div>
     <p class="bum">BUM!</p>
     <div class="chamuscado">
-      <Boneco tipo={perdeu.boneco} cor="cinza" expressao="susto" tamanho={110} />
+      <Avatar jogador={perdeu} cor="cinza" expressao="susto" tamanho={110} />
       <span class="nome">{perdeu.id === voceId ? "Você" : perdeu.apelido}</span>
     </div>
   </div>

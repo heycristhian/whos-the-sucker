@@ -6,7 +6,7 @@
 <script lang="ts">
   import type { Foto } from "../../../compartilhado/mensagens.ts";
   import { enviar } from "../conexao.svelte.ts";
-  import Boneco from "./Boneco.svelte";
+  import Avatar from "./Avatar.svelte";
 
   let { foto }: { foto: Foto } = $props();
 
@@ -28,7 +28,7 @@
 {#if pedido && jogador}
   <div class="fundo" role="presentation">
     <div class="caixa janela" role="alertdialog" aria-modal="true" aria-label="Pedido de volta" tabindex="-1">
-      <Boneco tipo={jogador.boneco} cor="cinza" expressao="seria" />
+      <Avatar jogador={jogador} cor="cinza" expressao="seria" />
       <p class="destaque">{jogador.apelido} quer voltar por outro aparelho.</p>
       <p class="aviso">Aprove só se for mesmo {jogador.apelido}: o aparelho antigo deixa de valer.</p>
       <button class="botao verde" type="button" disabled={enviando} onclick={() => responder(true)}>APROVAR</button>

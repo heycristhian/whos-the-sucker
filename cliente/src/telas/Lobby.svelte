@@ -6,7 +6,7 @@
 <script lang="ts">
   import type { Criterio, FotoLobby, JogadorVisivel, Rodadas } from "../../../compartilhado/mensagens.ts";
   import { MAX_JOGADORES, MIN_JOGADORES } from "../../../compartilhado/mensagens.ts";
-  import Boneco from "../componentes/Boneco.svelte";
+  import Avatar from "../componentes/Avatar.svelte";
   import Confirmar from "../componentes/Confirmar.svelte";
   import Opcoes from "../componentes/Opcoes.svelte";
   import Remover from "../componentes/Remover.svelte";
@@ -101,10 +101,10 @@
         <li>
           {#if foto.voce.anfitriao && jogador.id !== foto.voce.id}
             <button class="tocavel" type="button" aria-label="{nome}: tocar para remover" onclick={() => (removendo = jogador)}>
-              <Boneco tipo={jogador.boneco} apagado={jogador.situacao !== "conectado"} />
+              <Avatar jogador={jogador} apagado={jogador.situacao !== "conectado"} />
             </button>
           {:else}
-            <Boneco tipo={jogador.boneco} apagado={jogador.situacao !== "conectado"} />
+            <Avatar jogador={jogador} apagado={jogador.situacao !== "conectado"} />
           {/if}
           <span class="nome">{comanda ? "👑 " : ""}{nome}</span>
           {#if comanda}<span class="sr-only">(anfitrião)</span>{/if}
