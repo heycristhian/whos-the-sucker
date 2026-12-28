@@ -19,25 +19,23 @@ import Pilula from "./Pilula.svelte";
 import SeuAluguel from "./SeuAluguel.svelte";
 import SeuRosquinha from "./SeuRosquinha.svelte";
 
-/** Todos os desenhos prontos, aprovados ou não (a vitrine mostra todos; o jogo só os de BONECOS). */
-export const RASCUNHOS: Record<string, Desenho & { nome: string }> = {
-  menina: { nome: "Menina", desenho: Menina },
-  menino: { nome: "Menino", desenho: Menino },
-  esponjoso: { nome: "Esponjoso", desenho: Esponjoso, rostoProprio: true, olhoY: 28, olhoDx: 9 },
-  estrelao: { nome: "Estrelão", desenho: Estrelao, rostoProprio: true, olhoY: 30, olhoDx: 6, bocaDy: -1 },
-  picadoido: { nome: "Pica-Doido", desenho: PicaDoido, olhoY: 26, olhoDx: 7, bocaDy: 6 },
-  seurosquinha: { nome: "Seu Rosquinha", desenho: SeuRosquinha, olhoY: 30 },
-  ograo: { nome: "Ogrão", desenho: Ograo },
-  caomedroso: { nome: "Cão Medroso", desenho: CaoMedroso, olhoY: 25, bocaDy: 3 },
-  meninodobarril: { nome: "Menino do Barril", desenho: MeninoDoBarril, olhoY: 33 },
-  seualuguel: { nome: "Seu Aluguel", desenho: SeuAluguel, bocaDy: 3 },
-  dentucinha: { nome: "Dentucinha", desenho: Dentucinha },
-  cincofios: { nome: "Cinco-Fios", desenho: CincoFios },
-  mestreorelha: { nome: "Mestre Orelha", desenho: MestreOrelha },
-  lorderespirador: { nome: "Lorde Respirador", desenho: LordeRespirador, olhos: "nenhum", bocaDy: -2 },
-  pilula: { nome: "Pílula", desenho: Pilula, rostoProprio: true, olhos: "um", olhoY: 29, bocaDy: 1 },
-  morcegao: { nome: "Morcegão", desenho: Morcegao, olhos: "nenhum", bocaDy: 1 },
+/** O desenho de cada personagem, pelo id (os nomes vêm de PERSONAGENS). */
+export const DESENHOS: Record<Boneco, Desenho> = {
+  menina: { desenho: Menina },
+  menino: { desenho: Menino },
+  esponjoso: { desenho: Esponjoso, rostoProprio: true, olhoY: 28, olhoDx: 9 },
+  estrelao: { desenho: Estrelao, rostoProprio: true, olhoY: 30, olhoDx: 6, bocaDy: -1 },
+  picadoido: { desenho: PicaDoido, olhoY: 26, olhoDx: 7, bocaDy: 6 },
+  seurosquinha: { desenho: SeuRosquinha, olhoY: 30 },
+  ograo: { desenho: Ograo },
+  caomedroso: { desenho: CaoMedroso, olhoY: 25, bocaDy: 3 },
+  meninodobarril: { desenho: MeninoDoBarril, olhoY: 33 },
+  seualuguel: { desenho: SeuAluguel, bocaDy: 3 },
+  dentucinha: { desenho: Dentucinha },
+  cincofios: { desenho: CincoFios },
+  mestreorelha: { desenho: MestreOrelha },
+  lorderespirador: { desenho: LordeRespirador, olhos: "nenhum", bocaDy: -2 },
+  pilula: { desenho: Pilula, rostoProprio: true, olhos: "um", olhoY: 29, bocaDy: 1 },
+  morcegao: { desenho: Morcegao, olhos: "nenhum", bocaDy: 1 },
 };
 
-/** Os desenhos que o jogo usa, pelo id do personagem. */
-export const DESENHOS: Record<Boneco, Desenho> = RASCUNHOS as Record<Boneco, Desenho>;

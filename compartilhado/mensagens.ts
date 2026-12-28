@@ -10,7 +10,24 @@
 export type Categoria = "gerais"; // Config.categoria
 export type Rodadas = 3 | 5 | 10 | 15; // Config.rodadas
 export type Criterio = "diferenca" | "proporcao"; // Config.criterio
-export type Boneco = "menino" | "menina"; // Jogador.boneco
+/** Personagem do jogador (parte 5, data-model.md: Personagem.id; Jogador.boneco). */
+export type Boneco =
+  | "menina"
+  | "menino"
+  | "esponjoso"
+  | "estrelao"
+  | "picadoido"
+  | "seurosquinha"
+  | "ograo"
+  | "caomedroso"
+  | "meninodobarril"
+  | "seualuguel"
+  | "dentucinha"
+  | "cincofios"
+  | "mestreorelha"
+  | "lorderespirador"
+  | "pilula"
+  | "morcegao";
 export type Fase = "lobby" | "chute" | "votacao" | "revelacao" | "trouxa" | "placar" | "duelo" | "fim"; // Sala.fase
 export type Encerramento = "todos" | "tempo"; // Sala.encerramentoChute
 
@@ -26,11 +43,26 @@ export const CATEGORIAS: readonly Categoria[] = ["gerais"];
 export const OPCOES_RODADAS: readonly Rodadas[] = [3, 5, 10, 15];
 export const CRITERIOS: readonly Criterio[] = ["diferenca", "proporcao"];
 /** Personagens, na ordem da escolha; o primeiro vem marcado (parte 5, data-model.md: Personagem). */
-export const BONECOS: readonly Boneco[] = ["menina", "menino"];
 export const PERSONAGENS: Record<Boneco, { nome: string }> = {
   menina: { nome: "Menina" },
   menino: { nome: "Menino" },
+  esponjoso: { nome: "Esponjoso" },
+  estrelao: { nome: "Estrelão" },
+  picadoido: { nome: "Pica-Doido" },
+  seurosquinha: { nome: "Seu Rosquinha" },
+  ograo: { nome: "Ogrão" },
+  caomedroso: { nome: "Cão Medroso" },
+  meninodobarril: { nome: "Menino do Barril" },
+  seualuguel: { nome: "Seu Aluguel" },
+  dentucinha: { nome: "Dentucinha" },
+  cincofios: { nome: "Cinco-Fios" },
+  mestreorelha: { nome: "Mestre Orelha" },
+  lorderespirador: { nome: "Lorde Respirador" },
+  pilula: { nome: "Pílula" },
+  morcegao: { nome: "Morcegão" },
 };
+/** Personagens, na ordem da escolha; o primeiro vem marcado (parte 5, data-model.md: Personagem). */
+export const BONECOS = Object.keys(PERSONAGENS) as readonly Boneco[];
 /** Teto da lista de personagens (parte 5, FR-001). */
 export const MAX_PERSONAGENS = 16;
 
