@@ -91,7 +91,9 @@
         <p class="caixa rosa destaque">Ninguém chutou nesta rodada: não tem trouxa!</p>
       {/if}
 
-      {#if foto.fase === "trouxa"}
+      <!-- O cartão só entra depois da cena: a cena surge aos poucos e o cartão por baixo
+           apareceria nesse meio, entregando o trouxa antes da hora. -->
+      {#if foto.fase === "trouxa" && !mostrarCena}
         <div class="caixa rosa surgir">
           <h2>{trouxas.length > 1 ? "Os trouxas são..." : "O trouxa é..."}</h2>
           <div class="trouxas">
