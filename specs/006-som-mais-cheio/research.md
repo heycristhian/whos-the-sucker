@@ -90,6 +90,11 @@ specs/004-som/research.md). Nada aqui muda o servidor nem as mensagens.
   rodada (o trecho mais calmo do chute). O valor final é medido no navegador (§8) e ajustado de
   ouvido no playtest.
 - **Rationale**: SC-004 e FR-003 ("mais baixo que as outras").
+- **Medida (T014)**: com `FUNDO` = 0,12 deu 0,46 do chute (perto do limite, e as medidas variam
+  alguns por cento); ficou `FUNDO` = 0,10, que deu 0,39 em duas medidas seguidas. Efeito por cima
+  de música (trouxa com fundo, acerto e BUM com o duelo): maior pico 0,95. O teto da curva do
+  limitador foi para 0,95 porque o arredondamento do navegador (oversample) passou um fio de 1,0
+  (1,007) com o teto em 1.
 
 ## §8 Como validar no navegador
 

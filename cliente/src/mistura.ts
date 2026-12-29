@@ -16,7 +16,7 @@ export const EFEITOS = 1;
 export const MUSICA = 0.3;
 
 /** Música de fundo: no máximo metade da música do chute calma (FR-003, SC-004, research.md §7). */
-export const FUNDO = 0.12;
+export const FUNDO = 0.1; // medido: ~0,4 da média do chute calmo (research.md §7)
 
 /** Enquanto um efeito toca, as músicas (tensão e fundo) ficam neste fator (FR-005). */
 export const ABAIXAR = 0.5;
@@ -26,15 +26,17 @@ export const TROCA_S = 0.25;
 
 /**
  * Limitador no fim da cadeia (FR-009, research.md §2): até `JOELHO` o som passa idêntico; acima,
- * arredonda suavemente e nunca passa de 1,0. É uma curva fixa, sem ganho de compensação, então as
- * músicas (bem abaixo do joelho) saem exatamente como entram.
+ * arredonda suavemente e nunca passa de `TETO`. É uma curva fixa, sem ganho de compensação, então as
+ * músicas (bem abaixo do joelho) saem exatamente como entram. O teto fica abaixo de 1 porque o
+ * arredondamento do navegador (oversample) pode passar um fio da curva.
  */
 export const JOELHO = 0.8;
+export const TETO = 0.95;
 
 export function curvaLimitador(x: number): number {
   const m = Math.abs(x);
   if (m <= JOELHO) return x;
-  const folga = 1 - JOELHO;
+  const folga = TETO - JOELHO;
   return Math.sign(x) * (JOELHO + folga * Math.tanh((m - JOELHO) / folga));
 }
 

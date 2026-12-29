@@ -55,7 +55,7 @@ a fase seguinte mede.)
 **Independent Test**: roteiro 2 do quickstart.md.
 
 - [X] T006 [US2] Medir com o `navegador/som.mjs` a versão nova e comparar com `som-antes.json`: RMS de abertura, acerto e trouxa entre 1,7 e 2,3 vezes; BUM mais alto (anotar a razão, research.md §2); nenhum pico acima de 1,0; RMS do chute e do duelo com diferença menor que 5%. Se algum efeito ficar fora, ajustar só `mistura.ts` ou o limitador e medir de novo
-- [ ] T007 [US2] Conferir no navegador que efeito por cima de música não estoura: disparar o acerto com a música do duelo e o trouxa com o fundo (depois da US1) e ver o pico ≤ 1,0
+- [X] T007 [US2] Conferir no navegador que efeito por cima de música não estoura: disparar o acerto com a música do duelo e o trouxa com o fundo (depois da US1) e ver o pico ≤ 1,0
 
 **Checkpoint**: os efeitos se destacam, sem distorção.
 
@@ -68,15 +68,15 @@ mais baixo que o resto, entrando e saindo aos poucos.
 
 **Independent Test**: roteiros 1 e 3 do quickstart.md.
 
-- [ ] T008 [P] [US1] Em `testes/trilha.test.ts`, os casos novos (contracts/som.md, tabela): lobby, votação, revelação, trouxa, placar e fim dão `fundo`; pausa em qualquer fase (inclusive chute e duelo) dá `fundo`; sem foto e sem conexão dão `nenhuma`; chute encerrado e duelo fora da bomba acesa continuam `nenhuma`; chute e duelo com tempo correndo continuam como antes
-- [ ] T009 [US1] Em `cliente/src/trilha.ts`, a variante `{ musica: "fundo" }` (data-model.md: `Trilha`) e as regras na ordem de research.md §3; atualizar o comentário das regras
-- [ ] T010 [P] [US1] Criar `testes/fundo.test.ts` (data-model.md: `Fundo`): o ciclo fecha (`notasDoFundo(p)` = `notasDoFundo(p + CICLO_FUNDO)`); no máximo 4 notas por passo; frequências entre 40 Hz e 2 kHz; volume de cada nota ≤ teto; as quatro frases da melodia não são todas iguais; todo passo do ciclo tem ao menos uma nota a cada compasso (sem buracos longos)
-- [ ] T011 [US1] Criar `cliente/src/fundo.ts` (research.md §6): fá maior, ~126 bpm em colcheias (`PASSO_FUNDO_S`), `CICLO_FUNDO` = 128 passos em frases A, A', B, A''; baixo "pum-pá", acordes curtos no contratempo em onda quadrada baixa e melodia em onda triangular; `notasDoFundo(passo)` pura
-- [ ] T012 [US1] Em `cliente/src/som.svelte.ts`, o fundo (research.md §4, §5): `barramentoFundo` ligado ao mestre, começando em 0; agendador próprio (`passoFundo`, `proximaFundo`, mesma janela à frente da tensão) que toca `notasDoFundo`; ao entrar na trilha `fundo`, ganho sobe ao `FUNDO` com `TROCA_S`; ao sair, desce a 0 e o agendador segue até `fundoAte` (agora + 1 s) e para; enquanto um efeito toca, alvo `FUNDO × ABAIXAR`; ao voltar de segundo plano, recomeça de "agora" sem acumular (como a tensão)
-- [ ] T013 [US1] Conferir que desligar o som silencia também o fundo em até 0,5 s e que religar retoma o fundo se a tela tiver fundo (FR-007, FR-011), em `cliente/src/som.svelte.ts`
-- [ ] T014 [US1] Medir com o `navegador/som.mjs` o RMS do fundo contra o dos primeiros 10 s do chute e ajustar `Mistura.FUNDO` (e, se preciso, o volume das notas em `fundo.ts`) até o fundo ficar ≤ metade (SC-004); atualizar o teste da T004 se o valor mudar
-- [ ] T015 [US1] Validar no navegador com 4 abas (roteiro 1 do quickstart.md): fundo no lobby; desce em até 1 s ao começar o chute com a tensão começando na hora; volta na votação; toca na revelação, na cena do trouxa (abaixado durante o efeito), no placar e no pódio; pausa no meio do chute troca a tensão pelo fundo e a volta desfaz; desligar e religar o som
-- [ ] T016 [US1] Validar 10 minutos de lobby com o fundo (roteiro 3 do quickstart.md): sem erros no console e sem atraso acumulado entre o instante agendado das notas e o relógio do áudio
+- [X] T008 [P] [US1] Em `testes/trilha.test.ts`, os casos novos (contracts/som.md, tabela): lobby, votação, revelação, trouxa, placar e fim dão `fundo`; pausa em qualquer fase (inclusive chute e duelo) dá `fundo`; sem foto e sem conexão dão `nenhuma`; chute encerrado e duelo fora da bomba acesa continuam `nenhuma`; chute e duelo com tempo correndo continuam como antes
+- [X] T009 [US1] Em `cliente/src/trilha.ts`, a variante `{ musica: "fundo" }` (data-model.md: `Trilha`) e as regras na ordem de research.md §3; atualizar o comentário das regras
+- [X] T010 [P] [US1] Criar `testes/fundo.test.ts` (data-model.md: `Fundo`): o ciclo fecha (`notasDoFundo(p)` = `notasDoFundo(p + CICLO_FUNDO)`); no máximo 4 notas por passo; frequências entre 40 Hz e 2 kHz; volume de cada nota ≤ teto; as quatro frases da melodia não são todas iguais; todo passo do ciclo tem ao menos uma nota a cada compasso (sem buracos longos)
+- [X] T011 [US1] Criar `cliente/src/fundo.ts` (research.md §6): fá maior, ~126 bpm em colcheias (`PASSO_FUNDO_S`), `CICLO_FUNDO` = 128 passos em frases A, A', B, A''; baixo "pum-pá", acordes curtos no contratempo em onda quadrada baixa e melodia em onda triangular; `notasDoFundo(passo)` pura
+- [X] T012 [US1] Em `cliente/src/som.svelte.ts`, o fundo (research.md §4, §5): `barramentoFundo` ligado ao mestre, começando em 0; agendador próprio (`passoFundo`, `proximaFundo`, mesma janela à frente da tensão) que toca `notasDoFundo`; ao entrar na trilha `fundo`, ganho sobe ao `FUNDO` com `TROCA_S`; ao sair, desce a 0 e o agendador segue até `fundoAte` (agora + 1 s) e para; enquanto um efeito toca, alvo `FUNDO × ABAIXAR`; ao voltar de segundo plano, recomeça de "agora" sem acumular (como a tensão)
+- [X] T013 [US1] Conferir que desligar o som silencia também o fundo em até 0,5 s e que religar retoma o fundo se a tela tiver fundo (FR-007, FR-011), em `cliente/src/som.svelte.ts`
+- [X] T014 [US1] Medir com o `navegador/som.mjs` o RMS do fundo contra o dos primeiros 10 s do chute e ajustar `Mistura.FUNDO` (e, se preciso, o volume das notas em `fundo.ts`) até o fundo ficar ≤ metade (SC-004); atualizar o teste da T004 se o valor mudar
+- [X] T015 [US1] Validar no navegador com 4 abas (roteiro 1 do quickstart.md): fundo no lobby; desce em até 1 s ao começar o chute com a tensão começando na hora; volta na votação; toca na revelação, na cena do trouxa (abaixado durante o efeito), no placar e no pódio; pausa no meio do chute troca a tensão pelo fundo e a volta desfaz; desligar e religar o som
+- [X] T016 [US1] Validar 10 minutos de lobby com o fundo (roteiro 3 do quickstart.md): sem erros no console e sem atraso acumulado entre o instante agendado das notas e o relógio do áudio
 
 **Checkpoint**: o jogo não fica mais em silêncio fora do chute e do duelo.
 
@@ -84,8 +84,8 @@ mais baixo que o resto, entrando e saindo aos poucos.
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T017 Atualizar `REGRAS.md` (FR-014; plan.md, "REGRAS.md a atualizar"): fundo leve nas telas sem tensão, mais baixo, e efeitos mais altos
-- [ ] T018 Rodar `npm test`, `npm run check` e `npm run build`; conferir que o build não leva arquivos de áudio
+- [X] T017 Atualizar `REGRAS.md` (FR-014; plan.md, "REGRAS.md a atualizar"): fundo leve nas telas sem tensão, mais baixo, e efeitos mais altos
+- [X] T018 Rodar `npm test`, `npm run check` e `npm run build`; conferir que o build não leva arquivos de áudio
 - [ ] T019 Playtest com iPhone (modo silencioso ligado) e Android numa mesa de verdade (roteiro 4 do quickstart.md, SC-007) (feito pelo usuário)
 
 ---
