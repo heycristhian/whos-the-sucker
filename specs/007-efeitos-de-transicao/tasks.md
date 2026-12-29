@@ -31,9 +31,9 @@ dos momentos; a US2, o clique e o pop.
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
-- [ ] T002 Tirar o fundo (research.md §1): apagar `cliente/src/fundo.ts` e `testes/fundo.test.ts`; em `cliente/src/trilha.ts`, sair a variante `fundo` (data-model.md: `Trilha`), fora do chute e do duelo volta a ser `nenhuma`; em `cliente/src/som.svelte.ts`, sair o barramento, o agendador e a descida do fundo; em `cliente/src/mistura.ts`, sair `FUNDO` e `TROCA_S` (data-model.md: `Mistura`)
-- [ ] T003 [P] Atualizar `testes/trilha.test.ts` (fundo → nenhuma; pausa → nenhuma) e `testes/mistura.test.ts` (sem `FUNDO` e `TROCA_S`)
-- [ ] T004 Em `cliente/src/som.svelte.ts`, os sete efeitos novos (data-model.md: `Efeito`; research.md §4): `plim`, `campainha`, `tada`, `placar`, `fanfarra`, `clique` e `pop`, cada um com a sua duração em `DURACAO_EFEITO` e a sua marca de frequência
+- [X] T002 Tirar o fundo (research.md §1): apagar `cliente/src/fundo.ts` e `testes/fundo.test.ts`; em `cliente/src/trilha.ts`, sair a variante `fundo` (data-model.md: `Trilha`), fora do chute e do duelo volta a ser `nenhuma`; em `cliente/src/som.svelte.ts`, sair o barramento, o agendador e a descida do fundo; em `cliente/src/mistura.ts`, sair `FUNDO` e `TROCA_S` (data-model.md: `Mistura`)
+- [X] T003 [P] Atualizar `testes/trilha.test.ts` (fundo → nenhuma; pausa → nenhuma) e `testes/mistura.test.ts` (sem `FUNDO` e `TROCA_S`)
+- [X] T004 Em `cliente/src/som.svelte.ts`, os sete efeitos novos (data-model.md: `Efeito`; research.md §4): `plim`, `campainha`, `tada`, `placar`, `fanfarra`, `clique` e `pop`, cada um com a sua duração em `DURACAO_EFEITO` e a sua marca de frequência
 
 **Checkpoint**: sem música fora do chute e do duelo; os sons novos existem, mas ainda ninguém os toca.
 
