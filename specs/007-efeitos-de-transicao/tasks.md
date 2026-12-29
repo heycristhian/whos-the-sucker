@@ -65,9 +65,9 @@ dos momentos; a US2, o clique e o pop.
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T013 Medir com `navegador/volume.mjs` dois efeitos juntos (ex.: `campainha` com `clique`, `fanfarra` com `pop`): pico abaixo do teto (roteiro 3 do quickstart.md)
-- [ ] T014 Atualizar `REGRAS.md` (FR-015; plan.md, "REGRAS.md a atualizar")
-- [ ] T015 Rodar `npm test`, `npm run check` e `npm run build`
+- [X] T013 Medir com `navegador/volume.mjs` dois efeitos juntos (ex.: `campainha` com `clique`, `fanfarra` com `pop`): pico abaixo do teto (roteiro 3 do quickstart.md)
+- [X] T014 Atualizar `REGRAS.md` (FR-015; plan.md, "REGRAS.md a atualizar")
+- [X] T015 Rodar `npm test`, `npm run check` e `npm run build`
 - [ ] T016 Playtest do dono no site (roteiro 4 do quickstart.md, SC-007) (feito pelo usuário)
 
 ---

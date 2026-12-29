@@ -139,7 +139,10 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 - **Chute:** música de suspense que fica mais rápida e mais aguda conforme o tempo acaba, com tique-taque nos últimos 10 segundos. Para quando o chute termina e quando o jogo pausa; ao voltar, continua na tensão do tempo que faltava.
 - **Duelo:** música de tensão constante enquanto a bomba está acesa. Nunca muda perto da explosão: o primeiro aviso é o próprio "BUM". Para enquanto a bomba está parada.
 - **Efeitos:** abertura do duelo, acerto no duelo, explosão ("BUM") e cena do trouxa. Pular a cena corta o efeito dela. Tocam bem acima das músicas (o dobro do volume da primeira versão), sem distorcer.
-- **Fundo:** lobby, votação, revelação, cena do trouxa, placar, pódio e pausa têm uma música de fundo leve e animada, no clima de programa de auditório, mais baixa que a do chute. Quando a rodada ou o duelo começa, o fundo some aos poucos e entra a música de tensão; depois, o fundo volta aos poucos. Enquanto toca um efeito, a música abaixa.
+- **Momentos:** em todos os aparelhos da sala, um "plim" quando a pergunta da rodada aparece; uma campainha quando o chute acaba (tempo esgotado ou todos chutaram); um "ta-dã" quando a resposta certa aparece; um som quando o placar aparece; e uma fanfarra quando o pódio aparece.
+- **Ações:** um clique curtinho só no aparelho de quem chutou ou votou, quando o chute ou o voto é aceito; um "pop" em todos os aparelhos quando alguém novo entra no lobby (quem volta depois de cair e o espectador que entra no meio da partida não fazem barulho).
+- Cada efeito toca uma vez por momento: não repete para quem recarrega a página naquela tela, nem toca atrasado para quem ligou o som depois. Dois efeitos ao mesmo tempo soam juntos, sem distorcer.
+- **Sem música:** lobby, votação, revelação, cena do trouxa, placar, pódio e pausa não têm música, só os efeitos. Enquanto toca um efeito, a música do chute ou do duelo abaixa.
 - Não há controle de volume no jogo: o volume é o do aparelho.
 - Começa ligado em todos os aparelhos, do anfitrião e dos jogadores, e toca a partir do primeiro toque na tela (regra dos navegadores).
 - Cada um pode desligar e religar o som no próprio aparelho, por um botão sempre visível. A escolha fica guardada no aparelho.
