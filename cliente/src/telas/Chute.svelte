@@ -10,6 +10,7 @@
   import Mesa from "../componentes/Mesa.svelte";
   import { enviar } from "../conexao.svelte.ts";
   import { comUnidade } from "../formato.ts";
+  import { tocarEfeito } from "../som.svelte.ts";
 
   let { foto }: { foto: FotoChute } = $props();
 
@@ -51,7 +52,10 @@
     const resposta = await enviar("chutar", { texto });
     enviando = false;
     erro = resposta.ok ? "" : resposta.erro;
-    if (resposta.ok) (document.activeElement as HTMLElement | null)?.blur(); // fecha o teclado do celular
+    if (resposta.ok) {
+      tocarEfeito("clique"); // só neste aparelho (parte 7, FR-008)
+      (document.activeElement as HTMLElement | null)?.blur(); // fecha o teclado do celular
+    }
   }
 
   const aviso = $derived.by(() => {

@@ -25,7 +25,7 @@ dos momentos; a US2, o clique e o pop.
 
 ## Phase 1: Setup
 
-- [ ] T001 Criar o roteiro de navegador `navegador/momentos.mjs` no scratchpad, a partir de `navegador/fundo.mjs`: espião de notas, reconhecimento de cada efeito pela marca (research.md §4) e de notas de música; partida com 4 abas até o pódio
+- [X] T001 Criar o roteiro de navegador `navegador/momentos.mjs` no scratchpad, a partir de `navegador/fundo.mjs`: espião de notas, reconhecimento de cada efeito pela marca (research.md §4) e de notas de música; partida com 4 abas até o pódio
 
 ---
 
@@ -43,10 +43,10 @@ dos momentos; a US2, o clique e o pop.
 
 **Independent Test**: roteiro 1 do quickstart.md.
 
-- [ ] T005 [P] [US1] Criar `testes/momentos.test.ts` (contracts/som.md, tabelas): `plim` em chute de rodada nova e não na mesma rodada; `campainha` de chute correndo para encerrado, votação ou revelação, e não de encerrado para votação; `tada` ao entrar na revelação e não de trouxa para revelação; `placar`; `fanfarra`; nada sem anterior, de outra sala ou com a anterior nula; no máximo um de cada
-- [ ] T006 [US1] Criar `cliente/src/momentos.ts` com `momentosDaFoto(anterior, nova)` (data-model.md: `Momento`; research.md §2), sem o `pop` ainda
-- [ ] T007 [US1] Em `cliente/src/App.svelte`, guardar a foto anterior (data-model.md: "Foto anterior"), tocar os efeitos de `momentosDaFoto` a cada foto nova e zerar a anterior quando a conexão cai ou a foto some
-- [ ] T008 [US1] Validar no navegador (roteiro 1 do quickstart.md): nenhuma música fora do chute e do duelo; `plim`, `campainha`, `tada`, `placar` e `fanfarra` uma vez cada; recarregar não repete
+- [X] T005 [P] [US1] Criar `testes/momentos.test.ts` (contracts/som.md, tabelas): `plim` em chute de rodada nova e não na mesma rodada; `campainha` de chute correndo para encerrado, votação ou revelação, e não de encerrado para votação; `tada` ao entrar na revelação e não de trouxa para revelação; `placar`; `fanfarra`; nada sem anterior, de outra sala ou com a anterior nula; no máximo um de cada
+- [X] T006 [US1] Criar `cliente/src/momentos.ts` com `momentosDaFoto(anterior, nova)` (data-model.md: `Momento`; research.md §2), sem o `pop` ainda
+- [X] T007 [US1] Em `cliente/src/App.svelte`, guardar a foto anterior (data-model.md: "Foto anterior"), tocar os efeitos de `momentosDaFoto` a cada foto nova e zerar a anterior quando a conexão cai ou a foto some
+- [X] T008 [US1] Validar no navegador (roteiro 1 do quickstart.md): nenhuma música fora do chute e do duelo; `plim`, `campainha`, `tada`, `placar` e `fanfarra` uma vez cada; recarregar não repete
 
 **Checkpoint**: a partida soa pelas viradas, sem fundo.
 
@@ -56,10 +56,10 @@ dos momentos; a US2, o clique e o pop.
 
 **Independent Test**: roteiro 2 do quickstart.md.
 
-- [ ] T009 [P] [US2] Em `testes/momentos.test.ts`, os casos do `pop`: jogador novo no lobby da mesma sala toca um `pop` (mesmo com dois novos); reconexão (mesma lista) não toca; lobby → chute não toca; espectador atrasado (não entra na lista de jogadores) não toca
-- [ ] T010 [US2] Em `cliente/src/momentos.ts`, a regra do `pop` (research.md §2)
-- [ ] T011 [US2] Em `cliente/src/telas/Chute.svelte` e `cliente/src/telas/Votacao.svelte`, tocar `clique` quando a resposta do servidor vier `ok` (research.md §3)
-- [ ] T012 [US2] Validar no navegador (roteiro 2 do quickstart.md): `pop` nas entradas do lobby e não no espectador atrasado; `clique` só na aba que chutou ou votou
+- [X] T009 [P] [US2] Em `testes/momentos.test.ts`, os casos do `pop`: jogador novo no lobby da mesma sala toca um `pop` (mesmo com dois novos); reconexão (mesma lista) não toca; lobby → chute não toca; espectador atrasado (não entra na lista de jogadores) não toca
+- [X] T010 [US2] Em `cliente/src/momentos.ts`, a regra do `pop` (research.md §2)
+- [X] T011 [US2] Em `cliente/src/telas/Chute.svelte` e `cliente/src/telas/Votacao.svelte`, tocar `clique` quando a resposta do servidor vier `ok` (research.md §3)
+- [X] T012 [US2] Validar no navegador (roteiro 2 do quickstart.md): `pop` nas entradas do lobby e não no espectador atrasado; `clique` só na aba que chutou ou votou
 
 ---
 
