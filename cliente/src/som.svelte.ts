@@ -3,6 +3,8 @@
 // (trilha.ts) e os componentes das cenas, que pedem os efeitos (contracts/som.md).
 //
 // O nome termina em .svelte.ts porque `som.ligado` é reativo: o botão de som se redesenha sozinho.
+import { CICLO_FUNDO, notasDoFundo, PASSO_FUNDO_S } from "./fundo.ts";
+import { ABAIXAR, ALCANCE, EFEITOS, FUNDO, MESTRE, MUSICA, pontosDoLimitador, TROCA_S } from "./mistura.ts";
 import { tensaoDoChute, type Trilha } from "./trilha.ts";
 
 export type Efeito = "abertura" | "acerto" | "bum" | "trouxa";
@@ -33,13 +35,13 @@ export const som = $state({ ligado: lerPreferencia() });
 
 /* ---------- Áudio ---------- */
 
-const VOLUME_MESTRE = 0.5;
-const VOLUME_MUSICA = 0.6;
 const JANELA_S = 0.15; // quanto da música fica agendado à frente (research.md §4)
 
 let audio: AudioContext | null = null;
 let mestre: GainNode | null = null;
+let barramentoEfeitos: GainNode | null = null;
 let barramentoMusica: GainNode | null = null;
+let barramentoFundo: GainNode | null = null;
 let silencio: HTMLAudioElement | null = null;
 
 let trilha: Trilha = { musica: "nenhuma" };
@@ -47,6 +49,13 @@ let passo = 0; // batida da música atual
 let proxima = 0; // instante (relógio do áudio) da próxima batida
 const efeitosTocando = new Set<() => void>(); // cada um é a função que corta o efeito
 let abaixadaAte = 0; // até quando a música fica mais baixa por causa de um efeito (research.md §9)
+
+// Música de fundo (parte 6, research.md §4): agendador próprio, para descer aos poucos enquanto a
+// música de tensão já começou.
+const DESCIDA_FUNDO_S = 1; // quanto o fundo continua tocando, descendo, depois de sair da trilha
+let passoFundo = 0;
+let proximaFundo = 0;
+let fundoAte = 0; // até quando (relógio do áudio) o fundo continua agendando depois de sair
 
 function podeTocar(): boolean {
   return som.ligado && audio !== null && audio.state === "running";
@@ -64,18 +73,35 @@ function destravar(): void {
     if (comSessao.audioSession) comSessao.audioSession.type = "playback"; // toca no modo silencioso
     const Contexto = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     audio = new Contexto();
+    // Mistura da parte 6 (mistura.ts, contracts/som.md): barramentos → mestre → limitador → saída.
+    const limitador = audio.createWaveShaper();
+    limitador.curve = pontosDoLimitador();
+    limitador.oversample = "4x"; // arredondar os picos sem chiado
+    limitador.connect(audio.destination);
     mestre = audio.createGain();
-    mestre.gain.value = VOLUME_MESTRE;
-    mestre.connect(audio.destination);
+    mestre.gain.value = MESTRE / ALCANCE; // a curva do limitador desfaz esta divisão (mistura.ts)
+    mestre.connect(limitador);
+    barramentoEfeitos = audio.createGain();
+    barramentoEfeitos.gain.value = EFEITOS;
+    barramentoEfeitos.connect(mestre);
     barramentoMusica = audio.createGain();
-    barramentoMusica.gain.value = VOLUME_MUSICA;
+    barramentoMusica.gain.value = MUSICA;
     barramentoMusica.connect(mestre);
+    barramentoFundo = audio.createGain();
+    barramentoFundo.gain.value = 0; // entra aos poucos (agendarFundo)
+    barramentoFundo.connect(mestre);
     setInterval(agendarMusica, 50);
   }
   tocarSilencio();
   if (audio.state !== "running") {
-    audio.resume().then(() => (proxima = 0), () => {});
+    audio.resume().then(recomecarDeAgora, () => {});
   }
+}
+
+/** Depois de o áudio voltar a rodar, as músicas recomeçam de "agora", sem recuperar o que passou. */
+function recomecarDeAgora(): void {
+  proxima = 0;
+  proximaFundo = 0;
 }
 
 for (const evento of ["pointerup", "touchend", "click", "keydown"]) {
@@ -87,7 +113,7 @@ for (const evento of ["pointerup", "touchend", "click", "keydown"]) {
 document.addEventListener("visibilitychange", () => {
   if (!audio) return;
   if (document.hidden) void audio.suspend();
-  else if (som.ligado) audio.resume().then(() => (proxima = 0), () => {});
+  else if (som.ligado) audio.resume().then(recomecarDeAgora, () => {});
 });
 
 /**
@@ -212,15 +238,28 @@ export function tocarTrilha(nova: Trilha): void {
   if (nova.musica !== trilha.musica) {
     passo = 0;
     proxima = 0;
+    const agora = audio?.currentTime ?? 0;
+    // Saindo do fundo: ele continua mais um pouco, descendo (research.md §4).
+    if (trilha.musica === "fundo") fundoAte = agora + DESCIDA_FUNDO_S;
+    // Entrando no fundo com ele já parado: começa do início da música.
+    if (nova.musica === "fundo" && agora >= fundoAte) {
+      passoFundo = 0;
+      proximaFundo = 0;
+    }
   }
   trilha = nova;
 }
 
 /** Chamado a cada 50 ms: agenda as batidas que caem na janela à frente (research.md §4). */
 function agendarMusica(): void {
-  if (!podeTocar() || trilha.musica === "nenhuma") return;
-  const a = audio!;
-  const agora = a.currentTime;
+  if (!podeTocar()) return;
+  const agora = audio!.currentTime;
+  agendarFundo(agora);
+  if (trilha.musica === "chute" || trilha.musica === "duelo") agendarTensao(agora);
+}
+
+/** A música de tensão (chute ou duelo). */
+function agendarTensao(agora: number): void {
   if (proxima < agora) proxima = agora + 0.02; // começou agora ou ficou para trás: nada de recuperar
   while (proxima < agora + JANELA_S) {
     const intervalo = trilha.musica === "chute" ? batidaDoChute(proxima, agora) : batidaDoDuelo(proxima);
@@ -229,7 +268,25 @@ function agendarMusica(): void {
     proxima += intervalo;
   }
   // Um efeito tocando deixa a música mais baixa (research.md §9).
-  barramentoMusica!.gain.setTargetAtTime(agora < abaixadaAte ? VOLUME_MUSICA / 2 : VOLUME_MUSICA, agora, 0.05);
+  barramentoMusica!.gain.setTargetAtTime(agora < abaixadaAte ? MUSICA * ABAIXAR : MUSICA, agora, 0.05);
+}
+
+/**
+ * A música de fundo (parte 6, research.md §4 e §5): o volume sobe aos poucos quando a trilha é o
+ * fundo e desce aos poucos quando deixa de ser; enquanto desce, as notas continuam por
+ * DESCIDA_FUNDO_S, para a descida ser ouvida. Um efeito tocando deixa o fundo mais baixo.
+ */
+function agendarFundo(agora: number): void {
+  const tocando = trilha.musica === "fundo";
+  const alvo = tocando ? (agora < abaixadaAte ? FUNDO * ABAIXAR : FUNDO) : 0;
+  barramentoFundo!.gain.setTargetAtTime(alvo, agora, TROCA_S);
+  if (!tocando && agora >= fundoAte) return;
+  if (proximaFundo < agora) proximaFundo = agora + 0.02;
+  while (proximaFundo < agora + JANELA_S) {
+    for (const n of notasDoFundo(passoFundo)) nota(n.freq, proximaFundo, n.duracao, n.volume, n.tipo, barramentoFundo!);
+    passoFundo = (passoFundo + 1) % CICLO_FUNDO;
+    proximaFundo += PASSO_FUNDO_S;
+  }
 }
 
 const ACORDE_MENOR = [1, 1.5, 1.189, 1.5]; // tônica, quinta, terça menor, quinta: clima de suspense
@@ -285,7 +342,7 @@ export function tocarEfeito(nome: Efeito): () => void {
   if (!podeTocar()) return () => {};
   const a = audio!;
   const ganho = a.createGain();
-  ganho.connect(mestre!);
+  ganho.connect(barramentoEfeitos!);
   const t = a.currentTime + 0.01;
   MONTAR_EFEITO[nome](t, ganho);
   abaixadaAte = Math.max(abaixadaAte, t + DURACAO_EFEITO[nome]);

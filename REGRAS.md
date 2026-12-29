@@ -138,8 +138,9 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 - Música e efeitos são gerados no próprio celular, sem arquivos de áudio.
 - **Chute:** música de suspense que fica mais rápida e mais aguda conforme o tempo acaba, com tique-taque nos últimos 10 segundos. Para quando o chute termina e quando o jogo pausa; ao voltar, continua na tensão do tempo que faltava.
 - **Duelo:** música de tensão constante enquanto a bomba está acesa. Nunca muda perto da explosão: o primeiro aviso é o próprio "BUM". Para enquanto a bomba está parada.
-- **Efeitos:** abertura do duelo, acerto no duelo, explosão ("BUM") e cena do trouxa. Pular a cena corta o efeito dela.
-- Lobby, votação, revelação, placar e pódio ficam em silêncio.
+- **Efeitos:** abertura do duelo, acerto no duelo, explosão ("BUM") e cena do trouxa. Pular a cena corta o efeito dela. Tocam bem acima das músicas (o dobro do volume da primeira versão), sem distorcer.
+- **Fundo:** lobby, votação, revelação, cena do trouxa, placar, pódio e pausa têm uma música de fundo leve e animada, no clima de programa de auditório, mais baixa que a do chute. Quando a rodada ou o duelo começa, o fundo some aos poucos e entra a música de tensão; depois, o fundo volta aos poucos. Enquanto toca um efeito, a música abaixa.
+- Não há controle de volume no jogo: o volume é o do aparelho.
 - Começa ligado em todos os aparelhos, do anfitrião e dos jogadores, e toca a partir do primeiro toque na tela (regra dos navegadores).
 - Cada um pode desligar e religar o som no próprio aparelho, por um botão sempre visível. A escolha fica guardada no aparelho.
 - Deve tocar com o iPhone no modo silencioso.

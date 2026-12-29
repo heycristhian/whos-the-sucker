@@ -10,25 +10,29 @@ import { DURACAO_CHUTE_MS, type Foto } from "../../compartilhado/mensagens.ts";
 export type Trilha =
   | { musica: "nenhuma" }
   | { musica: "chute"; restanteMs: number; recebidaEm: number }
-  | { musica: "duelo" };
+  | { musica: "duelo" }
+  | { musica: "fundo" }; // parte 6: leve, onde não há tensão; sem dado nenhum (FR-013)
 
 const NENHUMA: Trilha = { musica: "nenhuma" };
+const FUNDO: Trilha = { musica: "fundo" };
 
 /**
- * Regras em ordem (contracts/som.md, "O que toca em cada situação"):
- * sem foto, sem conexão ou com a sala pausada, nada; chute com o tempo correndo, a música do chute;
- * duelo com a bomba acesa, a música do duelo; qualquer outra situação, nada.
+ * Regras em ordem (specs/006-som-mais-cheio/contracts/som.md, research.md §3):
+ * sem foto ou sem conexão, nada; sala pausada, o fundo; chute com o tempo correndo, a música do
+ * chute, e chute encerrado, nada; duelo com a bomba acesa, a música do duelo, e o resto do duelo,
+ * nada; lobby, votação, revelação, cena do trouxa, placar e fim, o fundo.
  * `recebidaEm` é o instante (relógio do aparelho) em que a foto chegou, para descontar o tempo
  * passado desde então, como faz o cronômetro da tela.
  */
 export function trilhaDaFoto(foto: Foto | null, conectado: boolean, recebidaEm: number): Trilha {
-  if (!foto || !conectado || foto.pausa) return NENHUMA;
+  if (!foto || !conectado) return NENHUMA;
+  if (foto.pausa) return FUNDO;
   if (foto.fase === "chute") {
     if (foto.encerramento || foto.restanteMs <= 0) return NENHUMA;
     return { musica: "chute", restanteMs: foto.restanteMs, recebidaEm };
   }
-  if (foto.fase === "duelo" && foto.etapa === "pergunta" && !foto.bombaParada) return { musica: "duelo" };
-  return NENHUMA;
+  if (foto.fase === "duelo") return foto.etapa === "pergunta" && !foto.bombaParada ? { musica: "duelo" } : NENHUMA;
+  return FUNDO;
 }
 
 /** Quanto a música do chute está tensa (data-model.md, `tensaoDoChute`). */
