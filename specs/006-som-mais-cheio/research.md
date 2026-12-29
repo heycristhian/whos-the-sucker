@@ -16,20 +16,23 @@ specs/004-som/research.md). Nada aqui muda o servidor nem as mensagens.
   e o teste não teria uma conta só); subir o mestre e baixar todas as notas das músicas (mexe em
   código que já foi aprovado no playtest).
 
-## §2 Sem distorção: limitador no fim da cadeia
+## §2 Sem distorção: limitador por curva no fim da cadeia
 
-- **Decision**: um `DynamicsCompressorNode` como limitador entre o mestre e a saída: limiar perto
-  do máximo (cerca de −2 dBFS), joelho duro, razão 20:1, ataque de 3 ms e soltura de 250 ms. Ele só
-  age nos picos; a música, bem abaixo do limiar, passa sem mudança.
-- **Rationale**: FR-009. Dobrar os efeitos leva alguns picos acima de 1,0. Sem limitador, isso
-  estoura no alto-falante do celular.
-- **Limite conhecido (BUM)**: o "BUM" já tem pico perto de 0,95 hoje. O pico dele não pode dobrar;
-  com o limitador, ele fica mais alto no volume percebido (o som fica "cheio" por mais tempo), mas
-  não exatamente 2×. Os outros três efeitos (abertura, acerto e trouxa) têm folga e dobram de verdade.
-  A medida de sucesso (SC-003) é conferida pela média do volume (RMS), não pelo pico, e o BUM é
-  registrado à parte no relatório de validação.
-- **Alternatives considered**: abaixar o BUM e subir os outros (muda o efeito mais marcante);
-  deixar estourar (FR-009 proíbe).
+- **Decision**: um `WaveShaperNode` com uma curva fixa (`curvaLimitador` em `mistura.ts`): até 0,8
+  o som passa idêntico; acima, arredonda com `tanh` e nunca chega a 1,0. Como o navegador só aceita
+  entrada de −1 a 1 na curva (e corta em seco o que passar), o mestre divide a entrada por
+  `ALCANCE` = 2 e a curva desfaz a divisão: de −2 a 2 nada é cortado. `oversample = "4x"` para o
+  arredondamento não gerar chiado.
+- **Rationale**: FR-009. Dobrar os efeitos leva a soma do BUM a ~1,2 antes do limitador.
+- **Mudança durante a implementação**: o plano previa um `DynamicsCompressorNode`. Medido no
+  Chrome, ele (a) aplica um ganho de compensação automático que deixou as músicas 14% mais altas
+  (contra FR-010) e (b) deixou passar pico de 1,003. A curva não tem ganho escondido, é pura e
+  testável no Vitest, e medida deu músicas com razão 1,00 e 0,99 e nenhum pico acima de 0,993.
+- **Medida (T006)**: média do volume (RMS) depois ÷ antes: abertura 2,00; acerto 1,98; BUM 2,00;
+  trouxa 2,01; chute 1,00; duelo 0,99. O BUM tinha pico 0,60 antes (não 0,95, como estimado aqui
+  antes de medir), então também dobrou.
+- **Alternatives considered**: compressor (acima); abaixar o BUM e subir os outros (muda o efeito
+  mais marcante); deixar estourar (FR-009 proíbe).
 
 ## §3 Onde toca o fundo
 

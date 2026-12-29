@@ -31,7 +31,7 @@ a mistura.
 
 ```text
 efeito ──► efeitos (1,0) ─┐
-chute/duelo ► música (0,3) ┼─► mestre (1,0) ─► limitador ─► saída
+chute/duelo ► música (0,3) ┼─► mestre (1,0) ─► limitador (curva) ─► saída
 fundo ──► fundo (FUNDO) ───┘
 ```
 

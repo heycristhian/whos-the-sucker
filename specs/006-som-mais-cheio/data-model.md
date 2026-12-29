@@ -22,13 +22,13 @@ segredo (FR-013).
 
 | Campo | Valor | Regra |
 |---|---|---|
-| `MESTRE` | 1,0 | antes 0,5 |
+| `MESTRE` | 1,0 | antes 0,5 (no navegador entra dividido por `ALCANCE`, que a curva desfaz) |
 | `EFEITOS` | 1,0 | `MESTRE × EFEITOS` = 2 × (0,5) de antes (FR-008) |
 | `MUSICA` | 0,3 | `MESTRE × MUSICA` = 0,30, igual a antes (0,5 × 0,6) (FR-010) |
 | `FUNDO` | a medir | RMS do fundo ≤ metade do RMS do chute calmo (SC-004) |
 | `ABAIXAR` | 0,5 | fator das músicas (tensão e fundo) enquanto um efeito toca (FR-005) |
 | `TROCA_S` | 0,25 | constante de tempo da subida e descida do fundo (~1 s até o fim) (FR-004) |
-| `LIMITADOR` | limiar ≈ −2 dBFS, razão 20, ataque 3 ms, soltura 250 ms | FR-009 |
+| `JOELHO`, `ALCANCE`, `curvaLimitador` | 0,8; 2; idêntico até o joelho, `tanh` acima, nunca ≥ 1 | FR-009 |
 
 ## Fundo (novo)
 

@@ -3,6 +3,7 @@
 // (trilha.ts) e os componentes das cenas, que pedem os efeitos (contracts/som.md).
 //
 // O nome termina em .svelte.ts porque `som.ligado` é reativo: o botão de som se redesenha sozinho.
+import { ABAIXAR, ALCANCE, EFEITOS, MESTRE, MUSICA, pontosDoLimitador } from "./mistura.ts";
 import { tensaoDoChute, type Trilha } from "./trilha.ts";
 
 export type Efeito = "abertura" | "acerto" | "bum" | "trouxa";
@@ -33,12 +34,11 @@ export const som = $state({ ligado: lerPreferencia() });
 
 /* ---------- Áudio ---------- */
 
-const VOLUME_MESTRE = 0.5;
-const VOLUME_MUSICA = 0.6;
 const JANELA_S = 0.15; // quanto da música fica agendado à frente (research.md §4)
 
 let audio: AudioContext | null = null;
 let mestre: GainNode | null = null;
+let barramentoEfeitos: GainNode | null = null;
 let barramentoMusica: GainNode | null = null;
 let silencio: HTMLAudioElement | null = null;
 
@@ -64,11 +64,19 @@ function destravar(): void {
     if (comSessao.audioSession) comSessao.audioSession.type = "playback"; // toca no modo silencioso
     const Contexto = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     audio = new Contexto();
+    // Mistura da parte 6 (mistura.ts, contracts/som.md): barramentos → mestre → limitador → saída.
+    const limitador = audio.createWaveShaper();
+    limitador.curve = pontosDoLimitador();
+    limitador.oversample = "4x"; // arredondar os picos sem chiado
+    limitador.connect(audio.destination);
     mestre = audio.createGain();
-    mestre.gain.value = VOLUME_MESTRE;
-    mestre.connect(audio.destination);
+    mestre.gain.value = MESTRE / ALCANCE; // a curva do limitador desfaz esta divisão (mistura.ts)
+    mestre.connect(limitador);
+    barramentoEfeitos = audio.createGain();
+    barramentoEfeitos.gain.value = EFEITOS;
+    barramentoEfeitos.connect(mestre);
     barramentoMusica = audio.createGain();
-    barramentoMusica.gain.value = VOLUME_MUSICA;
+    barramentoMusica.gain.value = MUSICA;
     barramentoMusica.connect(mestre);
     setInterval(agendarMusica, 50);
   }
@@ -229,7 +237,7 @@ function agendarMusica(): void {
     proxima += intervalo;
   }
   // Um efeito tocando deixa a música mais baixa (research.md §9).
-  barramentoMusica!.gain.setTargetAtTime(agora < abaixadaAte ? VOLUME_MUSICA / 2 : VOLUME_MUSICA, agora, 0.05);
+  barramentoMusica!.gain.setTargetAtTime(agora < abaixadaAte ? MUSICA * ABAIXAR : MUSICA, agora, 0.05);
 }
 
 const ACORDE_MENOR = [1, 1.5, 1.189, 1.5]; // tônica, quinta, terça menor, quinta: clima de suspense
@@ -285,7 +293,7 @@ export function tocarEfeito(nome: Efeito): () => void {
   if (!podeTocar()) return () => {};
   const a = audio!;
   const ganho = a.createGain();
-  ganho.connect(mestre!);
+  ganho.connect(barramentoEfeitos!);
   const t = a.currentTime + 0.01;
   MONTAR_EFEITO[nome](t, ganho);
   abaixadaAte = Math.max(abaixadaAte, t + DURACAO_EFEITO[nome]);

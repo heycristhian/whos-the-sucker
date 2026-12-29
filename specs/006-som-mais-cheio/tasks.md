@@ -30,8 +30,8 @@ Caminhos relativos à raiz do repositório.
 
 **Purpose**: medidor de volume e a medida "antes", tirada do código de hoje.
 
-- [ ] T001 Acrescentar ao `navegador/som.mjs` (scratchpad) o medidor de volume (research.md §8): o envoltório do `AudioContext` passa o que vai para a saída por um `AnalyserNode` e anota pico e média (RMS) em janelas de 100 ms, por instante; e um modo que dispara cada efeito e cada trecho de música (chute no começo, duelo) e grava os números num JSON
-- [ ] T002 Rodar o medidor na versão de hoje (antes de qualquer mudança no som) e guardar `navegador/som-antes.json` no scratchpad: pico e RMS de abertura, acerto, BUM e trouxa, e RMS dos primeiros 10 s do chute e de 10 s do duelo
+- [X] T001 Acrescentar ao `navegador/som.mjs` (scratchpad) o medidor de volume (research.md §8): o envoltório do `AudioContext` passa o que vai para a saída por um `AnalyserNode` e anota pico e média (RMS) em janelas de 100 ms, por instante; e um modo que dispara cada efeito e cada trecho de música (chute no começo, duelo) e grava os números num JSON
+- [X] T002 Rodar o medidor na versão de hoje (antes de qualquer mudança no som) e guardar `navegador/som-antes.json` no scratchpad: pico e RMS de abertura, acerto, BUM e trouxa, e RMS dos primeiros 10 s do chute e de 10 s do duelo
 
 ---
 
@@ -39,9 +39,9 @@ Caminhos relativos à raiz do repositório.
 
 **Purpose**: a mistura nova, sem mudar o que se ouve além do volume dos efeitos.
 
-- [ ] T003 Criar `cliente/src/mistura.ts` com as constantes da mistura (data-model.md: `Mistura.MESTRE`, `Mistura.EFEITOS`, `Mistura.MUSICA`, `Mistura.FUNDO`, `Mistura.ABAIXAR`, `Mistura.TROCA_S`, `Mistura.LIMITADOR`), cada uma com o comentário da regra que atende; `FUNDO` começa com um valor provisório, ajustado na T014
-- [ ] T004 [P] Criar `testes/mistura.test.ts`: `MESTRE × EFEITOS` = 2 × 0,5 (o efeito de antes); `MESTRE × MUSICA` = 0,5 × 0,6 (a música de antes); `FUNDO` ≤ `MUSICA` / 2; `ABAIXAR` entre 0 e 1; limiar do limitador abaixo de 0 dBFS
-- [ ] T005 Em `cliente/src/som.svelte.ts`, montar a cadeia nova ao destravar (contracts/som.md, "Mistura"): `barramentoEfeitos` e `barramentoMusica` ligados ao `mestre`, `mestre` ligado ao `limitador` (`DynamicsCompressorNode` com os valores de `LIMITADOR`) e o limitador à saída; ganhos lidos de `mistura.ts`; `tocarEfeito` passa a ligar o efeito ao `barramentoEfeitos`; a música abaixada usa `MUSICA × ABAIXAR`
+- [X] T003 Criar `cliente/src/mistura.ts` com as constantes da mistura (data-model.md: `Mistura.MESTRE`, `Mistura.EFEITOS`, `Mistura.MUSICA`, `Mistura.FUNDO`, `Mistura.ABAIXAR`, `Mistura.TROCA_S`, `Mistura.JOELHO`, `Mistura.ALCANCE`, `curvaLimitador`), cada uma com o comentário da regra que atende; `FUNDO` começa com um valor provisório, ajustado na T014
+- [X] T004 [P] Criar `testes/mistura.test.ts`: `MESTRE × EFEITOS` = 2 × 0,5 (o efeito de antes); `MESTRE × MUSICA` = 0,5 × 0,6 (a música de antes); `FUNDO` ≤ `MUSICA` / 2; `ABAIXAR` entre 0 e 1; curva do limitador idêntica até o joelho, crescente e sempre abaixo de 1
+- [X] T005 Em `cliente/src/som.svelte.ts`, montar a cadeia nova ao destravar (contracts/som.md, "Mistura"): `barramentoEfeitos` e `barramentoMusica` ligados ao `mestre`, `mestre` ligado ao `limitador` (`WaveShaperNode` com a curva de `mistura.ts`; research.md §2) e o limitador à saída; ganhos lidos de `mistura.ts`; `tocarEfeito` passa a ligar o efeito ao `barramentoEfeitos`; a música abaixada usa `MUSICA × ABAIXAR`
 
 **Checkpoint**: efeitos já no dobro e sem estouro; músicas iguais. (Isso já entrega a US2 no código;
 a fase seguinte mede.)
@@ -54,7 +54,7 @@ a fase seguinte mede.)
 
 **Independent Test**: roteiro 2 do quickstart.md.
 
-- [ ] T006 [US2] Medir com o `navegador/som.mjs` a versão nova e comparar com `som-antes.json`: RMS de abertura, acerto e trouxa entre 1,7 e 2,3 vezes; BUM mais alto (anotar a razão, research.md §2); nenhum pico acima de 1,0; RMS do chute e do duelo com diferença menor que 5%. Se algum efeito ficar fora, ajustar só `mistura.ts` ou o limitador e medir de novo
+- [X] T006 [US2] Medir com o `navegador/som.mjs` a versão nova e comparar com `som-antes.json`: RMS de abertura, acerto e trouxa entre 1,7 e 2,3 vezes; BUM mais alto (anotar a razão, research.md §2); nenhum pico acima de 1,0; RMS do chute e do duelo com diferença menor que 5%. Se algum efeito ficar fora, ajustar só `mistura.ts` ou o limitador e medir de novo
 - [ ] T007 [US2] Conferir no navegador que efeito por cima de música não estoura: disparar o acerto com a música do duelo e o trouxa com o fundo (depois da US1) e ver o pico ≤ 1,0
 
 **Checkpoint**: os efeitos se destacam, sem distorção.
