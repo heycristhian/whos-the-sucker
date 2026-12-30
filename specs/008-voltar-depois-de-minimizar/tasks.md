@@ -48,9 +48,9 @@ Sem tarefas: cada história mexe em partes diferentes e pode ser feita sozinha.
 
 **Independent Test**: roteiro 2 do quickstart.md.
 
-- [ ] T006 [US2] Em `cliente/src/conexao.svelte.ts`, a sessão guardada ganha `boneco` (data-model.md: Sessão guardada.boneco), lembrado a cada foto; em `retomarLugar`, `semSala` marca a saída em vez de esquecer (research.md §3)
-- [ ] T007 [US2] Em `cliente/src/telas/Inicio.svelte`: com sessão de saída, consultar a sala e esconder o botão se ela não existir; texto "Voltar para a sala (código) como (apelido)"; se `voltar` responder `semSala`, entrar de novo com o mesmo apelido e personagem; recusa mostra o aviso e o formulário preenchido
-- [ ] T008 [US2] Validar no navegador (roteiro 2 do quickstart.md)
+- [X] T006 [US2] Em `cliente/src/conexao.svelte.ts`, a sessão guardada ganha `boneco` (data-model.md: Sessão guardada.boneco), lembrado a cada foto; em `retomarLugar`, `semSala` marca a saída em vez de esquecer (research.md §3)
+- [X] T007 [US2] Em `cliente/src/telas/Inicio.svelte`: com sessão de saída, consultar a sala e esconder o botão se ela não existir; texto "Voltar para a sala (código) como (apelido)"; se `voltar` responder `semSala`, entrar de novo com o mesmo apelido e personagem; recusa mostra o aviso e o formulário preenchido
+- [X] T008 [US2] Validar no navegador (roteiro 2 do quickstart.md)
 
 **Checkpoint**: quem perdeu o lugar volta com um toque.
 
