@@ -4,8 +4,9 @@
 // O nome termina em .svelte.ts porque usa `$state`: assim, quando a foto muda,
 // todas as telas que a leem se redesenham sozinhas.
 import { io, type Socket } from "socket.io-client";
-import { ERROS } from "../../compartilhado/mensagens.ts";
+import { BONECOS, ERROS } from "../../compartilhado/mensagens.ts";
 import type {
+  Boneco,
   ClienteParaServidor,
   Foto,
   NomePedido,
@@ -41,6 +42,7 @@ const socket: Socket<ServidorParaCliente, ClienteParaServidor> = io();
 export interface SessaoGuardada extends Sessao {
   saiu: boolean;
   apelido: string | null; // para o botão "Voltar para a sala como (apelido)"
+  boneco: Boneco | null; // parte 8: para entrar de novo com o mesmo personagem
 }
 
 export function lerSessao(): SessaoGuardada | null {
@@ -54,7 +56,8 @@ export function lerSessao(): SessaoGuardada | null {
     ) {
       const saiu = "saiu" in sessao && sessao.saiu === true;
       const apelido = "apelido" in sessao && typeof sessao.apelido === "string" ? sessao.apelido : null;
-      return { codigo: sessao.codigo, token: sessao.token, saiu, apelido };
+      const boneco = "boneco" in sessao && BONECOS.includes(sessao.boneco as Boneco) ? (sessao.boneco as Boneco) : null;
+      return { codigo: sessao.codigo, token: sessao.token, saiu, apelido, boneco };
     }
   } catch {
     // Sem acesso ao armazenamento (janela anônima restrita): segue sem sessão.
@@ -63,8 +66,8 @@ export function lerSessao(): SessaoGuardada | null {
 }
 
 /** Guarda o lugar recém-conquistado (criar, entrar, voltar). Desliga a marca `saiu`. */
-export function guardarSessao(sessao: Sessao, apelido: string | null = null): void {
-  escrever({ codigo: sessao.codigo, token: sessao.token, saiu: false, apelido });
+export function guardarSessao(sessao: Sessao, apelido: string | null = null, boneco: Boneco | null = null): void {
+  escrever({ codigo: sessao.codigo, token: sessao.token, saiu: false, apelido, boneco });
 }
 
 function escrever(sessao: SessaoGuardada): void {
@@ -177,8 +180,15 @@ async function retomarLugar(): Promise<void> {
       sairDaFoto();
       break;
     }
+    if (resposta.erro === ERROS.semSala) {
+      // O lugar deixou de valer, mas a sala pode existir (parte 8): guarda a marca de saída, e a
+      // tela de início oferece "Voltar para a sala (código) como (apelido)".
+      marcarSaida();
+      sairDaFoto();
+      break;
+    }
     if (resposta.erro !== SEM_RESPOSTA) {
-      // A sala não existe mais ou o lugar não vale: volta ao início.
+      // A sala não existe mais ou o lugar foi assumido em outro aparelho: volta ao início.
       if (resposta.erro === ERROS.lugarAssumido) jogo.aviso = resposta.erro;
       esquecerSessao();
       sairDaFoto();
@@ -207,11 +217,15 @@ socket.on("estado", (foto) => {
   lembrarApelido(foto);
 });
 
-/** Guarda o apelido junto da sessão, para a tela de início oferecer "Voltar como (apelido)". */
+/**
+ * Guarda o apelido e o personagem junto da sessão, para a tela de início oferecer "Voltar para a
+ * sala como (apelido)" e entrar de novo com o mesmo personagem (parte 8).
+ */
 function lembrarApelido(foto: Foto): void {
   const sessao = lerSessao();
-  const apelido = foto.jogadores.find((j) => j.id === foto.voce.id)?.apelido ?? null;
-  if (sessao && sessao.codigo === foto.codigo && apelido && sessao.apelido !== apelido) escrever({ ...sessao, apelido });
+  const eu = foto.jogadores.find((j) => j.id === foto.voce.id);
+  if (!sessao || sessao.codigo !== foto.codigo || !eu) return;
+  if (sessao.apelido !== eu.apelido || sessao.boneco !== eu.boneco) escrever({ ...sessao, apelido: eu.apelido, boneco: eu.boneco });
 }
 
 // O anfitrião removeu este aparelho, ou a pessoa saiu por outra aba do mesmo navegador.

@@ -353,16 +353,20 @@ export class Salas {
     const sala = this.salas.get(ligacao.codigo);
     if (!sala || this.#temConexao(sala, ligacao.token)) return;
     const jogador = sala.jogadores.find((j) => j.token === ligacao.token);
+    // Parte 8: no lobby sem partida, a queda não tem prazo; o lugar e o comando esperam a volta.
+    const semPrazo = this.#lobbySemPartida(sala);
     if (!jogador) {
       // O anfitrião que só assiste também tem 15 s para voltar antes de perder o comando (FR-014).
-      if (ligacao.token === sala.anfitriaoToken) this.#armarQueda(sala, ligacao.token, () => this.#mudouPresenca(sala));
+      if (ligacao.token === sala.anfitriaoToken && !semPrazo) {
+        this.#armarQueda(sala, ligacao.token, () => this.#mudouPresenca(sala));
+      }
       return;
     }
     if (jogador.situacao !== "conectado") return;
     jogador.situacao = "caiu";
     jogador.caiuEm = this.agora();
     // Se não voltar em 15 s, o anfitrião é perguntado (FR-003).
-    this.#armarQueda(sala, jogador.token, () => this.#venceuQueda(sala, jogador));
+    if (!semPrazo) this.#armarQueda(sala, jogador.token, () => this.#venceuQueda(sala, jogador));
     // Um ausente nunca segura a fase (FR-004): pode ter sido o último que faltava.
     if (!this.#conferirFimDaFase(sala)) this.transmitir(sala);
   }
@@ -392,9 +396,10 @@ export class Salas {
    */
   #venceuQueda(sala: Sala, jogador: Jogador): void {
     if (jogador.situacao !== "caiu" || !sala.jogadores.includes(jogador)) return;
-    if (sala.fase === "lobby" && !sala.partidaParada) {
-      this.#tirarDaLista(sala, jogador);
-    } else if (sala.fase === "lobby" || sala.fase === "fim" || this.#soAssisteAoDuelo(sala, jogador)) {
+    // Parte 8: no lobby sem partida o caído fica na lista (um alarme armado antes, no pódio, por
+    // exemplo, pode disparar depois do "jogar de novo").
+    if (this.#lobbySemPartida(sala)) return;
+    if (sala.fase === "lobby" || sala.fase === "fim" || this.#soAssisteAoDuelo(sala, jogador)) {
       jogador.situacao = "fora";
       jogador.motivoFora = "dispensado";
     } else {
@@ -463,7 +468,9 @@ export class Salas {
     const assistia = !jogador && !sala.config.anfitriaoJoga;
     let presente: boolean;
     if (jogador) presente = jogador.situacao === "conectado" || jogador.situacao === "caiu";
-    else if (assistia) presente = this.#temConexao(sala, token) || this.#quedas.has(`${sala.codigo}:${token}`);
+    else if (assistia) {
+      presente = this.#temConexao(sala, token) || this.#quedas.has(`${sala.codigo}:${token}`) || this.#lobbySemPartida(sala);
+    }
     else presente = false; // era jogador e saiu da lista
     if (presente) return;
 
@@ -954,8 +961,10 @@ export class Salas {
     const contexto = this.exigir(canal, { anfitriao: true, fases: ["lobby"] });
     if (typeof contexto === "string") return falha(contexto);
     const { sala } = contexto;
-    const total = naMesa(sala.jogadores).length;
+    // Parte 8: conta só os conectados; quem caiu no lobby espera na lista, sem prazo.
+    const total = conectados(sala.jogadores).length;
     if (total < MIN_JOGADORES || total > MAX_JOGADORES) return falha("poucosJogadores");
+    const caidos = sala.jogadores.filter((j) => j.situacao === "caiu");
 
     const parada = sala.partidaParada;
     if (parada) {
@@ -968,7 +977,14 @@ export class Salas {
     }
     this.tocar(sala);
     this.#abrirRodada(sala);
+    // Com a partida andando, quem estava caído ganha a tolerância de 15 s, como em qualquer queda.
+    for (const jogador of caidos) this.#armarQueda(sala, jogador.token, () => this.#venceuQueda(sala, jogador));
     return { ok: true };
+  }
+
+  /** Lobby sem partida parada: lá a queda não tem prazo (parte 8). */
+  #lobbySemPartida(sala: Sala): boolean {
+    return sala.fase === "lobby" && !sala.partidaParada;
   }
 
   /** No lobby da partida parada, o anfitrião desiste e vai ao pódio com os pontos até ali (FR-018a). */

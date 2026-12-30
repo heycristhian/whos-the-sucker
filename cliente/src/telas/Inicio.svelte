@@ -81,7 +81,7 @@
       ...(anfitriaoJoga ? { apelido, boneco } : {}),
     });
     if (resposta.ok) {
-      guardarSessao({ codigo: resposta.codigo, token: resposta.token }, anfitriaoJoga ? apelido.trim() : null);
+      guardarSessao({ codigo: resposta.codigo, token: resposta.token }, anfitriaoJoga ? apelido.trim() : null, anfitriaoJoga ? boneco : null);
       if (anfitriaoJoga) await mandarFoto();
     } else erro = resposta.erro;
     // Deu certo: o servidor manda a foto do lobby e o App troca de tela sozinho.
@@ -91,7 +91,7 @@
     evento.preventDefault();
     const resposta = await pedir("entrarSala", { codigo, apelido, boneco });
     if (resposta.ok) {
-      guardarSessao({ codigo: resposta.codigo, token: resposta.token }, apelido.trim());
+      guardarSessao({ codigo: resposta.codigo, token: resposta.token }, apelido.trim(), boneco);
       await mandarFoto();
     } else {
       erro = resposta.erro;
@@ -108,9 +108,23 @@
 
   /* ---------- Voltar para a sala (parte 2) ---------- */
 
-  // Sessão de quem saiu: vale para a sala do link ou, sem link, para a última sala.
+  // Sessão de quem saiu ou perdeu o lugar: vale para a sala do link ou, sem link, para a última sala.
   let saida = $state(lerSessao());
-  const podeVoltar = $derived(!!saida?.saiu && (!codigoDoLink || saida.codigo === codigoDoLink));
+  let salaConferida = $state(false); // parte 8: o botão só aparece se a sala ainda existe
+  const podeVoltar = $derived(salaConferida && !!saida?.saiu && (!codigoDoLink || saida.codigo === codigoDoLink));
+
+  $effect(() => {
+    const codigoSaida = saida?.saiu ? saida.codigo : null;
+    if (!codigoSaida) return;
+    void enviar("consultarSala", { codigo: codigoSaida }).then((resposta) => {
+      if (resposta.ok) salaConferida = true;
+      else if (resposta.erro === ERROS.salaInexistente) {
+        // A sala acabou: esquece a lembrança e não oferece a volta (FR-008).
+        esquecerSessao();
+        saida = null;
+      }
+    });
+  });
 
   async function voltarParaSala() {
     if (!saida) return;
@@ -119,20 +133,36 @@
     const resposta = await enviar("voltar", { codigo: saida.codigo, token: saida.token });
     enviando = false;
     if (resposta.ok) {
-      guardarSessao(saida, saida.apelido); // desliga a marca: a foto da sala chega em seguida
+      guardarSessao(saida, saida.apelido, saida.boneco); // desliga a marca: a foto da sala chega em seguida
       jogo.aviso = "";
       return;
     }
     // Sem lugar para voltar (lobby sem partida, sala apagada, lugar assumido): entra de novo.
-    const sala = saida.codigo;
+    const { codigo: sala, apelido: nome, boneco: personagem } = saida;
     esquecerSessao();
     saida = null;
-    if (resposta.erro === ERROS.semSala) {
-      codigo = sala;
-      modo = "entrar";
-    } else {
+    if (resposta.erro !== ERROS.semSala) {
       erro = resposta.erro;
+      return;
     }
+    codigo = sala;
+    if (nome) apelido = nome;
+    if (personagem) boneco = personagem;
+    if (!nome || !personagem) {
+      modo = "entrar"; // anfitrião que só assistia: escolhe apelido e personagem para jogar
+      return;
+    }
+    // Parte 8: entra de novo, com o mesmo apelido e personagem, sem digitar nada (FR-009).
+    const entrada = await pedir("entrarSala", { codigo: sala, apelido: nome, boneco: personagem });
+    if (entrada.ok) {
+      guardarSessao({ codigo: entrada.codigo, token: entrada.token }, nome, personagem);
+      jogo.aviso = "";
+      await mandarFoto();
+      return;
+    }
+    // Recusada (apelido pego, sala cheia...): o aviso e o formulário já preenchidos (FR-010).
+    modo = "entrar";
+    erro = entrada.erro;
   }
 
   /* ---------- Já estava jogando? (parte 2, US5) ---------- */
@@ -187,7 +217,7 @@
 
   {#if podeVoltar && saida}
     <button class="botao verde" type="button" disabled={enviando} onclick={voltarParaSala}>
-      VOLTAR PARA A SALA{saida.apelido ? ` COMO ${saida.apelido.toUpperCase()}` : ` ${saida.codigo}`}
+      VOLTAR PARA A SALA {saida.codigo}{saida.apelido ? ` COMO ${saida.apelido.toUpperCase()}` : ""}
     </button>
   {/if}
 

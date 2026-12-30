@@ -455,14 +455,51 @@ describe("US2: sair e remover (T021)", () => {
     expect(entrarNova(mesa, "j3").resposta).toEqual({ ok: false, erro: ERROS.apelidoRepetido });
   });
 
-  it("no lobby, caído há 15 s sai da lista e não conta para começar (FR-006)", () => {
+  // Parte 8: no lobby sem partida, a queda não tem prazo (specs/008, contracts/regras.md).
+  it("no lobby, caído não sai da lista com o tempo e não conta para começar (parte 8)", () => {
     const mesa = montarMesa(4);
     mesa.jogadores[3]!.derrubar();
-    expect((mesa.jogadores[0]!.ultimaFoto() as FotoLobby).podeComecar).toBe(true); // ainda na tolerância
-    mesa.relogio.avancar(TOLERANCIA_QUEDA_MS);
-    expect(sala(mesa).jogadores.map((j) => j.id)).toEqual([1, 2, 3]);
-    expect((mesa.jogadores[0]!.ultimaFoto() as FotoLobby).podeComecar).toBe(false);
+    expect((mesa.jogadores[0]!.ultimaFoto() as FotoLobby).podeComecar).toBe(false); // só 3 conectados
+    mesa.relogio.avancar(10 * 60_000);
+    expect(sala(mesa).jogadores.map((j) => j.id)).toEqual([1, 2, 3, 4]);
+    expect(situacao(mesa, 4)).toBe("caiu");
+    expect(situacaoVista(mesa, 0, 4)).toBe("caiu");
     expect(mesa.salas.comecar(mesa.anfitriao, {})).toEqual({ ok: false, erro: ERROS.poucosJogadores });
+    expect(religar(mesa, 3)).toEqual({ ok: true }); // volta sozinho, no mesmo lugar
+    expect(situacao(mesa, 4)).toBe("conectado");
+    expect((mesa.jogadores[0]!.ultimaFoto() as FotoLobby).podeComecar).toBe(true);
+  });
+
+  it("no lobby, 5 na lista com 1 caído: começa com os 4 conectados (parte 8)", () => {
+    const mesa = montarMesa(5);
+    mesa.jogadores[4]!.derrubar();
+    expect((mesa.jogadores[0]!.ultimaFoto() as FotoLobby).podeComecar).toBe(true);
+    expect(mesa.salas.comecar(mesa.anfitriao, {})).toEqual({ ok: true });
+  });
+
+  it("começar com alguém caído: 15 s depois ele fica pendente e a sala pausa (parte 8)", () => {
+    const mesa = montarMesa(5);
+    mesa.jogadores[4]!.derrubar();
+    mesa.relogio.avancar(60_000);
+    mesa.salas.comecar(mesa.anfitriao, {});
+    mesa.relogio.avancar(TOLERANCIA_QUEDA_MS - 1);
+    expect(sala(mesa).pausa).toBeNull();
+    mesa.relogio.avancar(1);
+    expect(situacao(mesa, 5)).toBe("pendente");
+    expect((mesa.jogadores[0]!.ultimaFoto() as FotoChute).pausa).toEqual({ quem: [5], esperando: false });
+    expect(religar(mesa, 4)).toEqual({ ok: true });
+    expect(sala(mesa).pausa).toBeNull();
+  });
+
+  it("começar com alguém caído que volta a tempo: nada pausa (parte 8)", () => {
+    const mesa = montarMesa(5);
+    mesa.jogadores[4]!.derrubar();
+    mesa.salas.comecar(mesa.anfitriao, {});
+    mesa.relogio.avancar(5_000);
+    religar(mesa, 4);
+    mesa.relogio.avancar(TOLERANCIA_QUEDA_MS);
+    expect(situacao(mesa, 5)).toBe("conectado");
+    expect(sala(mesa).pausa).toBeNull();
   });
 
   it("o espectador também sai", () => {
@@ -510,6 +547,28 @@ describe("US2: o anfitrião sempre presente (T022)", () => {
     const sozinho = montarMesa(1);
     sair(sozinho, 0);
     expect(sozinho.salas.buscar(sozinho.codigo)).toBeUndefined();
+  });
+
+  it("anfitrião jogador caído no lobby continua anfitrião, por qualquer tempo (parte 8)", () => {
+    const mesa = montarMesa(5, {}, bancoFalso(), PRIMEIRO);
+    mesa.anfitriao.derrubar();
+    mesa.relogio.avancar(10 * 60_000);
+    expect(mesa.jogadores[1]!.ultimaFoto().anfitriaoId).toBe(1);
+    expect(mesa.salas.comecar(mesa.jogadores[1]!, {})).toEqual({ ok: false, erro: ERROS.soAnfitriao });
+    religar(mesa, 0);
+    expect(mesa.jogadores[0]!.ultimaFoto().voce).toMatchObject({ anfitriao: true, id: 1 });
+    expect(mesa.salas.comecar(mesa.anfitriao, {})).toEqual({ ok: true });
+  });
+
+  it("anfitrião só assistindo, caído no lobby, continua anfitrião (parte 8)", () => {
+    const mesa = montarMesa(4, { anfitriaoJoga: false }, bancoFalso(), PRIMEIRO);
+    mesa.anfitriao.derrubar();
+    mesa.relogio.avancar(10 * 60_000);
+    expect(mesa.jogadores[0]!.ultimaFoto().anfitriaoId).toBeNull();
+    const tv = novoCanalAtendido(mesa.salas);
+    expect(mesa.salas.retomar(tv, mesa.sessaoAnfitriao)).toEqual({ ok: true });
+    expect(tv.ultimaFoto().voce).toMatchObject({ anfitriao: true, espectador: true });
+    expect(mesa.salas.comecar(tv, {})).toEqual({ ok: true });
   });
 
   it("anfitrião espectador que some passa o comando e, ao voltar, assiste sem comando", () => {

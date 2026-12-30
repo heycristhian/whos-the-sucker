@@ -21,11 +21,13 @@ Memória das decisões antes de começar o Spec Kit.
 - Perda de sinal não é o mesmo que sair: o jogo segue e o anfitrião só é perguntado se a pessoa não voltar em cerca de 15 segundos. Depois disso, o jogo pausa como na saída de propósito. Vale também no duelo.
 - O aparelho é lembrado pelo navegador: várias abas do mesmo navegador são o mesmo jogador. Para testar sozinho no computador, use um perfil ou navegador diferente por jogador.
 - "Todos chutaram" e "todos votaram" contam só quem está conectado: ninguém ausente segura a fase.
-- No lobby, quem sai some da lista na hora, e quem perde o sinal some depois de cerca de 15 segundos.
+- No lobby, quem sai some da lista na hora. Quem perde o sinal, minimiza o navegador ou troca de app continua na lista, com o boneco apagado, pelo tempo que for, e volta direto ao lobby, sem digitar nada (mesmo se o navegador recarregar a página). O anfitrião pode remover quem está apagado.
+- Para começar, contam só os jogadores conectados: quem está apagado não conta para o mínimo de 4. Se a partida começar com alguém apagado, vale a regra da perda de sinal: depois de cerca de 15 segundos sem voltar, o jogo pausa e o anfitrião decide.
 - Quem chega pela primeira vez com a partida em andamento fica como espectador até ela acabar (ou até a partida parar no lobby), e conta no limite de 16.
 - Qualquer jogador pode sair da sala, com confirmação.
 - O anfitrião pode remover alguém. A pessoa removida pode voltar pelo mesmo link.
-- Se o anfitrião sair (ou ficar fora por cerca de 15 segundos), o comando passa para um jogador conectado aleatório. Se ele só assistia e voltar, assiste sem os controles.
+- Quem perdeu o lugar (saiu, foi removido ou o lugar deixou de valer) vê na tela inicial "Voltar para a sala (código) como (apelido)", enquanto a sala existir. Um toque devolve o lugar ou, no lobby, entra de novo com o mesmo apelido e personagem. Se o apelido já foi pego ou a sala está cheia, aparece o aviso e o formulário de entrar, já preenchido.
+- Se o anfitrião sair (ou, com a partida em andamento, ficar fora por cerca de 15 segundos), o comando passa para um jogador conectado aleatório. Se ele só assistia e voltar, assiste sem os controles. No lobby, o anfitrião que perde o sinal ou minimiza continua anfitrião até voltar.
 - Se sobrarem menos de 4 jogadores na mesa, a rodada atual termina e todos voltam ao lobby, esperando mais gente. Quando completar de novo, a partida continua de onde parou, com os pontos e as rodadas já jogadas.
   - Se a rodada ainda não tinha chegado à revelação, ela é descartada: ninguém ganha ponto, ela não conta e a pergunta não volta. Da revelação em diante, vale.
   - Na última rodada, a partida termina com o pódio.
@@ -145,6 +147,7 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 - **Sem música:** lobby, votação, revelação, cena do trouxa, placar, pódio e pausa não têm música, só os efeitos. Enquanto toca um efeito, a música do chute ou do duelo abaixa.
 - Não há controle de volume no jogo: o volume é o do aparelho.
 - Começa ligado em todos os aparelhos, do anfitrião e dos jogadores, e toca a partir do primeiro toque na tela (regra dos navegadores).
+- Depois de minimizar o navegador ou trocar de app, o primeiro toque na tela religa o som, sem mexer no botão. Enquanto o som estiver ligado mas esperando esse toque, aparece o aviso "Toque na tela para ligar o som". O que passou enquanto a pessoa estava fora não toca atrasado.
 - Cada um pode desligar e religar o som no próprio aparelho, por um botão sempre visível. A escolha fica guardada no aparelho.
 - Deve tocar com o iPhone no modo silencioso.
 - O som usa só o que o celular já sabe: nunca adianta a resposta, o trouxa nem a hora da explosão.
