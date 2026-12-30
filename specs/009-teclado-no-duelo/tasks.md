@@ -32,7 +32,7 @@ Sem tarefas.
 ## Phase 4: Polish & Cross-Cutting Concerns
 
 - [X] T004 Rodar `npm test`, `npm run check` e `npm run build`
-- [ ] T005 Playtest do dono no celular (SC-003) (feito pelo usuário)
+- [X] T005 Playtest do dono no celular (SC-003) (feito pelo usuário)
 
 ## Dependencies & Execution Order
 
