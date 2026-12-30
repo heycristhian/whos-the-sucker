@@ -72,8 +72,8 @@ Sem tarefas: cada história mexe em partes diferentes e pode ser feita sozinha.
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T012 Atualizar `REGRAS.md` (FR-017; plan.md, "REGRAS.md a atualizar")
-- [ ] T013 Rodar `npm test`, `npm run check` e `npm run build`; repetir os roteiros 1 a 3 inteiros
+- [X] T012 Atualizar `REGRAS.md` (FR-017; plan.md, "REGRAS.md a atualizar")
+- [X] T013 Rodar `npm test`, `npm run check` e `npm run build`; repetir os roteiros 1 a 3 inteiros
 - [ ] T014 Playtest do dono no Safari do iPhone (roteiro 4 do quickstart.md, SC-006) (feito pelo usuário)
 
 ---
