@@ -1,8 +1,7 @@
 // Volumes do som (parte 6, data-model.md: Mistura). Puro, para o teste conferir as contas.
 //
-//   efeito ──► EFEITOS ─┐
-//   chute/duelo ► MUSICA ┼─► MESTRE ─► limitador (curva) ─► saída
-//   fundo ──► FUNDO ────┘
+//   efeito ──► EFEITOS ─┬─► MESTRE ─► limitador (curva) ─► saída
+//   chute/duelo ► MUSICA ┘
 //
 // Antes da parte 6 era: efeitos direto no mestre (0,5) e música 0,6 × 0,5 = 0,30.
 
@@ -15,14 +14,8 @@ export const EFEITOS = 1;
 /** Músicas do chute e do duelo: MESTRE × MUSICA = 0,30, igual a antes (FR-010). */
 export const MUSICA = 0.3;
 
-/** Música de fundo: no máximo metade da música do chute calma (FR-003, SC-004, research.md §7). */
-export const FUNDO = 0.1; // medido: ~0,4 da média do chute calmo (research.md §7)
-
-/** Enquanto um efeito toca, as músicas (tensão e fundo) ficam neste fator (FR-005). */
+/** Enquanto um efeito toca, a música fica neste fator (parte 6, FR-005). */
 export const ABAIXAR = 0.5;
-
-/** Constante de tempo da subida e da descida do fundo: ~1 s até o fim (FR-004, research.md §4). */
-export const TROCA_S = 0.25;
 
 /**
  * Limitador no fim da cadeia (FR-009, research.md §2): até `JOELHO` o som passa idêntico; acima,

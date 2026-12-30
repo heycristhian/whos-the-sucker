@@ -1,6 +1,6 @@
 // Parte 6: as contas da mistura (data-model.md: Mistura).
 import { describe, expect, it } from "vitest";
-import { ABAIXAR, ALCANCE, curvaLimitador, EFEITOS, FUNDO, JOELHO, MESTRE, MUSICA, pontosDoLimitador, TETO, TROCA_S } from "../cliente/src/mistura.ts";
+import { ABAIXAR, ALCANCE, curvaLimitador, EFEITOS, JOELHO, MESTRE, MUSICA, pontosDoLimitador, TETO } from "../cliente/src/mistura.ts";
 
 // Como era antes da parte 6: efeitos direto no mestre e a música num barramento dentro dele.
 const MESTRE_ANTES = 0.5;
@@ -15,15 +15,9 @@ describe("mistura (T004)", () => {
     expect(MESTRE * MUSICA).toBeCloseTo(MESTRE_ANTES * MUSICA_ANTES);
   });
 
-  it("fundo no máximo na metade da música (FR-003)", () => {
-    expect(FUNDO).toBeGreaterThan(0);
-    expect(FUNDO).toBeLessThanOrEqual(MUSICA / 2);
-  });
-
-  it("abaixar durante efeito e troca de ~1 s", () => {
+  it("abaixar a música durante um efeito", () => {
     expect(ABAIXAR).toBeGreaterThan(0);
     expect(ABAIXAR).toBeLessThan(1);
-    expect(TROCA_S * 4).toBeLessThanOrEqual(1); // 4 constantes de tempo: ~98% do caminho
   });
 
   it("limitador: igual até o joelho, nunca passa do teto (abaixo de 1), sempre crescente (FR-009)", () => {

@@ -3,11 +3,22 @@
 // (trilha.ts) e os componentes das cenas, que pedem os efeitos (contracts/som.md).
 //
 // O nome termina em .svelte.ts porque `som.ligado` é reativo: o botão de som se redesenha sozinho.
-import { CICLO_FUNDO, notasDoFundo, PASSO_FUNDO_S } from "./fundo.ts";
-import { ABAIXAR, ALCANCE, EFEITOS, FUNDO, MESTRE, MUSICA, pontosDoLimitador, TROCA_S } from "./mistura.ts";
+import { ABAIXAR, ALCANCE, EFEITOS, MESTRE, MUSICA, pontosDoLimitador } from "./mistura.ts";
 import { tensaoDoChute, type Trilha } from "./trilha.ts";
 
-export type Efeito = "abertura" | "acerto" | "bum" | "trouxa";
+// Os quatro das cenas (parte 4) e os sete dos momentos e das ações (parte 7, research.md §4).
+export type Efeito =
+  | "abertura"
+  | "acerto"
+  | "bum"
+  | "trouxa"
+  | "plim"
+  | "campainha"
+  | "tada"
+  | "placar"
+  | "fanfarra"
+  | "clique"
+  | "pop";
 
 /* ---------- Preferência: ligado ou desligado, guardada no aparelho (research.md §8) ---------- */
 
@@ -41,7 +52,6 @@ let audio: AudioContext | null = null;
 let mestre: GainNode | null = null;
 let barramentoEfeitos: GainNode | null = null;
 let barramentoMusica: GainNode | null = null;
-let barramentoFundo: GainNode | null = null;
 let silencio: HTMLAudioElement | null = null;
 
 let trilha: Trilha = { musica: "nenhuma" };
@@ -49,13 +59,6 @@ let passo = 0; // batida da música atual
 let proxima = 0; // instante (relógio do áudio) da próxima batida
 const efeitosTocando = new Set<() => void>(); // cada um é a função que corta o efeito
 let abaixadaAte = 0; // até quando a música fica mais baixa por causa de um efeito (research.md §9)
-
-// Música de fundo (parte 6, research.md §4): agendador próprio, para descer aos poucos enquanto a
-// música de tensão já começou.
-const DESCIDA_FUNDO_S = 1; // quanto o fundo continua tocando, descendo, depois de sair da trilha
-let passoFundo = 0;
-let proximaFundo = 0;
-let fundoAte = 0; // até quando (relógio do áudio) o fundo continua agendando depois de sair
 
 function podeTocar(): boolean {
   return som.ligado && audio !== null && audio.state === "running";
@@ -87,9 +90,6 @@ function destravar(): void {
     barramentoMusica = audio.createGain();
     barramentoMusica.gain.value = MUSICA;
     barramentoMusica.connect(mestre);
-    barramentoFundo = audio.createGain();
-    barramentoFundo.gain.value = 0; // entra aos poucos (agendarFundo)
-    barramentoFundo.connect(mestre);
     setInterval(agendarMusica, 50);
   }
   tocarSilencio();
@@ -98,10 +98,9 @@ function destravar(): void {
   }
 }
 
-/** Depois de o áudio voltar a rodar, as músicas recomeçam de "agora", sem recuperar o que passou. */
+/** Depois de o áudio voltar a rodar, a música recomeça de "agora", sem recuperar o que passou. */
 function recomecarDeAgora(): void {
   proxima = 0;
-  proximaFundo = 0;
 }
 
 for (const evento of ["pointerup", "touchend", "click", "keydown"]) {
@@ -238,28 +237,14 @@ export function tocarTrilha(nova: Trilha): void {
   if (nova.musica !== trilha.musica) {
     passo = 0;
     proxima = 0;
-    const agora = audio?.currentTime ?? 0;
-    // Saindo do fundo: ele continua mais um pouco, descendo (research.md §4).
-    if (trilha.musica === "fundo") fundoAte = agora + DESCIDA_FUNDO_S;
-    // Entrando no fundo com ele já parado: começa do início da música.
-    if (nova.musica === "fundo" && agora >= fundoAte) {
-      passoFundo = 0;
-      proximaFundo = 0;
-    }
   }
   trilha = nova;
 }
 
 /** Chamado a cada 50 ms: agenda as batidas que caem na janela à frente (research.md §4). */
 function agendarMusica(): void {
-  if (!podeTocar()) return;
+  if (!podeTocar() || trilha.musica === "nenhuma") return;
   const agora = audio!.currentTime;
-  agendarFundo(agora);
-  if (trilha.musica === "chute" || trilha.musica === "duelo") agendarTensao(agora);
-}
-
-/** A música de tensão (chute ou duelo). */
-function agendarTensao(agora: number): void {
   if (proxima < agora) proxima = agora + 0.02; // começou agora ou ficou para trás: nada de recuperar
   while (proxima < agora + JANELA_S) {
     const intervalo = trilha.musica === "chute" ? batidaDoChute(proxima, agora) : batidaDoDuelo(proxima);
@@ -269,24 +254,6 @@ function agendarTensao(agora: number): void {
   }
   // Um efeito tocando deixa a música mais baixa (research.md §9).
   barramentoMusica!.gain.setTargetAtTime(agora < abaixadaAte ? MUSICA * ABAIXAR : MUSICA, agora, 0.05);
-}
-
-/**
- * A música de fundo (parte 6, research.md §4 e §5): o volume sobe aos poucos quando a trilha é o
- * fundo e desce aos poucos quando deixa de ser; enquanto desce, as notas continuam por
- * DESCIDA_FUNDO_S, para a descida ser ouvida. Um efeito tocando deixa o fundo mais baixo.
- */
-function agendarFundo(agora: number): void {
-  const tocando = trilha.musica === "fundo";
-  const alvo = tocando ? (agora < abaixadaAte ? FUNDO * ABAIXAR : FUNDO) : 0;
-  barramentoFundo!.gain.setTargetAtTime(alvo, agora, TROCA_S);
-  if (!tocando && agora >= fundoAte) return;
-  if (proximaFundo < agora) proximaFundo = agora + 0.02;
-  while (proximaFundo < agora + JANELA_S) {
-    for (const n of notasDoFundo(passoFundo)) nota(n.freq, proximaFundo, n.duracao, n.volume, n.tipo, barramentoFundo!);
-    passoFundo = (passoFundo + 1) % CICLO_FUNDO;
-    proximaFundo += PASSO_FUNDO_S;
-  }
 }
 
 const ACORDE_MENOR = [1, 1.5, 1.189, 1.5]; // tônica, quinta, terça menor, quinta: clima de suspense
@@ -332,7 +299,19 @@ function batidaDoDuelo(quando: number): number {
 /* ---------- Efeitos ---------- */
 
 /** Duração de cada efeito, em segundos (para abaixar a música e limpar). */
-const DURACAO_EFEITO: Record<Efeito, number> = { abertura: 3.8, acerto: 0.7, bum: 1.6, trouxa: 4.4 };
+const DURACAO_EFEITO: Record<Efeito, number> = {
+  abertura: 3.8,
+  acerto: 0.7,
+  bum: 1.6,
+  trouxa: 4.4,
+  plim: 0.5,
+  campainha: 1.4,
+  tada: 1.3,
+  placar: 0.9,
+  fanfarra: 3.2,
+  clique: 0.06,
+  pop: 0.15,
+};
 
 /**
  * Toca um efeito e devolve a função que o corta (pular a cena, FR-014 e FR-020). Com o som
@@ -395,5 +374,50 @@ const MONTAR_EFEITO: Record<Efeito, (t: number, destino: AudioNode) => void> = {
     for (let i = 0; i < 16; i++) ruido(t + i * 0.11, 0.08, 0.08 + i * 0.01, 900, 300, destino);
     [392, 370, 349].forEach((freq, i) => deslize(freq, freq * 0.97, t + 2.1 + i * 0.45, 0.4, 0.16, "sawtooth", destino));
     deslize(330, 262, t + 3.45, 0.9, 0.18, "sawtooth", destino);
+  },
+
+  // Parte 7 (research.md §4). Cada efeito tem uma frequência que nenhum outro som usa (a "marca"),
+  // para o roteiro de navegador saber qual tocou.
+
+  // Plim: a pergunta apareceu. Duas notas brilhantes, dó 7 e sol 7 (marca: seno 2093 Hz).
+  plim(t, destino) {
+    nota(2093, t, 0.35, 0.18, "sine", destino);
+    nota(3136, t + 0.08, 0.4, 0.12, "sine", destino);
+  },
+  // Campainha: o chute acabou. "Trim-trim" de sino: ré 6 com harmônicos (marca: seno 1175 Hz).
+  campainha(t, destino) {
+    for (const quando of [0, 0.28]) {
+      nota(1175, t + quando, 1.1, 0.2, "sine", destino);
+      nota(2350, t + quando, 0.7, 0.08, "sine", destino);
+      nota(3525, t + quando, 0.4, 0.04, "sine", destino);
+    }
+  },
+  // Ta-dã: a resposta certa apareceu. "Ta" curto e "dããã" longo em ré maior (marca: quadrada 740 Hz).
+  tada(t, destino) {
+    nota(587, t, 0.12, 0.1, "square", destino);
+    for (const freq of [587, 740, 880]) nota(freq, t + 0.16, 1.1, 0.09, "square", destino);
+    nota(294, t + 0.16, 1.1, 0.25, "triangle", destino);
+  },
+  // Placar: arpejo subindo, de mi 5 a sol 6 (marca: seno 988 Hz).
+  placar(t, destino) {
+    [659, 784, 988, 1319, 1568].forEach((freq, i) => nota(freq, t + i * 0.08, 0.45, 0.16, "sine", destino));
+  },
+  // Fanfarra: o pódio apareceu. "Ta-ta-ta-tããã" e acorde final em mi bemol (marca: dente de serra 622 Hz).
+  fanfarra(t, destino) {
+    for (const [quando, freq, dur] of [[0, 466, 0.14], [0.18, 466, 0.14], [0.36, 466, 0.14], [0.54, 622, 0.9]] as const) {
+      nota(freq, t + quando, dur, 0.12, "sawtooth", destino);
+      nota(freq / 2, t + quando, dur, 0.2, "triangle", destino);
+    }
+    for (const freq of [622, 784, 932]) nota(freq, t + 1.6, 1.5, 0.09, "sawtooth", destino);
+    nota(311, t + 1.6, 1.5, 0.25, "triangle", destino);
+  },
+  // Clique: chute ou voto aceito, só neste aparelho. Estalo agudo curtíssimo (marca: quadrada 2500 Hz).
+  clique(t, destino) {
+    nota(2500, t, 0.04, 0.06, "square", destino);
+  },
+  // Pop: alguém entrou no lobby. Dois "blips" subindo (marca: seno 1865 Hz).
+  pop(t, destino) {
+    nota(932, t, 0.07, 0.15, "sine", destino);
+    nota(1865, t + 0.05, 0.09, 0.12, "sine", destino);
   },
 };

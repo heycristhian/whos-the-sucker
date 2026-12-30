@@ -1,5 +1,5 @@
-// Testes da trilha do som (parte 4, tasks.md T003; parte 6, T008): qual música toca em cada situação
-// e a curva de tensão do chute. Referência: specs/006-som-mais-cheio/contracts/som.md.
+// Testes da trilha do som (parte 4; parte 7 tirou o fundo da parte 6): qual música toca em cada
+// situação e a curva de tensão do chute. Referência: specs/007-efeitos-de-transicao/contracts/som.md.
 import { describe, expect, it } from "vitest";
 import type { Foto } from "../compartilhado/mensagens.ts";
 import { tensaoDoChute, trilhaDaFoto } from "../cliente/src/trilha.ts";
@@ -9,9 +9,9 @@ const foto = (campos: Record<string, unknown>) => ({ pausa: null, ...campos }) a
 const PAUSA = { esperando: false };
 
 describe("trilhaDaFoto", () => {
-  it("fora do chute e do duelo toca o fundo, sem nenhum dado (parte 6, FR-001)", () => {
+  it("fora do chute e do duelo nenhuma música toca (parte 7, FR-001)", () => {
     for (const fase of ["lobby", "votacao", "revelacao", "trouxa", "placar", "fim"]) {
-      expect(trilhaDaFoto(foto({ fase }), true, 0)).toEqual({ musica: "fundo" });
+      expect(trilhaDaFoto(foto({ fase }), true, 0)).toEqual({ musica: "nenhuma" });
     }
   });
 
@@ -20,7 +20,7 @@ describe("trilhaDaFoto", () => {
     expect(trilhaDaFoto(null, false, 0)).toEqual({ musica: "nenhuma" });
   });
 
-  it("sem conexão nada toca, nem o fundo", () => {
+  it("sem conexão nada toca", () => {
     for (const fase of ["lobby", "votacao", "placar", "fim"]) {
       expect(trilhaDaFoto(foto({ fase }), false, 0).musica).toBe("nenhuma");
     }
@@ -37,10 +37,10 @@ describe("trilhaDaFoto", () => {
     expect(trilhaDaFoto(foto({ fase: "chute", restanteMs: 0, encerramento: null }), true, 0).musica).toBe("nenhuma");
   });
 
-  it("sala pausada toca o fundo em qualquer fase, inclusive no chute e no duelo (FR-001)", () => {
-    expect(trilhaDaFoto(foto({ fase: "chute", restanteMs: 9_000, encerramento: null, pausa: PAUSA }), true, 0).musica).toBe("fundo");
-    expect(trilhaDaFoto(foto({ fase: "duelo", etapa: "pergunta", bombaParada: false, pausa: PAUSA }), true, 0).musica).toBe("fundo");
-    expect(trilhaDaFoto(foto({ fase: "votacao", pausa: PAUSA }), true, 0).musica).toBe("fundo");
+  it("sala pausada não toca nada, inclusive no chute e no duelo", () => {
+    expect(trilhaDaFoto(foto({ fase: "chute", restanteMs: 9_000, encerramento: null, pausa: PAUSA }), true, 0).musica).toBe("nenhuma");
+    expect(trilhaDaFoto(foto({ fase: "duelo", etapa: "pergunta", bombaParada: false, pausa: PAUSA }), true, 0).musica).toBe("nenhuma");
+    expect(trilhaDaFoto(foto({ fase: "votacao", pausa: PAUSA }), true, 0).musica).toBe("nenhuma");
   });
 
   it("aparelho sem conexão não toca nada, nem com a sala pausada", () => {
@@ -55,10 +55,6 @@ describe("trilhaDaFoto", () => {
     }
     expect(trilhaDaFoto(foto({ fase: "duelo", etapa: "pergunta", bombaParada: true }), true, 0).musica).toBe("nenhuma");
     expect(trilhaDaFoto(foto({ fase: "duelo", etapa: "pergunta", bombaParada: false }), true, 0).musica).toBe("duelo");
-  });
-
-  it("a trilha do fundo não leva dado nenhum (FR-013)", () => {
-    expect(Object.keys(trilhaDaFoto(foto({ fase: "revelacao" }), true, 999))).toEqual(["musica"]);
   });
 
   it("a trilha do duelo não leva nenhum dado de tempo (FR-019)", () => {

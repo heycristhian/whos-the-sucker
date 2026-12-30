@@ -12,12 +12,23 @@
   import Espectador from "./telas/Espectador.svelte";
   import Fase from "./telas/Fase.svelte";
   import Inicio from "./telas/Inicio.svelte";
-  import { tocarTrilha } from "./som.svelte.ts";
+  import type { Foto } from "../../compartilhado/mensagens.ts";
+  import { momentosDaFoto } from "./momentos.ts";
+  import { tocarEfeito, tocarTrilha } from "./som.svelte.ts";
   import { trilhaDaFoto } from "./trilha.ts";
 
   // A música acompanha a foto (parte 4, contracts/som.md): roda a cada foto nova e a cada mudança
   // de conexão. O instante de agora é quando a foto chegou, para o tempo do chute bater com a tela.
   $effect(() => tocarTrilha(trilhaDaFoto(jogo.foto, jogo.conectado, performance.now())));
+
+  // Efeitos dos momentos (parte 7, research.md §2): compara cada foto nova com a anterior. Sem
+  // conexão ou sem foto, a anterior é esquecida, para nada tocar atrasado na volta (FR-010).
+  let fotoAnterior: Foto | null = null; // comum, não reativa: só lembra a última foto vista
+  $effect(() => {
+    const nova = jogo.conectado ? jogo.foto : null;
+    for (const efeito of momentosDaFoto(fotoAnterior, nova)) tocarEfeito(efeito);
+    fotoAnterior = nova;
+  });
 
   function voltarAoInicio() {
     jogo.salaEncerrada = false;

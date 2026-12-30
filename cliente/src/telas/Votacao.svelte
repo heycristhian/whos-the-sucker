@@ -8,6 +8,7 @@
   import Avatar from "../componentes/Avatar.svelte";
   import { enviar } from "../conexao.svelte.ts";
   import { jogadorDe, numero } from "../formato.ts";
+  import { tocarEfeito } from "../som.svelte.ts";
 
   let { foto }: { foto: FotoVotacao } = $props();
 
@@ -26,6 +27,7 @@
     const resposta = await enviar("votar", { id: escolhido });
     enviando = false;
     erro = resposta.ok ? "" : resposta.erro;
+    if (resposta.ok) tocarEfeito("clique"); // só neste aparelho (parte 7, FR-008)
   }
 
   async function encerrar() {
