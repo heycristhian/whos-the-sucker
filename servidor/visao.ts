@@ -18,7 +18,7 @@ import type {
 } from "../compartilhado/mensagens.ts";
 import { CHUTES_VISIVEIS_DUELO, MAX_JOGADORES, MIN_JOGADORES } from "../compartilhado/mensagens.ts";
 import { classificar, criterioAplicado, premios } from "../compartilhado/regras.ts";
-import { naMesa } from "./presenca.ts";
+import { conectados } from "./presenca.ts";
 import type { Duelo, Rodada, Sala } from "./salas.ts";
 
 export function montarFoto(sala: Sala, token: string, agora: number): Foto {
@@ -60,7 +60,8 @@ export function montarFoto(sala: Sala, token: string, agora: number): Foto {
   if (sala.fase === "lobby") {
     // Começar exige de 4 a 16 jogadores na mesa; o anfitrião espectador não conta (FR-007).
     // Quem está fora (saiu da partida parada) some da lista do lobby (parte 2, FR-006).
-    const total = naMesa(sala.jogadores).length;
+    // Parte 8: só os conectados contam; o caído espera na lista, sem prazo.
+    const total = conectados(sala.jogadores).length;
     const parada = sala.partidaParada;
     return {
       ...base,

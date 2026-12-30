@@ -17,7 +17,7 @@ ganham testes no Vitest. Telas e som são validados no navegador.
 
 ## Phase 1: Setup
 
-- [ ] T001 Roteiro de navegador `navegador/minimizar.mjs` no scratchpad (congela uma aba para simular minimizar), com os cenários do quickstart.md: jogador e anfitrião no lobby, chute, remoção com botão de voltar, aviso do som
+- [X] T001 Roteiro de navegador `navegador/minimizar.mjs` no scratchpad (congela uma aba para simular minimizar), com os cenários do quickstart.md: jogador e anfitrião no lobby, chute, remoção com botão de voltar, aviso do som
 
 ---
 
@@ -33,10 +33,10 @@ Sem tarefas: cada história mexe em partes diferentes e pode ser feita sozinha.
 
 **Independent Test**: roteiro 1 do quickstart.md.
 
-- [ ] T002 [US1] Atualizar os testes do lobby em `testes/entradas.test.ts` (data-model.md: Jogador; contracts/regras.md): caído não sai da lista com o tempo; anfitrião jogador e anfitrião só assistindo caídos continuam anfitriões; começar e `podeComecar` contam só conectados; ao começar, o caído vira pendente depois de 15 s e a sala pausa; alarme antigo que dispara no lobby não tira ninguém; partida parada e pódio sem mudança
-- [ ] T003 [US1] Em `servidor/salas.ts`: `desligar` sem prazo no lobby sem partida parada; `#venceuQueda` sem efeito nesse lobby; `#garantirAnfitriao` com o anfitrião só assistindo presente nesse lobby; `comecar` conta `conectados` e arma a tolerância de cada caído (research.md §2)
-- [ ] T004 [US1] Em `servidor/visao.ts`, `podeComecar` conta `conectados`; em `cliente/src/telas/Lobby.svelte`, "Faltam N" conta os conectados
-- [ ] T005 [US1] Validar no navegador (roteiro 1 do quickstart.md)
+- [X] T002 [US1] Atualizar os testes do lobby em `testes/entradas.test.ts` (data-model.md: Jogador; contracts/regras.md): caído não sai da lista com o tempo; anfitrião jogador e anfitrião só assistindo caídos continuam anfitriões; começar e `podeComecar` contam só conectados; ao começar, o caído vira pendente depois de 15 s e a sala pausa; alarme antigo que dispara no lobby não tira ninguém; partida parada e pódio sem mudança
+- [X] T003 [US1] Em `servidor/salas.ts`: `desligar` sem prazo no lobby sem partida parada; `#venceuQueda` sem efeito nesse lobby; `#garantirAnfitriao` com o anfitrião só assistindo presente nesse lobby; `comecar` conta `conectados` e arma a tolerância de cada caído (research.md §2)
+- [X] T004 [US1] Em `servidor/visao.ts`, `podeComecar` conta `conectados`; em `cliente/src/telas/Lobby.svelte`, "Faltam N" conta os conectados
+- [X] T005 [US1] Validar no navegador (roteiro 1 do quickstart.md)
 
 **Checkpoint**: minimizar no lobby não tira ninguém e o anfitrião continua anfitrião.
 

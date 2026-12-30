@@ -63,6 +63,8 @@
 
   // Quem está na mesa (caído há pouco ainda conta) e quem só espera vaga.
   const naMesa = $derived(foto.jogadores.filter((j) => j.situacao !== "aguardando").length);
+  // Para começar contam só os conectados: quem está apagado espera na lista (parte 8).
+  const prontos = $derived(foto.jogadores.filter((j) => j.situacao === "conectado").length);
   const parada = $derived(foto.partidaParada);
   const tv = $derived(foto.voce.espectador && !foto.voce.aguardando);
 
@@ -124,8 +126,10 @@
         </li>
       {/each}
     </ul>
-    {#if naMesa < MIN_JOGADORES}
-      <p class="falta">Faltam {MIN_JOGADORES - naMesa} para {parada ? "continuar" : "começar"}.</p>
+    {#if prontos < MIN_JOGADORES}
+      <p class="falta">
+        Faltam {MIN_JOGADORES - prontos} para {parada ? "continuar" : "começar"}{naMesa > prontos ? " (quem está apagado não conta)" : ""}.
+      </p>
     {/if}
   </div>
   </div>
