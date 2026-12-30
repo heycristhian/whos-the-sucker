@@ -45,14 +45,19 @@
     erro = "";
   });
 
+  // Parte 9: o campo guarda o foco entre os chutes, para o teclado do celular não fechar.
+  let campo: HTMLInputElement | null = $state(null);
+
   async function chutar(evento: SubmitEvent) {
     evento.preventDefault();
+    campo?.focus(); // ainda dentro do toque: o Safari do iPhone só mantém o teclado assim
     if (enviando) return;
     enviando = true;
     const resposta = await enviar("chutarDuelo", { texto });
     enviando = false;
     erro = resposta.ok ? "" : resposta.erro;
     if (resposta.ok) texto = ""; // o teclado fica aberto para o próximo chute
+    campo?.focus(); // se a vez continua, o campo segue pronto (se a bomba passou, ele já sumiu)
   }
 
   /* ---------- Botão do anfitrião ---------- */
@@ -131,8 +136,9 @@
           A bomba está com você! Chuta, em {foto.pergunta.unidade}!
         </label>
         <!-- svelte-ignore a11y_autofocus: é a única ação possível de quem está com a bomba -->
-        <input id="chute-duelo" bind:value={texto} inputmode="numeric" autocomplete="off" placeholder="?" autofocus />
-        <button class="botao" type="submit" disabled={enviando || texto.trim() === ""}>CHUTAR!</button>
+        <input id="chute-duelo" bind:this={campo} bind:value={texto} inputmode="numeric" autocomplete="off" placeholder="?" autofocus />
+        <!-- O toque no botão não tira o foco do campo (parte 9): o teclado continua aberto. -->
+        <button class="botao" type="submit" disabled={enviando || texto.trim() === ""} onmousedown={(e) => e.preventDefault()}>CHUTAR!</button>
       </form>
     {:else if foto.etapa === "pergunta" && foto.comBomba !== null}
       <p class="aviso centro">Vez de {nomeDe(foto, foto.comBomba)}: só quem está com a bomba chuta.</p>

@@ -14,7 +14,7 @@ description: "Lista de tarefas da Parte 9: teclado aberto no duelo"
 
 ## Phase 1: Setup
 
-- [ ] T001 Roteiro `navegador/duelo-foco.mjs` no scratchpad: chega ao duelo e confere o foco depois de cada chute, o chute repetido e o chute da rodada normal (quickstart.md)
+- [X] T001 Roteiro `navegador/duelo-foco.mjs` no scratchpad: chega ao duelo e confere o foco depois de cada chute, o chute repetido e o chute da rodada normal (quickstart.md)
 
 ## Phase 2: Foundational
 
@@ -26,12 +26,12 @@ Sem tarefas.
 
 **Independent Test**: quickstart.md, passos 1 a 3.
 
-- [ ] T002 [US1] Em `cliente/src/telas/Duelo.svelte`: o botão "CHUTAR!" não toma o foco; o envio devolve o foco ao campo dentro do toque e de novo depois da resposta, se a vez continua (research.md §2)
-- [ ] T003 [US1] Validar no navegador (quickstart.md, passos 1 a 3)
+- [X] T002 [US1] Em `cliente/src/telas/Duelo.svelte`: o botão "CHUTAR!" não toma o foco; o envio devolve o foco ao campo dentro do toque e de novo depois da resposta, se a vez continua (research.md §2)
+- [X] T003 [US1] Validar no navegador (quickstart.md, passos 1 a 3)
 
 ## Phase 4: Polish & Cross-Cutting Concerns
 
-- [ ] T004 Rodar `npm test`, `npm run check` e `npm run build`
+- [X] T004 Rodar `npm test`, `npm run check` e `npm run build`
 - [ ] T005 Playtest do dono no celular (SC-003) (feito pelo usuário)
 
 ## Dependencies & Execution Order
