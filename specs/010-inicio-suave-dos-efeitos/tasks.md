@@ -14,7 +14,7 @@ description: "Lista de tarefas da Parte 10: início suave dos efeitos"
 
 ## Phase 1: Setup
 
-- [ ] T001 Medir o volume de hoje dos efeitos com `navegador/volume.mjs --juntos` (referência para SC-002) e criar `navegador/entrada.mjs` no scratchpad (quickstart.md)
+- [X] T001 Medir o volume de hoje dos efeitos com `navegador/volume.mjs --juntos` (referência para SC-002) e criar `navegador/entrada.mjs` no scratchpad (quickstart.md)
 
 ## Phase 2: Foundational
 
@@ -26,10 +26,10 @@ Sem tarefas.
 
 **Independent Test**: quickstart.md, passos 1 a 3.
 
-- [ ] T002 [US1] Em `testes/mistura.test.ts`, testes de `entradaDaNota` (alvo, limite de 40%, notas curtas) e das constantes
-- [ ] T003 [US1] Em `cliente/src/mistura.ts`, `ATAQUE_SECO`, `ATAQUE_SUAVE` e `entradaDaNota` (research.md §1 e §2)
-- [ ] T004 [US1] Em `cliente/src/som.svelte.ts`, `nota` e `deslize` com a entrada; os efeitos suaves passam `ATAQUE_SUAVE` (research.md §3)
-- [ ] T005 [US1] Validar no navegador (quickstart.md, passos 2 e 3)
+- [X] T002 [US1] Em `testes/mistura.test.ts`, testes de `entradaDaNota` (alvo, limite de 40%, notas curtas) e das constantes
+- [X] T003 [US1] Em `cliente/src/mistura.ts`, `ATAQUE_SECO`, `ATAQUE_SUAVE` e `entradaDaNota` (research.md §1 e §2)
+- [X] T004 [US1] Em `cliente/src/som.svelte.ts`, `nota` e `deslize` com a entrada; os efeitos suaves passam `ATAQUE_SUAVE` (research.md §3)
+- [X] T005 [US1] Validar no navegador (quickstart.md, passos 2 e 3)
 
 ## Phase 4: Polish & Cross-Cutting Concerns
 
