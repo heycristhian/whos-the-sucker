@@ -46,3 +46,15 @@ export function pontosDoLimitador(quantos = 2049): Float32Array<ArrayBuffer> {
   for (let i = 0; i < quantos; i++) pontos[i] = curvaLimitador(((i / (quantos - 1)) * 2 - 1) * ALCANCE);
   return pontos;
 }
+
+/* ---------- Entrada das notas (parte 10, research.md) ---------- */
+
+/** Entrada seca: a nota chega ao volume em 0,02 s (música, clique, impactos). */
+export const ATAQUE_SECO = 0.02;
+/** Entrada suave dos efeitos: 0,05 s tira o estalo do começo sem soar atrasado. */
+export const ATAQUE_SUAVE = 0.05;
+
+/** Tempo de entrada de uma nota: o alvo, mas nunca mais de 40% da nota (notas curtas não somem). */
+export function entradaDaNota(duracao: number, alvo: number): number {
+  return Math.min(alvo, duracao * 0.4);
+}

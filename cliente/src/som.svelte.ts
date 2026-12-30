@@ -3,7 +3,7 @@
 // (trilha.ts) e os componentes das cenas, que pedem os efeitos (contracts/som.md).
 //
 // O nome termina em .svelte.ts porque `som.ligado` é reativo: o botão de som se redesenha sozinho.
-import { ABAIXAR, ALCANCE, EFEITOS, MESTRE, MUSICA, pontosDoLimitador } from "./mistura.ts";
+import { ABAIXAR, ALCANCE, ATAQUE_SECO, ATAQUE_SUAVE, EFEITOS, entradaDaNota, MESTRE, MUSICA, pontosDoLimitador } from "./mistura.ts";
 import { tensaoDoChute, type Trilha } from "./trilha.ts";
 
 // Os quatro das cenas (parte 4) e os sete dos momentos e das ações (parte 7, research.md §4).
@@ -200,14 +200,22 @@ export function alternarSom(): void {
 /* ---------- Notas ---------- */
 
 /** Uma nota curta com ataque e queda, como no protótipo (prototipo/musica.js). */
-function nota(freq: number, inicio: number, duracao: number, volume: number, tipo: OscillatorType, destino: AudioNode): void {
+function nota(
+  freq: number,
+  inicio: number,
+  duracao: number,
+  volume: number,
+  tipo: OscillatorType,
+  destino: AudioNode,
+  ataque = ATAQUE_SECO, // parte 10: os efeitos suaves passam ATAQUE_SUAVE
+): void {
   const a = audio!;
   const osc = a.createOscillator();
   const ganho = a.createGain();
   osc.type = tipo;
   osc.frequency.value = freq;
   ganho.gain.setValueAtTime(0.0001, inicio);
-  ganho.gain.exponentialRampToValueAtTime(volume, inicio + 0.02);
+  ganho.gain.exponentialRampToValueAtTime(volume, inicio + entradaDaNota(duracao, ataque));
   ganho.gain.exponentialRampToValueAtTime(0.0001, inicio + duracao);
   osc.connect(ganho).connect(destino);
   osc.start(inicio);
@@ -215,7 +223,16 @@ function nota(freq: number, inicio: number, duracao: number, volume: number, tip
 }
 
 /** Uma nota que escorrega de uma frequência para outra (assobio da bomba, trombone triste). */
-function deslize(de: number, para: number, inicio: number, duracao: number, volume: number, tipo: OscillatorType, destino: AudioNode): void {
+function deslize(
+  de: number,
+  para: number,
+  inicio: number,
+  duracao: number,
+  volume: number,
+  tipo: OscillatorType,
+  destino: AudioNode,
+  ataque = 0.04, // a entrada de antes da parte 10; os efeitos suaves passam ATAQUE_SUAVE
+): void {
   const a = audio!;
   const osc = a.createOscillator();
   const ganho = a.createGain();
@@ -223,7 +240,7 @@ function deslize(de: number, para: number, inicio: number, duracao: number, volu
   osc.frequency.setValueAtTime(de, inicio);
   osc.frequency.exponentialRampToValueAtTime(para, inicio + duracao);
   ganho.gain.setValueAtTime(0.0001, inicio);
-  ganho.gain.exponentialRampToValueAtTime(volume, inicio + 0.04);
+  ganho.gain.exponentialRampToValueAtTime(volume, inicio + entradaDaNota(duracao, ataque));
   ganho.gain.setValueAtTime(volume, inicio + duracao * 0.7);
   ganho.gain.exponentialRampToValueAtTime(0.0001, inicio + duracao);
   osc.connect(ganho).connect(destino);
@@ -379,14 +396,14 @@ const MONTAR_EFEITO: Record<Efeito, (t: number, destino: AudioNode) => void> = {
       deslize(150, 45, t + quando, 0.45, forca, "sine", destino);
       ruido(t + quando, 0.25, forca * 0.4, 2000, 200, destino);
     }
-    nota(392, t + 1.55, 0.18, 0.2, "triangle", destino);
-    nota(392, t + 1.75, 0.18, 0.2, "triangle", destino);
-    deslize(1800, 300, t + 2.7, 0.8, 0.12, "sine", destino);
+    nota(392, t + 1.55, 0.18, 0.2, "triangle", destino, ATAQUE_SUAVE);
+    nota(392, t + 1.75, 0.18, 0.2, "triangle", destino, ATAQUE_SUAVE);
+    deslize(1800, 300, t + 2.7, 0.8, 0.12, "sine", destino, ATAQUE_SUAVE);
     deslize(120, 40, t + 3.5, 0.3, 0.8, "sine", destino);
   },
   // Acerto no duelo: três notas subindo, de "boa!".
   acerto(t, destino) {
-    [1047, 1319, 1568].forEach((freq, i) => nota(freq, t + i * 0.09, 0.35, 0.22, "triangle", destino));
+    [1047, 1319, 1568].forEach((freq, i) => nota(freq, t + i * 0.09, 0.35, 0.22, "triangle", destino, ATAQUE_SUAVE));
   },
   // BUM: estrondo de ruído caindo para o grave, com dois tons graves por baixo (como no protótipo).
   bum(t, destino) {
@@ -397,8 +414,8 @@ const MONTAR_EFEITO: Record<Efeito, (t: number, destino: AudioNode) => void> = {
   // Cena do trouxa (CenaTrouxa.svelte): rufar no suspense e o trombone triste quando ele cai (2,1 s).
   trouxa(t, destino) {
     for (let i = 0; i < 16; i++) ruido(t + i * 0.11, 0.08, 0.08 + i * 0.01, 900, 300, destino);
-    [392, 370, 349].forEach((freq, i) => deslize(freq, freq * 0.97, t + 2.1 + i * 0.45, 0.4, 0.16, "sawtooth", destino));
-    deslize(330, 262, t + 3.45, 0.9, 0.18, "sawtooth", destino);
+    [392, 370, 349].forEach((freq, i) => deslize(freq, freq * 0.97, t + 2.1 + i * 0.45, 0.4, 0.16, "sawtooth", destino, ATAQUE_SUAVE));
+    deslize(330, 262, t + 3.45, 0.9, 0.18, "sawtooth", destino, ATAQUE_SUAVE);
   },
 
   // Parte 7 (research.md §4). Cada efeito tem uma frequência que nenhum outro som usa (a "marca"),
@@ -406,35 +423,35 @@ const MONTAR_EFEITO: Record<Efeito, (t: number, destino: AudioNode) => void> = {
 
   // Plim: a pergunta apareceu. Duas notas brilhantes, dó 7 e sol 7 (marca: seno 2093 Hz).
   plim(t, destino) {
-    nota(2093, t, 0.35, 0.18, "sine", destino);
-    nota(3136, t + 0.08, 0.4, 0.12, "sine", destino);
+    nota(2093, t, 0.35, 0.18, "sine", destino, ATAQUE_SUAVE);
+    nota(3136, t + 0.08, 0.4, 0.12, "sine", destino, ATAQUE_SUAVE);
   },
   // Campainha: o chute acabou. "Trim-trim" de sino: ré 6 com harmônicos (marca: seno 1175 Hz).
   campainha(t, destino) {
     for (const quando of [0, 0.28]) {
-      nota(1175, t + quando, 1.1, 0.2, "sine", destino);
-      nota(2350, t + quando, 0.7, 0.08, "sine", destino);
-      nota(3525, t + quando, 0.4, 0.04, "sine", destino);
+      nota(1175, t + quando, 1.1, 0.2, "sine", destino, ATAQUE_SUAVE);
+      nota(2350, t + quando, 0.7, 0.08, "sine", destino, ATAQUE_SUAVE);
+      nota(3525, t + quando, 0.4, 0.04, "sine", destino, ATAQUE_SUAVE);
     }
   },
   // Ta-dã: a resposta certa apareceu. "Ta" curto e "dããã" longo em ré maior (marca: quadrada 740 Hz).
   tada(t, destino) {
-    nota(587, t, 0.12, 0.1, "square", destino);
-    for (const freq of [587, 740, 880]) nota(freq, t + 0.16, 1.1, 0.09, "square", destino);
-    nota(294, t + 0.16, 1.1, 0.25, "triangle", destino);
+    nota(587, t, 0.12, 0.1, "square", destino, ATAQUE_SUAVE);
+    for (const freq of [587, 740, 880]) nota(freq, t + 0.16, 1.1, 0.09, "square", destino, ATAQUE_SUAVE);
+    nota(294, t + 0.16, 1.1, 0.25, "triangle", destino, ATAQUE_SUAVE);
   },
   // Placar: arpejo subindo, de mi 5 a sol 6 (marca: seno 988 Hz).
   placar(t, destino) {
-    [659, 784, 988, 1319, 1568].forEach((freq, i) => nota(freq, t + i * 0.08, 0.45, 0.16, "sine", destino));
+    [659, 784, 988, 1319, 1568].forEach((freq, i) => nota(freq, t + i * 0.08, 0.45, 0.16, "sine", destino, ATAQUE_SUAVE));
   },
   // Fanfarra: o pódio apareceu. "Ta-ta-ta-tããã" e acorde final em mi bemol (marca: dente de serra 622 Hz).
   fanfarra(t, destino) {
     for (const [quando, freq, dur] of [[0, 466, 0.14], [0.18, 466, 0.14], [0.36, 466, 0.14], [0.54, 622, 0.9]] as const) {
-      nota(freq, t + quando, dur, 0.12, "sawtooth", destino);
-      nota(freq / 2, t + quando, dur, 0.2, "triangle", destino);
+      nota(freq, t + quando, dur, 0.12, "sawtooth", destino, ATAQUE_SUAVE);
+      nota(freq / 2, t + quando, dur, 0.2, "triangle", destino, ATAQUE_SUAVE);
     }
-    for (const freq of [622, 784, 932]) nota(freq, t + 1.6, 1.5, 0.09, "sawtooth", destino);
-    nota(311, t + 1.6, 1.5, 0.25, "triangle", destino);
+    for (const freq of [622, 784, 932]) nota(freq, t + 1.6, 1.5, 0.09, "sawtooth", destino, ATAQUE_SUAVE);
+    nota(311, t + 1.6, 1.5, 0.25, "triangle", destino, ATAQUE_SUAVE);
   },
   // Clique: chute ou voto aceito, só neste aparelho. Estalo agudo curtíssimo (marca: quadrada 2500 Hz).
   clique(t, destino) {
@@ -442,7 +459,7 @@ const MONTAR_EFEITO: Record<Efeito, (t: number, destino: AudioNode) => void> = {
   },
   // Pop: alguém entrou no lobby. Dois "blips" subindo (marca: seno 1865 Hz).
   pop(t, destino) {
-    nota(932, t, 0.07, 0.15, "sine", destino);
-    nota(1865, t + 0.05, 0.09, 0.12, "sine", destino);
+    nota(932, t, 0.07, 0.15, "sine", destino, ATAQUE_SUAVE);
+    nota(1865, t + 0.05, 0.09, 0.12, "sine", destino, ATAQUE_SUAVE);
   },
 };
