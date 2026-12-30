@@ -62,9 +62,9 @@ Sem tarefas: cada história mexe em partes diferentes e pode ser feita sozinha.
 
 **Independent Test**: roteiro 3 do quickstart.md.
 
-- [ ] T009 [US3] Em `cliente/src/som.svelte.ts`: marcar `reviver` ao esconder a página; no primeiro toque, suspender e retomar o áudio e tocar o silêncio de novo; `som.travado` reativo (data-model.md: Som travado; research.md §4)
-- [ ] T010 [US3] Em `cliente/src/App.svelte`, a faixa "Toque na tela para ligar o som" enquanto `som.travado`, sem receber toque
-- [ ] T011 [US3] Validar no navegador (roteiro 3 do quickstart.md)
+- [X] T009 [US3] Em `cliente/src/som.svelte.ts`: marcar `reviver` ao esconder a página; no primeiro toque, suspender e retomar o áudio e tocar o silêncio de novo; `som.travado` reativo (data-model.md: Som travado; research.md §4)
+- [X] T010 [US3] Em `cliente/src/App.svelte`, a faixa "Toque na tela para ligar o som" enquanto `som.travado`, sem receber toque
+- [X] T011 [US3] Validar no navegador (roteiro 3 do quickstart.md)
 
 **Checkpoint**: o som volta com um toque e o aviso aparece só quando precisa.
 

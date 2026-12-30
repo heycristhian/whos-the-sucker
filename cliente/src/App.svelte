@@ -14,7 +14,7 @@
   import Inicio from "./telas/Inicio.svelte";
   import type { Foto } from "../../compartilhado/mensagens.ts";
   import { momentosDaFoto } from "./momentos.ts";
-  import { tocarEfeito, tocarTrilha } from "./som.svelte.ts";
+  import { som, tocarEfeito, tocarTrilha } from "./som.svelte.ts";
   import { trilhaDaFoto } from "./trilha.ts";
 
   // A música acompanha a foto (parte 4, contracts/som.md): roda a cada foto nova e a cada mudança
@@ -83,6 +83,10 @@
   {#if jogo.foto?.voce.anfitriao && jogo.foto.pedidosVolta?.length}
     <PedidoVolta foto={jogo.foto} />
   {/if}
+  <!-- Parte 8: o som está ligado, mas o navegador espera um toque. O toque passa direto para o jogo. -->
+  {#if som.travado && jogo.foto}
+    <p class="pilula travado" role="status">🔇 Toque na tela para ligar o som</p>
+  {/if}
   {#if perguntandoSair && jogo.foto}
     <Confirmar texto={textoSair} confirmar="SAIR" onconfirmar={sair} oncancelar={() => (perguntandoSair = false)} />
   {/if}
@@ -93,4 +97,8 @@
   header { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; z-index: 16; }
   .direita { display: flex; align-items: center; gap: 6px; }
   .sair { cursor: pointer; font: inherit; font-size: .85rem; font-weight: 700; }
+  .travado {
+    position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 15; margin: 0;
+    pointer-events: none; font-size: .85rem; font-weight: 700; white-space: nowrap;
+  }
 </style>

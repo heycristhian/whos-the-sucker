@@ -41,8 +41,11 @@ function gravarPreferencia(ligado: boolean): void {
   }
 }
 
-/** Estado que o botão lê. */
-export const som = $state({ ligado: lerPreferencia() });
+/**
+ * Estado que o botão e o aviso leem. `travado` (parte 8): o som está ligado, mas o navegador só deixa
+ * tocar depois de um toque na tela (ainda não liberado, ou não voltou sozinho depois de minimizar).
+ */
+export const som = $state({ ligado: lerPreferencia(), travado: false });
 
 /* ---------- Áudio ---------- */
 
@@ -59,6 +62,12 @@ let passo = 0; // batida da música atual
 let proxima = 0; // instante (relógio do áudio) da próxima batida
 const efeitosTocando = new Set<() => void>(); // cada um é a função que corta o efeito
 let abaixadaAte = 0; // até quando a música fica mais baixa por causa de um efeito (research.md §9)
+let reviver = false; // parte 8: voltou de segundo plano; o próximo toque suspende e retoma o áudio
+
+/** Recalcula `som.travado` (parte 8, research.md §4). Com a página escondida, não há o que avisar. */
+function atualizarTravado(): void {
+  som.travado = som.ligado && !document.hidden && (audio === null || audio.state !== "running");
+}
 
 function podeTocar(): boolean {
   return som.ligado && audio !== null && audio.state === "running";
@@ -91,11 +100,19 @@ function destravar(): void {
     barramentoMusica.gain.value = MUSICA;
     barramentoMusica.connect(mestre);
     setInterval(agendarMusica, 50);
+    audio.addEventListener("statechange", atualizarTravado);
   }
   tocarSilencio();
-  if (audio.state !== "running") {
-    audio.resume().then(recomecarDeAgora, () => {});
+  if (reviver) {
+    // Parte 8: depois de minimizar, o Safari pode dizer que o áudio roda sem sair som. Dentro do
+    // toque, faz o mesmo que desligar e religar no botão: suspende e retoma, nesta ordem.
+    reviver = false;
+    void audio.suspend();
+    audio.resume().then(recomecarDeAgora, () => {}).finally(atualizarTravado);
+  } else if (audio.state !== "running") {
+    audio.resume().then(recomecarDeAgora, () => {}).finally(atualizarTravado);
   }
+  atualizarTravado();
 }
 
 /** Depois de o áudio voltar a rodar, a música recomeça de "agora", sem recuperar o que passou. */
@@ -110,10 +127,17 @@ for (const evento of ["pointerup", "touchend", "click", "keydown"]) {
 // Em segundo plano o áudio é suspenso; ao voltar, a música recomeça de "agora", sem tocar o que
 // ficou para trás (FR-009, research.md §4).
 document.addEventListener("visibilitychange", () => {
+  atualizarTravado();
   if (!audio) return;
-  if (document.hidden) void audio.suspend();
-  else if (som.ligado) audio.resume().then(recomecarDeAgora, () => {});
+  if (document.hidden) {
+    reviver = true; // o primeiro toque na volta religa o áudio de vez (parte 8)
+    void audio.suspend();
+  } else if (som.ligado) {
+    // Tenta voltar sozinho; se o navegador recusar sem toque, o aviso aparece (som.travado).
+    audio.resume().then(recomecarDeAgora, () => {}).finally(atualizarTravado);
+  }
 });
+atualizarTravado(); // antes do primeiro toque o som ainda não foi liberado
 
 /**
  * iPhone sem `navigator.audioSession`: um áudio de silêncio em laço faz o Safari tratar a página
@@ -170,6 +194,7 @@ export function alternarSom(): void {
   for (const cortar of [...efeitosTocando]) cortar();
   silencio?.pause();
   void audio?.suspend();
+  atualizarTravado(); // desligado não tem aviso
 }
 
 /* ---------- Notas ---------- */
