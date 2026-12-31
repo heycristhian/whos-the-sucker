@@ -1,5 +1,5 @@
 // Como números e nomes aparecem na tela (FR-008a, data-model.md "Exibição de números").
-import type { Foto, JogadorVisivel, PerguntaVisivel } from "../../compartilhado/mensagens.ts";
+import type { Foto, JogadorVisivel, LinhaPlacar, PerguntaVisivel } from "../../compartilhado/mensagens.ts";
 
 /** Número no formato brasileiro: 1.500 · 4,5 · 2,725. Anos ficam sem ponto: 1969. */
 export function numero(valor: number, ano = false): string {
@@ -22,4 +22,17 @@ export function jogadorDe(foto: Foto, id: number): JogadorVisivel {
 /** Apelido para mostrar: "Você" quando é a própria pessoa. */
 export function nomeDe(foto: Foto, id: number): string {
   return id === foto.voce.id ? "Você" : jogadorDe(foto, id).apelido;
+}
+
+/**
+ * Texto de um cartão do placar (parte 11): o chute, quanto ganhou nesta rodada e de onde vieram
+ * os pontos. O número grande do cartão é o total da partida; isto aqui é só a rodada.
+ */
+export function descreverLinha(linha: LinhaPlacar, ano = false): { chute: string; ganho: string; motivos: string } {
+  const ganhou = linha.motivos.reduce((soma, m) => soma + m.pontos, 0);
+  return {
+    chute: linha.chute === null ? "não chutou" : `chutou ${numero(linha.chute, ano)}`,
+    ganho: ganhou > 0 ? `ganhou +${ganhou} agora` : "não pontuou agora",
+    motivos: linha.motivos.map((m) => `+${m.pontos} ${m.texto}`).join(" · "),
+  };
 }

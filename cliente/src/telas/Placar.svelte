@@ -1,12 +1,14 @@
 <!--
   Placar entre rodadas (FR-019): posição, chute, pontos da rodada com o motivo e o total.
+  Parte 11: a 1ª linha diz quanto ganhou agora, a 2ª de onde vieram os pontos, e o número grande
+  é o TOTAL da partida (antes parecia a soma da linha).
   Na última rodada não aparece: o jogo vai direto ao pódio.
 -->
 <script lang="ts">
   import type { FotoPlacar } from "../../../compartilhado/mensagens.ts";
   import Avatar from "../componentes/Avatar.svelte";
   import { enviar } from "../conexao.svelte.ts";
-  import { jogadorDe, nomeDe, numero } from "../formato.ts";
+  import { descreverLinha, jogadorDe, nomeDe } from "../formato.ts";
 
   let { foto }: { foto: FotoPlacar } = $props();
 
@@ -21,11 +23,6 @@
     erro = resposta.ok ? "" : resposta.erro;
   }
 
-  function detalhe(linha: FotoPlacar["linhas"][number]): string {
-    const chute = linha.chute === null ? "não chutou" : `chutou ${numero(linha.chute, foto.pergunta.ano)}`;
-    const motivos = linha.motivos.map((m) => `+${m.pontos} ${m.texto}`).join(", ");
-    return motivos ? `${chute}: ${motivos}` : chute;
-  }
 </script>
 
 <section class="tela">
@@ -33,14 +30,16 @@
   <ol class="placar">
     {#each foto.linhas as linha (linha.id)}
       {@const jogador = jogadorDe(foto, linha.id)}
+      {@const texto = descreverLinha(linha, foto.pergunta.ano)}
       <li class:eu={linha.id === foto.voce.id}>
         <span>{linha.posicao}º</span>
         <Avatar jogador={jogador} tamanho={42} />
-        <span>
-          {nomeDe(foto, linha.id)}
-          <small>{detalhe(linha)}</small>
+        <span class="quem">
+          <span class="apelido">{nomeDe(foto, linha.id)}</span>
+          <small class="rodada">{texto.chute} · <strong class:zero={linha.motivos.length === 0}>{texto.ganho}</strong></small>
+          {#if texto.motivos}<small class="motivos">{texto.motivos}</small>{/if}
         </span>
-        <b>{linha.pontos}</b>
+        <span class="total"><b>{linha.pontos}</b><small>TOTAL</small></span>
       </li>
     {/each}
   </ol>
@@ -69,6 +68,13 @@
     animation: surgir .3s ease-out backwards;
   }
   .placar li.eu { background: var(--amarelo); }
-  .placar small { display: block; font-weight: 500; font-size: .75rem; }
-  .placar b { font: 1.5rem var(--titulo); font-weight: 400; }
+  .quem { min-width: 0; overflow-wrap: anywhere; }
+  .apelido { display: block; }
+  .placar small { display: block; font-weight: 500; font-size: .75rem; line-height: 1.25; }
+  .rodada strong { font-weight: 700; }
+  .rodada strong.zero { font-weight: 500; opacity: .75; }
+  .motivos { opacity: .8; }
+  .total { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+  .total b { font: 1.5rem var(--titulo); font-weight: 400; }
+  .placar .total small { font-size: .6rem; letter-spacing: .5px; }
 </style>

@@ -14,7 +14,7 @@ description: "Lista de tarefas da Parte 11: placar mais claro"
 
 ## Phase 1: Setup
 
-- [ ] T001 Criar `navegador/placar.mjs` no scratchpad: joga uma rodada com quatro perfis de pontuação, lê os cartões do placar e fotografa em 390 px (quickstart.md)
+- [X] T001 Criar `navegador/placar.mjs` no scratchpad: joga uma rodada com quatro perfis de pontuação, lê os cartões do placar e fotografa em 390 px (quickstart.md)
 
 ## Phase 2: Foundational
 
@@ -26,10 +26,10 @@ Sem tarefas.
 
 **Independent Test**: quickstart.md, passos 1 a 3.
 
-- [ ] T002 [US1] Criar `testes/formato.test.ts` com os quatro perfis do spec (cenários 1 a 4) para `descreverLinha`
-- [ ] T003 [US1] Em `cliente/src/formato.ts`, `descreverLinha(linha, ano)` → `{ chute, ganho, motivos }` (research.md §2)
-- [ ] T004 [US1] Em `cliente/src/telas/Placar.svelte`, usar `descreverLinha`: 1ª linha com o ganho em negrito, 2ª linha só com motivos, "TOTAL" embaixo do número; texto quebra sem empurrar o total (research.md §3)
-- [ ] T005 [US1] Validar no navegador com 4 e com 16 jogadores (quickstart.md, passos 2 e 3)
+- [X] T002 [US1] Criar `testes/formato.test.ts` com os quatro perfis do spec (cenários 1 a 4) para `descreverLinha`
+- [X] T003 [US1] Em `cliente/src/formato.ts`, `descreverLinha(linha, ano)` → `{ chute, ganho, motivos }` (research.md §2)
+- [X] T004 [US1] Em `cliente/src/telas/Placar.svelte`, usar `descreverLinha`: 1ª linha com o ganho em negrito, 2ª linha só com motivos, "TOTAL" embaixo do número; texto quebra sem empurrar o total (research.md §3)
+- [X] T005 [US1] Validar no navegador com 4 e com 16 jogadores (quickstart.md, passos 2 e 3)
 
 ## Phase 4: Polish & Cross-Cutting Concerns
 
