@@ -60,7 +60,7 @@ description: "Lista de tarefas da Parte 12: tela dos chutes e como pontuar"
 - [X] T017 Validar no navegador com 4 e 16 jogadores, olhando as fotos (quickstart.md, passo 2)
 - [X] T018 Casos especiais: recarregar, sair, TV, 15 dígitos, ninguém chutou, um só chutou (quickstart.md, passo 3)
 - [X] T019 Regressão: som, minimizar e duelo (quickstart.md, passo 4)
-- [ ] T020 Playtest do dono (SC-005) (feito pelo usuário)
+- [X] T020 Playtest do dono (SC-005) (feito pelo usuário)
 
 ## Dependencies & Execution Order
 
