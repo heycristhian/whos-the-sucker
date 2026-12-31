@@ -33,8 +33,8 @@ Sem tarefas.
 
 ## Phase 4: Polish & Cross-Cutting Concerns
 
-- [ ] T006 Atualizar `REGRAS.md` (FR-005)
-- [ ] T007 Rodar `npm test`, `npm run check` e `npm run build`
+- [X] T006 Atualizar `REGRAS.md` (FR-005)
+- [X] T007 Rodar `npm test`, `npm run check` e `npm run build`
 - [ ] T008 Playtest do dono (SC-004) (feito pelo usuário)
 
 ## Dependencies & Execution Order
