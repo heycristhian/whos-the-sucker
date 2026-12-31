@@ -13,8 +13,8 @@
 
 - Chute: `chutou X` ou `não chutou`.
 - Selo verde: `+N nesta rodada`; com N = 0, o mesmo selo em cinza e apagado.
-- Selos cinza: um por motivo, `+pontos texto`, na ordem que o servidor manda. Nenhum quando N = 0.
-- Quem não chutou pode pontuar pelo voto: "não chutou" + "+1 nesta rodada" + "+1 achou o trouxa".
+- Selos cinza: um por motivo, `texto +pontos` (pontos no fim, em negrito, para não colar com "2º"), na ordem que o servidor manda. Nenhum quando N = 0.
+- Quem não chutou pode pontuar pelo voto: "não chutou" + "+1 nesta rodada" + "achou o trouxa +1".
 - O chute continua formatado por `numero(valor, ano)`.
 
 ## §3 Espaço

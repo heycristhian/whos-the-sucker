@@ -60,7 +60,7 @@ Memória das decisões antes de começar o Spec Kit.
 5. Revelação: primeiro os votos, depois a resposta certa. O trouxa só aparece quando o anfitrião tocar no botão.
 6. Cena do trouxa (cerca de 4,5 segundos, pulável com um toque): tela escura, rufar de tambores, holofote e o trouxa com chapéu de burro.
 7. Resumo na mesma tela: os bonecos de quem votou no trouxa.
-8. Placar: em cada cartão, o chute ("chutou 32" ou "não chutou"), um selo verde com quanto ganhou nesta rodada ("+5 nesta rodada"; apagado quando é +0) e, embaixo, selos cinza com cada parcela ("+3 1º mais perto", "+1 na mosca", "+1 achou o trouxa"), que somam o verde; o número grande é o TOTAL da partida. Na última rodada o placar não aparece: vai direto para o duelo (se houver empate) e o pódio, para não estragar a surpresa.
+8. Placar: em cada cartão, o chute ("chutou 32" ou "não chutou"), um selo verde com quanto ganhou nesta rodada ("+5 nesta rodada"; apagado quando é +0) e, embaixo, selos cinza com cada parcela ("1º mais perto +3", "na mosca +1", "achou o trouxa +1"), que somam o verde; o número grande é o TOTAL da partida. Na última rodada o placar não aparece: vai direto para o duelo (se houver empate) e o pódio, para não estragar a surpresa.
 
 ## Trouxa e distância
 

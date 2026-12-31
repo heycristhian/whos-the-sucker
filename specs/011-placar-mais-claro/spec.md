@@ -19,7 +19,8 @@ regras, na pontuação, na ordem do placar nem no que o servidor manda; muda só
 **Revisão (2026-12-30)**: depois de ver o placar em texto (Opção A) no jogo, o dono preferiu os
 selos da Opção B: em cima, um selo verde com o ganho da rodada; embaixo, selos cinza com cada
 parcela da conta, que somam o verde. O número grande continua sendo o TOTAL. Esta spec já descreve
-o formato revisado.
+o formato revisado. Nos selos cinza, o motivo vem antes e os pontos no fim
+("2º mais perto +2"): "+2 2º mais perto" ficava ruim de ler.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -40,14 +41,14 @@ vários motivos, ganhou um, não ganhou nada, não chutou) e conferir o chute, o
 
 1. **Given** um jogador que chutou 32 e ganhou +3 (1º mais perto), +1 (na mosca) e +1 (achou o
    trouxa), com total 15, **Then** o cartão mostra "chutou 32", o selo verde "+5 nesta rodada",
-   embaixo os selos cinza "+3 1º mais perto", "+1 na mosca" e "+1 achou o trouxa", e o número 15
+   embaixo os selos cinza "1º mais perto +3", "na mosca +1" e "achou o trouxa +1", e o número 15
    com "TOTAL" embaixo.
 2. **Given** um jogador que chutou 900 e não ganhou nada, **Then** o cartão mostra "chutou 900" e
    o selo apagado "+0 nesta rodada", sem selos cinza.
 3. **Given** um jogador que não chutou e não ganhou nada, **Then** o cartão mostra "não chutou" e
    o selo apagado "+0 nesta rodada".
 4. **Given** um jogador que não chutou mas achou o trouxa, **Then** o cartão mostra "não chutou",
-   o selo verde "+1 nesta rodada" e o selo cinza "+1 achou o trouxa".
+   o selo verde "+1 nesta rodada" e o selo cinza "achou o trouxa +1".
 5. **Given** qualquer placar, **Then** a ordem, as posições, os totais e os pontos são os mesmos de
    hoje.
 
@@ -70,7 +71,7 @@ vários motivos, ganhou um, não ganhou nada, não chutou) e conferir o chute, o
   verde com o ganho da rodada ("+N nesta rodada", N = soma dos motivos). Com N = 0, o selo DEVE
   aparecer apagado (cinza), com "+0 nesta rodada".
 - **FR-002**: Quando o jogador pontuou, DEVE haver, embaixo do selo verde, um selo cinza por motivo
-  ("+pontos texto"), na mesma ordem de hoje. Quando não pontuou, NÃO DEVE haver selos cinza.
+  ("texto +pontos", com os pontos no fim e em negrito), na mesma ordem de hoje. Quando não pontuou, NÃO DEVE haver selos cinza.
 - **FR-003**: O número grande DEVE continuar sendo o total da partida e DEVE ter a palavra "TOTAL"
   embaixo.
 - **FR-004**: Regras, pontuação, ordem, posições e o que o servidor manda NÃO DEVEM mudar.

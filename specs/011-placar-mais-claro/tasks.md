@@ -43,6 +43,7 @@ Sem tarefas.
 - [X] T010 [US1] `descreverLinha` devolve `ganho` "+N nesta rodada", `pontuou` e `motivos` em lista; `testes/formato.test.ts` atualizado
 - [X] T011 [US1] `Placar.svelte`: chute, selo verde (apagado em +0), selos cinza, "TOTAL"; colunas apertadas para os selos caberem lado a lado
 - [X] T012 [US1] Validar no navegador com 4 e 16 jogadores (`navegador/placar.mjs` com os selos) e atualizar `REGRAS.md`; `npm test`, `npm run check`, `npm run build`
+- [X] T013 [US1] Selo cinza com o motivo antes e os pontos no fim, em negrito ("2º mais perto +2"), pedido do dono
 
 ## Dependencies & Execution Order
 

@@ -15,7 +15,11 @@ describe("descreverLinha", () => {
       chute: "chutou 32",
       ganho: "+5 nesta rodada",
       pontuou: true,
-      motivos: ["+3 1º mais perto", "+1 na mosca", "+1 achou o trouxa"],
+      motivos: [
+        { texto: "1º mais perto", pontos: "+3" },
+        { texto: "na mosca", pontos: "+1" },
+        { texto: "achou o trouxa", pontos: "+1" },
+      ],
     });
   });
 
@@ -32,7 +36,7 @@ describe("descreverLinha", () => {
       chute: "não chutou",
       ganho: "+1 nesta rodada",
       pontuou: true,
-      motivos: ["+1 achou o trouxa"],
+      motivos: [{ texto: "achou o trouxa", pontos: "+1" }],
     });
   });
 

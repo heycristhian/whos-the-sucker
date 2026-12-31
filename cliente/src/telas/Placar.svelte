@@ -40,7 +40,7 @@
           <span class="ganho" class:zero={!texto.pontuou}>{texto.ganho}</span>
           {#if texto.motivos.length}
             <span class="motivos">
-              {#each texto.motivos as motivo, i (i)}<span class="motivo">{motivo}</span>{/each}
+              {#each texto.motivos as motivo, i (i)}<span class="motivo">{motivo.texto} <strong>{motivo.pontos}</strong></span>{/each}
             </span>
           {/if}
         </span>
@@ -87,7 +87,8 @@
   .ganho { margin-top: 2px; background: var(--verde); }
   .ganho.zero { background: #ebe9f1; font-weight: 500; opacity: .75; }
   .motivos { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 2px; }
-  .motivo { background: #ebe9f1; font-weight: 600; }
+  .motivo { background: #ebe9f1; font-weight: 500; }
+  .motivo strong { font-weight: 700; }
   .total { display: flex; flex-direction: column; align-items: center; line-height: 1; }
   .total b { font: 1.5rem var(--titulo); font-weight: 400; }
   .placar .total small { font-size: .6rem; letter-spacing: .5px; }

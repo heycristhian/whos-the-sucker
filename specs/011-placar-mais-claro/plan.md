@@ -8,7 +8,7 @@
 
 Só na tela do placar. Em `cliente/src/formato.ts`, uma função pura `descreverLinha(linha, ano)` que
 devolve `chute` ("chutou 32" ou "não chutou"), `ganho` ("+5 nesta rodada"), `pontuou` e `motivos`
-(["+3 1º mais perto", "+1 na mosca", "+1 achou o trouxa"]). Em `cliente/src/telas/Placar.svelte`, o
+(lista de `{ texto, pontos }`: "1º mais perto" / "+3" ...). Em `cliente/src/telas/Placar.svelte`, o
 cartão mostra o chute, o selo verde do ganho (apagado quando é +0), os selos cinza das parcelas e o
 total com "TOTAL" embaixo. Servidor, mensagens e regras ficam como estão.
 

@@ -26,14 +26,15 @@ export function nomeDe(foto: Foto, id: number): string {
 
 /**
  * Texto de um cartão do placar (parte 11): o chute, o selo verde com o ganho da rodada e os selos
- * cinza com cada parcela, que somam o verde. O número grande do cartão é o total da partida.
+ * cinza com cada parcela, que somam o verde. Na parcela, o motivo vem antes e os pontos no fim
+ * ("2º mais perto +2"), para os números não ficarem colados. O número grande é o total da partida.
  */
-export function descreverLinha(linha: LinhaPlacar, ano = false): { chute: string; ganho: string; pontuou: boolean; motivos: string[] } {
+export function descreverLinha(linha: LinhaPlacar, ano = false): { chute: string; ganho: string; pontuou: boolean; motivos: { texto: string; pontos: string }[] } {
   const ganhou = linha.motivos.reduce((soma, m) => soma + m.pontos, 0);
   return {
     chute: linha.chute === null ? "não chutou" : `chutou ${numero(linha.chute, ano)}`,
     ganho: `+${ganhou} nesta rodada`,
     pontuou: ganhou > 0,
-    motivos: linha.motivos.map((m) => `+${m.pontos} ${m.texto}`),
+    motivos: linha.motivos.map((m) => ({ texto: m.texto, pontos: `+${m.pontos}` })),
   };
 }
