@@ -18,8 +18,8 @@ description: "Lista de tarefas da Parte 12: tela dos chutes e como pontuar"
 
 ## Phase 2: Foundational
 
-- [ ] T002 Testes de `posicoesPorDistancia` em `testes/regras.test.ts`: ordem, empates, critério, ano, chute ≤ 0, lista vazia (data-model.md, LinhaDistancia.posicao)
-- [ ] T003 Em `compartilhado/regras.ts`, `posicoesPorDistancia` e as constantes `PONTOS_POR_POSICAO`, `PONTO_NA_MOSCA` e `PONTO_DO_VOTO` (data-model.md, Constantes da pontuação); `pontuarRodada` passa a usá-las
+- [X] T002 Testes de `posicoesPorDistancia` em `testes/regras.test.ts`: ordem, empates, critério, ano, chute ≤ 0, lista vazia (data-model.md, LinhaDistancia.posicao)
+- [X] T003 Em `compartilhado/regras.ts`, `posicoesPorDistancia` e as constantes `PONTOS_POR_POSICAO`, `PONTO_NA_MOSCA` e `PONTO_DO_VOTO` (data-model.md, Constantes da pontuação); `pontuarRodada` passa a usá-las
 
 ## Phase 3: User Story 1 - Ver o chute de cada um (Priority: P1) 🎯 MVP
 

@@ -15,8 +15,12 @@ export interface ResultadoRodada {
   ganhos: Map<number, Motivo[]>;
 }
 
-/** Pontos por posição: 1º mais perto 3, 2º 2, 3º 1 (FR-023). */
-const PONTOS_POR_POSICAO = [3, 2, 1] as const;
+/** Pontos por posição: 1º mais perto 3, 2º 2, 3º 1 (FR-023). O lobby explica com estes valores (parte 12). */
+export const PONTOS_POR_POSICAO = [3, 2, 1] as const;
+/** Bônus de quem acertou o valor exato. */
+export const PONTO_NA_MOSCA = 1;
+/** Ponto de quem votou em um trouxa. */
+export const PONTO_DO_VOTO = 1;
 
 /**
  * Arredonda a 9 casas para que distâncias iguais na conta de papel sejam iguais no computador.
@@ -52,6 +56,22 @@ export function trouxas(chutes: Map<number, number>, pergunta: PerguntaDaConta, 
 }
 
 /**
+ * Quem chutou, do mais perto ao mais longe. Posição = 1 + quantos ficaram estritamente mais perto:
+ * empatados dividem a posição e as seguintes são puladas. No empate, vale a ordem de entrada (id).
+ * É a mesma conta para os pontos e para a tela dos chutes (parte 12), para as duas nunca discordarem.
+ */
+export function posicoesPorDistancia(
+  chutes: Map<number, number>,
+  pergunta: PerguntaDaConta,
+  criterio: Criterio,
+): { id: number; posicao: number }[] {
+  const distancias = [...chutes].map(([id, chute]) => ({ id, d: distancia(chute, pergunta, criterio) }));
+  return distancias
+    .map(({ id, d }) => ({ id, posicao: 1 + distancias.filter((outra) => outra.d < d).length }))
+    .sort((a, b) => a.posicao - b.posicao || a.id - b.id);
+}
+
+/**
  * Pontos da rodada para cada jogador que chutou ou votou (FR-022 a FR-025).
  * - Posição = quantos ficaram estritamente mais perto. Empatados dividem a posição
  *   e as seguintes são puladas (dois em 1º: 3 cada; o próximo é o 3º).
@@ -65,21 +85,20 @@ export function pontuarRodada(
   criterio: Criterio,
 ): ResultadoRodada {
   const listaTrouxas = trouxas(chutes, pergunta, criterio);
-  const distancias = new Map([...chutes].map(([id, chute]) => [id, distancia(chute, pergunta, criterio)]));
+  const posicoes = new Map(posicoesPorDistancia(chutes, pergunta, criterio).map((l) => [l.id, l.posicao]));
   const ids = [...new Set([...chutes.keys(), ...votos.keys()])].sort((a, b) => a - b);
 
   const ganhos = new Map<number, Motivo[]>();
   for (const id of ids) {
     const motivos: Motivo[] = [];
-    const minha = distancias.get(id);
-    if (minha !== undefined) {
-      const posicao = [...distancias.values()].filter((outra) => outra < minha).length;
-      const pontos = PONTOS_POR_POSICAO[posicao];
-      if (pontos) motivos.push({ pontos, texto: `${posicao + 1}º mais perto` });
-      if (chutes.get(id) === pergunta.certa) motivos.push({ pontos: 1, texto: "na mosca" });
+    const posicao = posicoes.get(id);
+    if (posicao !== undefined) {
+      const pontos = PONTOS_POR_POSICAO[posicao - 1];
+      if (pontos) motivos.push({ pontos, texto: `${posicao}º mais perto` });
+      if (chutes.get(id) === pergunta.certa) motivos.push({ pontos: PONTO_NA_MOSCA, texto: "na mosca" });
     }
     const votado = votos.get(id);
-    if (votado !== undefined && listaTrouxas.includes(votado)) motivos.push({ pontos: 1, texto: "achou o trouxa" });
+    if (votado !== undefined && listaTrouxas.includes(votado)) motivos.push({ pontos: PONTO_DO_VOTO, texto: "achou o trouxa" });
     ganhos.set(id, motivos);
   }
   return { trouxas: listaTrouxas, ganhos };
