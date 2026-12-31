@@ -2,15 +2,20 @@
   Placar entre rodadas (FR-019): posição, chute, pontos da rodada com o motivo e o total.
   Parte 11: um selo verde diz quanto ganhou nesta rodada; embaixo, selos cinza com cada parcela
   (que somam o verde); o número grande é o TOTAL da partida (antes parecia a soma da linha).
+  Parte 12: uma faixa no topo lembra a resposta certa.
   Na última rodada não aparece: o jogo vai direto ao pódio.
 -->
 <script lang="ts">
+  import { onMount } from "svelte";
   import type { FotoPlacar } from "../../../compartilhado/mensagens.ts";
   import Avatar from "../componentes/Avatar.svelte";
   import { enviar } from "../conexao.svelte.ts";
-  import { descreverLinha, jogadorDe, nomeDe } from "../formato.ts";
+  import { comUnidade, descreverLinha, jogadorDe, nomeDe } from "../formato.ts";
 
   let { foto }: { foto: FotoPlacar } = $props();
+
+  // O botão da tela anterior fica no fim da página: sem isto, o placar abriria pelo meio.
+  onMount(() => window.scrollTo(0, 0));
 
   let erro = $state("");
   let enviando = $state(false); // trava o botão até a resposta, contra toque duplo
@@ -26,6 +31,7 @@
 </script>
 
 <section class="tela">
+  <p class="caixa amarela lembrete">Resposta certa: <strong>{comUnidade(foto.respostaCerta, foto.pergunta)}</strong></p>
   <h2 class="destaque">Placar</h2>
   <ol class="placar">
     {#each foto.linhas as linha (linha.id)}
@@ -58,6 +64,8 @@
 </section>
 
 <style>
+  .lembrete { padding: 6px 10px; font-weight: 700; overflow-wrap: anywhere; }
+  .lembrete strong { font: 1.15rem var(--titulo); }
   .placar { display: flex; flex-direction: column; gap: 8px; }
   .placar li {
     display: grid;

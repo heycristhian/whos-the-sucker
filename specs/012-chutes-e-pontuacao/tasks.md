@@ -14,7 +14,7 @@ description: "Lista de tarefas da Parte 12: tela dos chutes e como pontuar"
 
 ## Phase 1: Setup
 
-- [ ] T001 Criar `navegador/chutes.mjs` no scratchpad: partida completa com Ana no navegador e robôs, com fotos de cada tela (quickstart.md, passo 2)
+- [X] T001 Criar `navegador/chutes.mjs` no scratchpad: partida completa com Ana no navegador e robôs, com fotos de cada tela (quickstart.md, passo 2)
 
 ## Phase 2: Foundational
 
@@ -33,7 +33,7 @@ description: "Lista de tarefas da Parte 12: tela dos chutes e como pontuar"
 - [X] T007 [US1] Em `servidor/salas.ts`, `avancar` e `EM_JOGO`; em `servidor/visao.ts`, a foto da fase nova
 - [X] T008 [P] [US1] Testes de `descreverErro` em `testes/formato.test.ts` (research.md §3) e a função em `cliente/src/formato.ts`
 - [X] T009 [P] [US1] Fase nova em `testes/momentos.test.ts` e `testes/trilha.test.ts`: silêncio ao entrar, efeito do placar ao sair
-- [ ] T010 [US1] `cliente/src/telas/Distancias.svelte`, `Fase.svelte` e o botão "VER OS CHUTES" em `Revelacao.svelte` (research.md §4)
+- [X] T010 [US1] `cliente/src/telas/Distancias.svelte`, `Fase.svelte` e o botão "VER OS CHUTES" em `Revelacao.svelte` (research.md §4)
 
 ## Phase 4: User Story 2 - Lembrar a resposta certa no placar (Priority: P2)
 
@@ -41,8 +41,8 @@ description: "Lista de tarefas da Parte 12: tela dos chutes e como pontuar"
 
 **Independent Test**: placar com unidade, com ano e sem chutes.
 
-- [ ] T011 [US2] `respostaCerta` na foto do placar: `testes/visao.test.ts`, `compartilhado/mensagens.ts`, `servidor/visao.ts`
-- [ ] T012 [US2] Faixa em `cliente/src/telas/Placar.svelte`
+- [X] T011 [US2] `respostaCerta` na foto do placar: `testes/visao.test.ts`, `compartilhado/mensagens.ts`, `servidor/visao.ts`
+- [X] T012 [US2] Faixa em `cliente/src/telas/Placar.svelte`
 
 ## Phase 5: User Story 3 - Saber como se ganha ponto (Priority: P1)
 
@@ -50,15 +50,15 @@ description: "Lista de tarefas da Parte 12: tela dos chutes e como pontuar"
 
 **Independent Test**: lobby do anfitrião, do jogador e da TV; votação antes e depois do voto.
 
-- [ ] T013 [US3] `cliente/src/componentes/ComoPontuar.svelte` e uso em `cliente/src/telas/Lobby.svelte` (research.md §5)
-- [ ] T014 [US3] Lembrete em `cliente/src/telas/Votacao.svelte` (FR-013)
+- [X] T013 [US3] `cliente/src/componentes/ComoPontuar.svelte` e uso em `cliente/src/telas/Lobby.svelte` (research.md §5)
+- [X] T014 [US3] Lembrete em `cliente/src/telas/Votacao.svelte` (FR-013)
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T015 Atualizar `REGRAS.md` (FR-015)
-- [ ] T016 `npm test`, `npm run check` e `npm run build`
-- [ ] T017 Validar no navegador com 4 e 16 jogadores, olhando as fotos (quickstart.md, passo 2)
-- [ ] T018 Casos especiais: recarregar, sair, TV, 15 dígitos, ninguém chutou, um só chutou (quickstart.md, passo 3)
+- [X] T015 Atualizar `REGRAS.md` (FR-015)
+- [X] T016 `npm test`, `npm run check` e `npm run build`
+- [X] T017 Validar no navegador com 4 e 16 jogadores, olhando as fotos (quickstart.md, passo 2)
+- [X] T018 Casos especiais: recarregar, sair, TV, 15 dígitos, ninguém chutou, um só chutou (quickstart.md, passo 3)
 - [ ] T019 Regressão: som, minimizar e duelo (quickstart.md, passo 4)
 - [ ] T020 Playtest do dono (SC-005) (feito pelo usuário)
 

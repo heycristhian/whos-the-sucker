@@ -7,6 +7,7 @@
   import type { FotoVotacao } from "../../../compartilhado/mensagens.ts";
   import Avatar from "../componentes/Avatar.svelte";
   import { enviar } from "../conexao.svelte.ts";
+  import { PONTO_DO_VOTO } from "../../../compartilhado/regras.ts";
   import { jogadorDe, numero } from "../formato.ts";
   import { tocarEfeito } from "../som.svelte.ts";
 
@@ -20,6 +21,9 @@
   const podeVotar = $derived(!foto.voce.espectador && !jaVotou);
   const outros = $derived(foto.jogadores.filter((j) => j.id !== foto.voce.id));
   const faltam = $derived(foto.quemFalta.map((id) => jogadorDe(foto, id)));
+
+  // Lembrete de que o voto vale ponto (parte 12). Sem nenhum chute não há trouxa: não se promete nada.
+  const lembrarPonto = $derived(!jaVotou && foto.chutes.length > 0);
 
   async function votar() {
     if (escolhido === null) return;
@@ -38,6 +42,10 @@
     erro = resposta.ok ? "" : resposta.erro;
   }
 </script>
+
+{#snippet lembrete()}
+  <p class="lembrete">🎩 <strong>+{PONTO_DO_VOTO} ponto</strong> se acertar o trouxa</p>
+{/snippet}
 
 <section class="tela duas">
   <h2 class="faixa" class:votado={jaVotou} aria-live="polite">
@@ -60,6 +68,7 @@
   <div class="coluna">
     {#if podeVotar}
       <p class="destaque" id="titulo-votaveis">De quem é o pior chute?</p>
+      {#if lembrarPonto}{@render lembrete()}{/if}
       <ul class="grade" aria-labelledby="titulo-votaveis">
         {#each outros as jogador (jogador.id)}
           <li>
@@ -75,6 +84,7 @@
 
     <p class="erro" role="alert">{erro}</p>
 
+    {#if lembrarPonto && !podeVotar}{@render lembrete()}{/if}
     <p class="destaque" aria-live="polite">
       {#if faltam.length}
         {foto.voce.espectador ? "Votem no celular! " : ""}Falta votar ({faltam.length} de {foto.jogadores.length}):
@@ -140,6 +150,16 @@
     font-size: .7em;
   }
   .aviso-ordem { font-size: .85rem; font-weight: 600; opacity: .8; margin-top: -4px; }
+
+  .lembrete {
+    align-self: center;
+    background: var(--amarelo);
+    border: 2px solid var(--traco);
+    border-radius: 99px;
+    padding: 1px 12px;
+    margin-top: -6px;
+    font-size: .9rem;
+  }
 
   .faltam { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
   .faltam li { display: flex; flex-direction: column; align-items: center; min-width: 52px; }

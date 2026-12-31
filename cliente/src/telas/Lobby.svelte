@@ -3,11 +3,13 @@
   Parte 2: a coroa mostra quem comanda; o anfitrião remove alguém tocando no boneco; no lobby da
   partida parada (menos de 4 na mesa), o anfitrião continua a partida ou a encerra (FR-017 a FR-018a).
   Parte 5: cada jogador adiciona, troca ou remove a própria foto aqui, antes de a partida começar.
+  Parte 12: o cartão "Como pontuar" explica a pontuação a todos antes de começar.
 -->
 <script lang="ts">
   import type { Criterio, FotoLobby, JogadorVisivel, Rodadas } from "../../../compartilhado/mensagens.ts";
   import { MAX_JOGADORES, MIN_JOGADORES } from "../../../compartilhado/mensagens.ts";
   import Avatar from "../componentes/Avatar.svelte";
+  import ComoPontuar from "../componentes/ComoPontuar.svelte";
   import Confirmar from "../componentes/Confirmar.svelte";
   import EscolhaFoto from "../componentes/EscolhaFoto.svelte";
   import Opcoes from "../componentes/Opcoes.svelte";
@@ -132,6 +134,8 @@
       </p>
     {/if}
   </div>
+
+  <ComoPontuar />
   </div>
 
   <div class="coluna">

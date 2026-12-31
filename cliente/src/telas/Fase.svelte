@@ -5,6 +5,7 @@
 <script lang="ts">
   import type { Foto } from "../../../compartilhado/mensagens.ts";
   import Chute from "./Chute.svelte";
+  import Distancias from "./Distancias.svelte";
   import Duelo from "./Duelo.svelte";
   import Fim from "./Fim.svelte";
   import Lobby from "./Lobby.svelte";
@@ -24,6 +25,8 @@
 {:else if foto.fase === "revelacao" || foto.fase === "trouxa"}
   <!-- Uma tela só para as duas fases: a cena do trouxa entra por cima, sem recarregar a tela. -->
   <Revelacao {foto} />
+{:else if foto.fase === "distancias"}
+  <Distancias {foto} />
 {:else if foto.fase === "placar"}
   <Placar {foto} />
 {:else if foto.fase === "duelo"}
