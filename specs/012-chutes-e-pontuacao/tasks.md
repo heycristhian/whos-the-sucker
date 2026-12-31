@@ -27,12 +27,12 @@ description: "Lista de tarefas da Parte 12: tela dos chutes e como pontuar"
 
 **Independent Test**: quickstart.md, passo 2, telas do trouxa em diante.
 
-- [ ] T004 [US1] Testes das fases em `testes/salas.test.ts`, `testes/entradas.test.ts`, `testes/fotos.test.ts`: trouxa → distancias → placar; última rodada → fim ou duelo; sem chutes pula; toque duplo; só o anfitrião; retomar, pausa e regra dos 4 na fase nova (data-model.md, Sala.fase)
-- [ ] T005 [US1] Testes do segredo em `testes/visao.test.ts`: campos da fase nova, nada de pontos, votos ou tokens, chutes com dono só a partir dela (contracts/mensagens.md)
-- [ ] T006 [US1] Em `compartilhado/mensagens.ts`, fase `distancias`, `LinhaDistancia` e `FotoDistancias` (data-model.md: LinhaDistancia.id, .posicao, .chute, .maisPerto, .trouxa)
-- [ ] T007 [US1] Em `servidor/salas.ts`, `avancar` e `EM_JOGO`; em `servidor/visao.ts`, a foto da fase nova
-- [ ] T008 [P] [US1] Testes de `descreverErro` em `testes/formato.test.ts` (research.md §3) e a função em `cliente/src/formato.ts`
-- [ ] T009 [P] [US1] Fase nova em `testes/momentos.test.ts` e `testes/trilha.test.ts`: silêncio ao entrar, efeito do placar ao sair
+- [X] T004 [US1] Testes das fases em `testes/salas.test.ts`, `testes/entradas.test.ts`, `testes/fotos.test.ts`: trouxa → distancias → placar; última rodada → fim ou duelo; sem chutes pula; toque duplo; só o anfitrião; retomar, pausa e regra dos 4 na fase nova (data-model.md, Sala.fase)
+- [X] T005 [US1] Testes do segredo em `testes/visao.test.ts`: campos da fase nova, nada de pontos, votos ou tokens, chutes com dono só a partir dela (contracts/mensagens.md)
+- [X] T006 [US1] Em `compartilhado/mensagens.ts`, fase `distancias`, `LinhaDistancia` e `FotoDistancias` (data-model.md: LinhaDistancia.id, .posicao, .chute, .maisPerto, .trouxa)
+- [X] T007 [US1] Em `servidor/salas.ts`, `avancar` e `EM_JOGO`; em `servidor/visao.ts`, a foto da fase nova
+- [X] T008 [P] [US1] Testes de `descreverErro` em `testes/formato.test.ts` (research.md §3) e a função em `cliente/src/formato.ts`
+- [X] T009 [P] [US1] Fase nova em `testes/momentos.test.ts` e `testes/trilha.test.ts`: silêncio ao entrar, efeito do placar ao sair
 - [ ] T010 [US1] `cliente/src/telas/Distancias.svelte`, `Fase.svelte` e o botão "VER OS CHUTES" em `Revelacao.svelte` (research.md §4)
 
 ## Phase 4: User Story 2 - Lembrar a resposta certa no placar (Priority: P2)

@@ -10,7 +10,7 @@ const PAUSA = { esperando: false };
 
 describe("trilhaDaFoto", () => {
   it("fora do chute e do duelo nenhuma música toca (parte 7, FR-001)", () => {
-    for (const fase of ["lobby", "votacao", "revelacao", "trouxa", "placar", "fim"]) {
+    for (const fase of ["lobby", "votacao", "revelacao", "trouxa", "distancias", "placar", "fim"]) {
       expect(trilhaDaFoto(foto({ fase }), true, 0)).toEqual({ musica: "nenhuma" });
     }
   });

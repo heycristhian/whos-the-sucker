@@ -6,7 +6,7 @@
 //   resposta certa 707707; chutes 101101 (J1), 202202 (J2), 303303 (J3); J4 não chuta.
 //   Diferença: o J1 passa mais longe e é o trouxa. Votos: J1→J2, J2→J1, J3→J1, J4→J3.
 import { describe, expect, it } from "vitest";
-import type { Foto, FotoDuelo, FotoFim, FotoLobby, FotoTrouxa, FotoVotacao } from "../compartilhado/mensagens.ts";
+import type { Foto, FotoDistancias, FotoDuelo, FotoFim, FotoLobby, FotoPlacar, FotoTrouxa, FotoVotacao } from "../compartilhado/mensagens.ts";
 import {
   ABERTURA_DUELO_MS,
   DURACAO_CHUTE_MS,
@@ -23,6 +23,7 @@ import {
   montarMesa,
   novoCanalAtendido,
   remover,
+  seguirDoTrouxa,
   terminarComPontos,
   voltar,
 } from "./apoio.ts";
@@ -37,7 +38,8 @@ const CAMPOS: Record<Foto["fase"], string[]> = {
   votacao: [...BASE, "chutes", "pergunta", "quemFalta", "seuChute", "seuVoto"],
   revelacao: [...BASE, "contagemVotos", "criterioAplicado", "ehUltimaRodada", "pergunta", "respostaCerta", "semChutes"],
   trouxa: [...BASE, "contagemVotos", "criterioAplicado", "ehUltimaRodada", "pergunta", "respostaCerta", "semChutes", "trouxas"],
-  placar: [...BASE, "linhas", "pergunta"],
+  distancias: [...BASE, "criterioAplicado", "ehUltimaRodada", "linhas", "pergunta", "respostaCerta"],
+  placar: [...BASE, "linhas", "pergunta", "respostaCerta"],
   duelo: [
     ...BASE, "bombaParada", "chutes", "comBomba", "duelistas", "eliminados", "etapa", "explodiu", "lugar",
     "pergunta", "respostaCerta", "ultimoDuelo", "vencedor", "vivos",
@@ -172,7 +174,7 @@ describe.each([
     }
   });
 
-  it("placar: aí sim, chutes, pontos e motivos de todos", () => {
+  it("chutes: todos com dono, do mais perto ao mais longe, sem pontos nem votos (parte 12)", () => {
     const { mesa, olhos } = montar();
     mesa.salas.comecar(mesa.anfitriao, {});
     chutar(mesa);
@@ -180,9 +182,32 @@ describe.each([
     votar(mesa);
     mesa.salas.revelarTrouxa(mesa.anfitriao, {});
     avancar(mesa);
+    for (const { quem, foto } of fotosDe(olhos)) {
+      conferirCampos(foto);
+      semTokens(mesa, foto);
+      expect((foto as FotoDistancias).respostaCerta).toBe(707707);
+      expect((foto as FotoDistancias).linhas, quem).toEqual([
+        { id: 3, posicao: 1, chute: 303303, maisPerto: true, trouxa: false },
+        { id: 2, posicao: 2, chute: 202202, maisPerto: false, trouxa: false },
+        { id: 1, posicao: 3, chute: 101101, maisPerto: false, trouxa: true },
+      ]); // o J4 não chutou: fora da lista
+      const texto = JSON.stringify(foto);
+      for (const campo of ['"pontos"', '"motivos"', '"votantes"', '"contagemVotos"']) expect(texto, quem).not.toContain(campo);
+    }
+  });
+
+  it("placar: aí sim, chutes, pontos e motivos de todos", () => {
+    const { mesa, olhos } = montar();
+    mesa.salas.comecar(mesa.anfitriao, {});
+    chutar(mesa);
+    irParaVotacao(mesa);
+    votar(mesa);
+    mesa.salas.revelarTrouxa(mesa.anfitriao, {});
+    seguirDoTrouxa(mesa);
     for (const { foto } of fotosDe(olhos)) {
       conferirCampos(foto);
       semTokens(mesa, foto);
+      expect((foto as FotoPlacar).respostaCerta).toBe(707707);
       const texto = JSON.stringify(foto);
       for (const valor of CHUTES) expect(texto).toContain(valor);
     }
@@ -225,10 +250,27 @@ describe("detalhes da foto", () => {
       mesa.salas.revelarTrouxa(mesa.anfitriao, {});
       conferir(); // trouxa
       avancar(mesa);
+      conferir(); // chutes
+      avancar(mesa);
       conferir(); // placar ou fim
       if (rodada < 3) avancar(mesa);
     }
-    expect(new Set(vistas)).toEqual(new Set(["lobby", "chute", "votacao", "revelacao", "trouxa", "placar", "fim"]));
+    expect(new Set(vistas)).toEqual(new Set(["lobby", "chute", "votacao", "revelacao", "trouxa", "distancias", "placar", "fim"]));
+  });
+
+  it("chutes: só um chutou é o mais perto e o trouxa; todos iguais também (parte 12)", () => {
+    for (const [textos, ids] of [[["10"], [1]], [["10", "10", "10", "10"], [1, 2, 3, 4]]] as const) {
+      const mesa = montarMesa(4);
+      mesa.salas.comecar(mesa.anfitriao, {});
+      textos.forEach((texto, i) => mesa.salas.chutar(mesa.jogadores[i]!, { texto }));
+      irParaVotacao(mesa);
+      mesa.salas.encerrarVotacao(mesa.anfitriao, {});
+      mesa.salas.revelarTrouxa(mesa.anfitriao, {});
+      avancar(mesa);
+      expect((mesa.jogadores[1]!.ultimaFoto() as FotoDistancias).linhas).toEqual(
+        ids.map((id) => ({ id, posicao: 1, chute: 10, maisPerto: true, trouxa: true })),
+      );
+    }
   });
 
   it("o espectador não tem chute nem voto", () => {
@@ -282,7 +324,7 @@ describe("o fim guarda a surpresa", () => {
       mesa.jogadores.forEach((c, i) => mesa.salas.votar(c, { id: i === 0 ? 2 : 1 }));
       if (rodada < 3) {
         mesa.salas.revelarTrouxa(mesa.anfitriao, {});
-        avancar(mesa);
+        seguirDoTrouxa(mesa);
         avancar(mesa);
       }
     }
@@ -290,7 +332,7 @@ describe("o fim guarda a surpresa", () => {
     return { mesa, olhos, sala };
   }
 
-  it("na última rodada, revelação e trouxa não trazem totais de pontos", () => {
+  it("na última rodada, revelação, trouxa e chutes não trazem totais de pontos", () => {
     const { mesa, olhos } = ateUltimaRevelacao();
     for (const { foto } of fotosDe(olhos)) expect(JSON.stringify(foto)).not.toContain('"pontos"');
     mesa.salas.revelarTrouxa(mesa.anfitriao, {});
@@ -298,12 +340,17 @@ describe("o fim guarda a surpresa", () => {
       expect(foto.fase).toBe("trouxa");
       expect(JSON.stringify(foto)).not.toContain('"pontos"');
     }
+    avancar(mesa);
+    for (const { foto } of fotosDe(olhos)) {
+      expect(foto).toMatchObject({ fase: "distancias", ehUltimaRodada: true });
+      expect(JSON.stringify(foto)).not.toContain('"pontos"');
+    }
   });
 
   it("depois do trouxa da última rodada vem o fim, com pódio, demais e prêmios", () => {
     const { mesa, olhos, sala } = ateUltimaRevelacao();
     mesa.salas.revelarTrouxa(mesa.anfitriao, {});
-    avancar(mesa);
+    seguirDoTrouxa(mesa);
     for (const { foto } of fotosDe(olhos)) {
       conferirCampos(foto);
       semTokens(mesa, foto);
@@ -393,7 +440,9 @@ describe("atrasados e quem aguarda vaga (parte 2, T038)", () => {
     const trouxa = olhos.atrasado.ultimaFoto() as FotoTrouxa;
     expect(trouxa.trouxas.map((t) => t.id)).toEqual([1]); // só o chute do trouxa aparece
     avancar(mesa);
-    conferir(false, true); // placar: agora todos veem
+    conferir(false, true); // chutes: agora todos veem quem chutou o quê
+    avancar(mesa);
+    conferir(false, true); // placar
   });
 });
 

@@ -44,7 +44,9 @@ describe("momentosDaFoto (T005, T009)", () => {
   });
 
   it("placar e fanfarra ao entrar no placar e no pódio (FR-006, FR-007)", () => {
-    expect(momentosDaFoto(fase("trouxa"), fase("placar"))).toEqual(["placar"]);
+    expect(momentosDaFoto(fase("trouxa"), fase("distancias"))).toEqual([]); // a tela dos chutes é muda (parte 12)
+    expect(momentosDaFoto(fase("distancias"), fase("placar"))).toEqual(["placar"]);
+    expect(momentosDaFoto(fase("distancias"), fase("fim"))).toEqual(["fanfarra"]);
     expect(momentosDaFoto(fase("placar"), fase("placar"))).toEqual([]);
     expect(momentosDaFoto(fase("revelacao"), fase("fim"))).toEqual(["fanfarra"]);
     expect(momentosDaFoto(foto({ fase: "duelo" }), fase("fim"))).toEqual(["fanfarra"]); // pódio depois do duelo

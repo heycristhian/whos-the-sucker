@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { Config, Foto, FotoChute, FotoLobby, FotoRevelacao, FotoVotacao } from "../compartilhado/mensagens.ts";
 import { DURACAO_CHUTE_MS, ERROS, PAUSA_FIM_CHUTE_MS } from "../compartilhado/mensagens.ts";
 import { type Canal, gerarCodigo, Salas } from "../servidor/salas.ts";
-import { avancar, bancoFalso, montarMesa } from "./apoio.ts";
+import { avancar, bancoFalso, montarMesa, seguirDoTrouxa } from "./apoio.ts";
 
 /* ---------- Ajudantes ---------- */
 
@@ -554,7 +554,7 @@ describe("revelação, trouxa e placar", () => {
 
     mesa.salas.revelarTrouxa(mesa.anfitriao, {});
     mesa.salas.retomar(novoCanal(), { codigo: mesa.codigo, token: sala.anfitriaoToken });
-    avancar(mesa);
+    seguirDoTrouxa(mesa);
     expect(pontos()).toEqual([0, 2, 3, 4]);
   });
 
@@ -567,11 +567,13 @@ describe("revelação, trouxa e placar", () => {
     expect(mesa.salas.revelarTrouxa(mesa.anfitriao, {})).toEqual({ ok: false, erro: ERROS.foraDeFase });
   });
 
-  it("depois do trouxa vem o placar, e do placar a rodada seguinte com outra pergunta", () => {
+  it("depois do trouxa vêm os chutes, o placar e a rodada seguinte com outra pergunta", () => {
     const mesa = ateRevelacao();
     const sala = mesa.salas.buscar(mesa.codigo)!;
     const primeira = sala.rodada!.pergunta.id;
     mesa.salas.revelarTrouxa(mesa.anfitriao, {});
+    expect(avancar(mesa)).toEqual({ ok: true });
+    expect(sala.fase).toBe("distancias");
     expect(avancar(mesa)).toEqual({ ok: true });
     expect(sala.fase).toBe("placar");
     expect(avancar(mesa)).toEqual({ ok: true });
@@ -581,14 +583,39 @@ describe("revelação, trouxa e placar", () => {
     expect(sala.rodada!.chutes.size).toBe(0);
   });
 
-  it("toque duplo em VER PLACAR não pula o placar (a revisão achou isso)", () => {
+  it("toque duplo em VER OS CHUTES e em VER PLACAR não pula nenhuma tela", () => {
     const mesa = ateRevelacao();
     const sala = mesa.salas.buscar(mesa.codigo)!;
     mesa.salas.revelarTrouxa(mesa.anfitriao, {});
-    expect(mesa.salas.avancar(mesa.anfitriao, { de: "trouxa" })).toEqual({ ok: true });
-    expect(mesa.salas.avancar(mesa.anfitriao, { de: "trouxa" })).toEqual({ ok: false, erro: ERROS.foraDeFase });
-    expect(sala.fase).toBe("placar");
+    for (const [de, para] of [["trouxa", "distancias"], ["distancias", "placar"]] as const) {
+      expect(mesa.salas.avancar(mesa.anfitriao, { de })).toEqual({ ok: true });
+      expect(mesa.salas.avancar(mesa.anfitriao, { de })).toEqual({ ok: false, erro: ERROS.foraDeFase });
+      expect(sala.fase).toBe(para);
+    }
     expect(sala.numeroRodada).toBe(1);
+  });
+
+  it("na tela dos chutes só o anfitrião segue, e quem recarrega volta a ela (parte 12)", () => {
+    const mesa = ateRevelacao();
+    const sala = mesa.salas.buscar(mesa.codigo)!;
+    mesa.salas.revelarTrouxa(mesa.anfitriao, {});
+    avancar(mesa);
+    expect(mesa.salas.avancar(mesa.jogadores[1]!, { de: "distancias" })).toEqual({ ok: false, erro: ERROS.soAnfitriao });
+    const nova = novoCanal();
+    expect(mesa.salas.retomar(nova, { codigo: mesa.codigo, token: sala.jogadores[2]!.token })).toEqual({ ok: true });
+    expect(nova.ultimaFoto()).toMatchObject({ fase: "distancias", voce: { id: 3 } });
+  });
+
+  it("na última rodada com empate no pódio, dos chutes vai ao duelo (parte 12)", () => {
+    const mesa = ateRevelacao();
+    const sala = mesa.salas.buscar(mesa.codigo)!;
+    sala.numeroRodada = sala.config.rodadas;
+    sala.jogadores.forEach((j) => (j.pontos = 5));
+    mesa.salas.revelarTrouxa(mesa.anfitriao, {});
+    avancar(mesa);
+    expect(mesa.jogadores[1]!.ultimaFoto()).toMatchObject({ fase: "distancias", ehUltimaRodada: true });
+    expect(avancar(mesa)).toEqual({ ok: true });
+    expect(sala.fase).toBe("duelo");
   });
 
   it("avançar sem dizer de qual fase sai é recusado", () => {
@@ -598,7 +625,7 @@ describe("revelação, trouxa e placar", () => {
     expect(mesa.salas.buscar(mesa.codigo)!.fase).toBe("trouxa");
   });
 
-  it("na última rodada, depois do trouxa vai direto ao fim, sem placar", () => {
+  it("na última rodada, depois dos chutes vai direto ao fim, sem placar", () => {
     const mesa = montarMesa(4, { rodadas: 3 });
     const sala = mesa.salas.buscar(mesa.codigo)!;
     mesa.salas.comecar(mesa.anfitriao, {});
@@ -607,6 +634,8 @@ describe("revelação, trouxa e placar", () => {
       mesa.relogio.avancar(PAUSA_FIM_CHUTE_MS);
       mesa.jogadores.forEach((c, i) => mesa.salas.votar(c, { id: i === 0 ? 2 : 1 }));
       mesa.salas.revelarTrouxa(mesa.anfitriao, {});
+      avancar(mesa);
+      expect(sala.fase).toBe("distancias");
       avancar(mesa);
       if (rodada < 3) {
         expect(sala.fase).toBe("placar");
@@ -699,7 +728,7 @@ function jogarAteOFim(mesa: ReturnType<typeof montarMesa>) {
     mesa.relogio.avancar(PAUSA_FIM_CHUTE_MS);
     mesa.jogadores.forEach((c, i) => mesa.salas.votar(c, { id: i === 0 ? 2 : 1 }));
     mesa.salas.revelarTrouxa(mesa.anfitriao, {});
-    avancar(mesa);
+    seguirDoTrouxa(mesa);
     if (sala.fase === "placar") avancar(mesa);
   }
   expect(sala.fase).toBe("fim");

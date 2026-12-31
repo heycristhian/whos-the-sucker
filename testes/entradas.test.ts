@@ -1,7 +1,7 @@
 // Entradas e saídas (specs/002-entradas-e-saidas): quedas, voltas, pausa, saídas e anfitrião.
 // Usa o relógio falso e as conexões falsas de testes/apoio.ts.
 import { describe, expect, it } from "vitest";
-import type { FotoChute, FotoFim, FotoLobby, FotoVotacao, Situacao } from "../compartilhado/mensagens.ts";
+import type { FotoChute, FotoDistancias, FotoFim, FotoLobby, FotoVotacao, Situacao } from "../compartilhado/mensagens.ts";
 import { DURACAO_CHUTE_MS, ERROS, PAUSA_FIM_CHUTE_MS, TOLERANCIA_QUEDA_MS } from "../compartilhado/mensagens.ts";
 import {
   avancar,
@@ -15,6 +15,7 @@ import {
   remover,
   sair,
   voltar,
+  seguirDoTrouxa,
 } from "./apoio.ts";
 
 /** Situação do jogador `id` como a sala guarda. */
@@ -615,7 +616,7 @@ function jogarRodada(mesa: Mesa) {
   mesa.jogadores.forEach((canal, i) => mesa.salas.votar(canal, { id: ((i + 1) % n) + 1 }));
   if (sala(mesa).fase === "votacao") mesa.salas.encerrarVotacao(mesa.anfitriao, {});
   mesa.salas.revelarTrouxa(mesa.anfitriao, {});
-  avancar(mesa);
+  seguirDoTrouxa(mesa);
 }
 
 const pontosDe = (mesa: Mesa) => sala(mesa).jogadores.map((j) => j.pontos);
@@ -650,18 +651,36 @@ describe("US3: a regra dos 4 (T032)", () => {
   });
 
   it("da revelação em diante, a rodada vale", () => {
-    for (const ate of ["revelacao", "trouxa", "placar"] as const) {
+    for (const ate of ["revelacao", "trouxa", "distancias", "placar"] as const) {
       const mesa = montarMesa(4);
       ateVotacao(mesa);
       mesa.jogadores.forEach((canal, i) => mesa.salas.votar(canal, { id: ((i + 1) % 4) + 1 }));
       if (ate !== "revelacao") mesa.salas.revelarTrouxa(mesa.anfitriao, {});
-      if (ate === "placar") avancar(mesa);
+      if (ate === "distancias") avancar(mesa);
+      if (ate === "placar") seguirDoTrouxa(mesa);
       expect(sala(mesa).fase).toBe(ate);
       const pontos = pontosDe(mesa);
       remover(mesa, 4);
       expect((mesa.jogadores[0]!.ultimaFoto() as FotoLobby).partidaParada, ate).toEqual({ rodadasJogadas: 1, totalRodadas: 3 });
       expect(pontosDe(mesa), ate).toEqual(pontos);
     }
+  });
+
+  it("sair na tela dos chutes pausa; ao continuar sem a pessoa, o anfitrião segue e o chute dela fica (parte 12)", () => {
+    const mesa = montarMesa(5);
+    ateVotacao(mesa);
+    mesa.salas.encerrarVotacao(mesa.anfitriao, {});
+    mesa.salas.revelarTrouxa(mesa.anfitriao, {});
+    avancar(mesa);
+    sair(mesa, 4);
+    expect(mesa.jogadores[0]!.ultimaFoto()).toMatchObject({ fase: "distancias", pausa: { quem: [5] } });
+    expect(avancar(mesa)).toEqual({ ok: false, erro: ERROS.pausado });
+    decidir(mesa, false);
+    const foto = mesa.jogadores[0]!.ultimaFoto() as FotoDistancias;
+    expect(foto.pausa).toBeNull();
+    expect(foto.linhas.map((l) => l.id).sort()).toEqual([1, 2, 3, 4, 5]);
+    expect(avancar(mesa)).toEqual({ ok: true });
+    expect(sala(mesa).fase).toBe("placar");
   });
 
   it("na última rodada vai direto ao pódio (FR-019)", () => {

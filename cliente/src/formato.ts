@@ -1,5 +1,5 @@
 // Como números e nomes aparecem na tela (FR-008a, data-model.md "Exibição de números").
-import type { Foto, JogadorVisivel, LinhaPlacar, PerguntaVisivel } from "../../compartilhado/mensagens.ts";
+import type { Criterio, Foto, JogadorVisivel, LinhaPlacar, PerguntaVisivel } from "../../compartilhado/mensagens.ts";
 
 /** Número no formato brasileiro: 1.500 · 4,5 · 2,725. Anos ficam sem ponto: 1969. */
 export function numero(valor: number, ano = false): string {
@@ -22,6 +22,26 @@ export function jogadorDe(foto: Foto, id: number): JogadorVisivel {
 /** Apelido para mostrar: "Você" quando é a própria pessoa. */
 export function nomeDe(foto: Foto, id: number): string {
   return id === foto.voce.id ? "Você" : jogadorDe(foto, id).apelido;
+}
+
+/**
+ * Quanto o chute errou, na mesma conta que ordena a tela dos chutes (parte 12, research.md §3):
+ * "faltou 71", "passou 129", "3 anos antes", "1,8× maior", "na mosca!".
+ */
+export function descreverErro(chute: number, certa: number, criterioAplicado: Criterio, ano = false): string {
+  if (chute === certa) return "na mosca!";
+  const menor = chute < certa;
+  if (criterioAplicado === "proporcao") {
+    if (chute <= 0) return "longe demais"; // não existe proporção: é o mais longe possível
+    const vezes = Math.max(chute / certa, certa / chute);
+    if (vezes < 1.01) return "quase na mosca"; // senão apareceria "1× menor"
+    const casas = vezes < 2 ? 2 : vezes < 100 ? 1 : 0;
+    return `${vezes.toLocaleString("pt-BR", { maximumFractionDigits: casas })}× ${menor ? "menor" : "maior"}`;
+  }
+  const quanto = Number(Math.abs(chute - certa).toFixed(9)); // 4,6 − 4,5 = 0,1, como nas regras
+  if (quanto === 0) return "quase na mosca";
+  if (ano) return `${numero(quanto)} ${quanto < 2 ? "ano" : "anos"} ${menor ? "antes" : "depois"}`;
+  return `${menor ? "faltou" : "passou"} ${numero(quanto)}`;
 }
 
 /**

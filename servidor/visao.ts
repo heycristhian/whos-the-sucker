@@ -12,12 +12,13 @@ import type {
   FotoFim,
   FotoRevelacao,
   JogadorVisivel,
+  LinhaDistancia,
   LinhaPlacar,
   PerguntaVisivel,
   Voce,
 } from "../compartilhado/mensagens.ts";
 import { CHUTES_VISIVEIS_DUELO, MAX_JOGADORES, MIN_JOGADORES } from "../compartilhado/mensagens.ts";
-import { classificar, criterioAplicado, premios } from "../compartilhado/regras.ts";
+import { classificar, criterioAplicado, posicoesPorDistancia, premios } from "../compartilhado/regras.ts";
 import { conectados } from "./presenca.ts";
 import type { Duelo, Rodada, Sala } from "./salas.ts";
 
@@ -82,7 +83,9 @@ export function montarFoto(sala: Sala, token: string, agora: number): Foto {
   const rodada = sala.rodada;
   if (!rodada) throw new Error(`A fase "${sala.fase}" precisa de uma rodada.`);
   const pergunta = perguntaSemResposta(rodada);
-  if (sala.fase === "placar") return { ...base, fase: "placar", pergunta, linhas: linhasDoPlacar(sala) };
+  if (sala.fase === "placar") {
+    return { ...base, fase: "placar", pergunta, respostaCerta: rodada.pergunta.certa, linhas: linhasDoPlacar(sala) };
+  }
   const meuId = jogador?.id;
   const seuChute = meuId === undefined ? null : (rodada.chutes.get(meuId) ?? null);
 
@@ -127,6 +130,18 @@ export function montarFoto(sala: Sala, token: string, agora: number): Foto {
       }));
       return { ...base, fase: "trouxa", ...revelacao(sala, rodada, pergunta), trouxas };
     }
+
+    case "distancias":
+      // O trouxa já foi revelado: os chutes ganham dono. Os pontos esperam o placar (ou o fim).
+      return {
+        ...base,
+        fase: "distancias",
+        pergunta,
+        respostaCerta: rodada.pergunta.certa,
+        criterioAplicado: criterioAplicado(rodada.pergunta, sala.config.criterio),
+        ehUltimaRodada: sala.numeroRodada >= sala.config.rodadas,
+        linhas: linhasDosChutes(sala, rodada),
+      };
   }
 }
 
@@ -183,6 +198,17 @@ function revelacao(
     semChutes: rodada.chutes.size === 0,
     ehUltimaRodada: sala.numeroRodada >= sala.config.rodadas,
   };
+}
+
+/** Quem chutou, do mais perto ao mais longe, com a mesma conta da pontuação (parte 12). */
+function linhasDosChutes(sala: Sala, rodada: Rodada): LinhaDistancia[] {
+  return posicoesPorDistancia(rodada.chutes, rodada.pergunta, sala.config.criterio).map(({ id, posicao }) => ({
+    id,
+    posicao,
+    chute: rodada.chutes.get(id)!,
+    maisPerto: posicao === 1,
+    trouxa: rodada.resultado?.trouxas.includes(id) ?? false,
+  }));
 }
 
 function linhasDoPlacar(sala: Sala): LinhaPlacar[] {
