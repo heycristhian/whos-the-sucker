@@ -37,7 +37,10 @@
       ? "Nesta pergunta vale a diferença"
       : foto.criterioAplicado === "diferenca" ? "Vale a diferença" : "Vale a proporção",
   );
-  const textoAvancar = $derived(foto.ehUltimaRodada ? "VER O PÓDIO 🏆" : "VER PLACAR");
+  // Depois do trouxa vem a tela dos chutes (parte 12). Sem chutes ela não existe: vai direto adiante.
+  const textoAvancar = $derived(
+    foto.fase === "trouxa" ? "VER OS CHUTES" : foto.ehUltimaRodada ? "VER O PÓDIO 🏆" : "VER PLACAR",
+  );
   const podeAvancar = $derived(foto.fase === "trouxa" || foto.semChutes);
 
   let erro = $state("");

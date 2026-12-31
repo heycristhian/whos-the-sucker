@@ -1117,10 +1117,11 @@ export class Salas {
 
   /**
    * Botão de seguir do anfitrião:
-   * trouxa (ou revelação sem chutes) → placar, ou fim na última rodada; placar → próxima rodada.
+   * trouxa → chutes (parte 12); chutes (ou revelação sem chutes) → placar, ou fim na última rodada;
+   * placar → próxima rodada.
    */
   avancar(canal: Canal, dados: unknown): Pedidos["avancar"][1] {
-    const contexto = this.exigir(canal, { anfitriao: true, fases: ["trouxa", "placar", "revelacao", "duelo"] });
+    const contexto = this.exigir(canal, { anfitriao: true, fases: ["trouxa", "distancias", "placar", "revelacao", "duelo"] });
     if (typeof contexto === "string") return falha(contexto);
     const { sala } = contexto;
     // O anfitrião diz de qual fase quer sair. Um segundo toque chega com a fase antiga e é recusado,
@@ -1139,6 +1140,9 @@ export class Salas {
     if (sala.fase === "placar") {
       sala.numeroRodada += 1;
       this.#abrirRodada(sala);
+    } else if (sala.fase === "trouxa") {
+      sala.fase = "distancias"; // também na última rodada
+      this.transmitir(sala);
     } else if (sala.numeroRodada >= sala.config.rodadas) {
       this.#terminarPartida(sala);
     } else {
@@ -1589,7 +1593,7 @@ export class Salas {
 }
 
 /** Fases com uma rodada em andamento: é nelas que valem a pausa e a regra dos 4. */
-const EM_JOGO: readonly Fase[] = ["chute", "votacao", "revelacao", "trouxa", "placar"];
+const EM_JOGO: readonly Fase[] = ["chute", "votacao", "revelacao", "trouxa", "distancias", "placar"];
 
 /** Ausente: sem conexão (caiu ou pendente) ou fora. Quem aguarda vaga está assistindo. */
 function ausente(jogador: Jogador): boolean {

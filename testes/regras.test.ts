@@ -9,6 +9,7 @@ import {
   gruposDeEmpate,
   lerChute,
   pontuarRodada,
+  posicoesPorDistancia,
   premios,
   trouxas,
 } from "../compartilhado/regras.ts";
@@ -82,6 +83,39 @@ describe("trouxas", () => {
 });
 
 /* ---------- Pontuação: cenários de aceitação da US3 ---------- */
+
+/* ---------- Posições (parte 12) ---------- */
+
+describe("posicoesPorDistancia (parte 12)", () => {
+  const ordem = (...args: Parameters<typeof posicoesPorDistancia>) => posicoesPorDistancia(...args).map((l) => [l.id, l.posicao]);
+
+  it("do mais perto ao mais longe, para mais ou para menos", () => {
+    expect(ordem(chutesDe(15000, 5500, 5700), pergunta(5571), "diferenca")).toEqual([[2, 1], [3, 2], [1, 3]]);
+  });
+
+  it("empatados dividem a posição, na ordem de entrada, e a seguinte é pulada", () => {
+    expect(ordem(chutesDe(200, 110, 90, 130), pergunta(100), "diferenca")).toEqual([[2, 1], [3, 1], [4, 3], [1, 4]]);
+  });
+
+  it("segue o critério: na proporção, metade é mais longe que 1,8 vez", () => {
+    expect(ordem(chutesDe(50, 180), pergunta(100), "diferenca")).toEqual([[1, 1], [2, 2]]);
+    expect(ordem(chutesDe(50, 180), pergunta(100), "proporcao")).toEqual([[2, 1], [1, 2]]);
+    expect(ordem(chutesDe(1950, 1990), pergunta(1969, true), "proporcao")).toEqual([[1, 1], [2, 2]]); // ano: diferença
+  });
+
+  it("na proporção, chutes zero e negativos empatam no mais longe", () => {
+    expect(ordem(chutesDe(0, 1000, -5), pergunta(10), "proporcao")).toEqual([[2, 1], [1, 2], [3, 2]]);
+  });
+
+  it("sem chutes, lista vazia; todos iguais, todos em 1º", () => {
+    expect(ordem(new Map(), pergunta(10), "diferenca")).toEqual([]);
+    expect(ordem(chutesDe(7, 7, 7), pergunta(10), "diferenca")).toEqual([[1, 1], [2, 1], [3, 1]]);
+  });
+
+  it("quem chutou por último mas entrou antes vem primeiro no empate", () => {
+    expect(ordem(new Map([[3, 5], [1, 5]]), pergunta(5), "diferenca")).toEqual([[1, 1], [3, 1]]);
+  });
+});
 
 describe("pontuarRodada (US3)", () => {
   it("1. resposta 120, diferença, chutes 100, 150 e 900: 3, 2 e 1 ponto; o trouxa é quem chutou 900", () => {

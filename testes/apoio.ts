@@ -175,6 +175,13 @@ export function avancar(mesa: Mesa) {
   return mesa.salas.avancar(mesa.anfitriao, { de: fase });
 }
 
+/** Do resumo do trouxa ao placar (ou ao fim, na última rodada), passando pela tela dos chutes (parte 12). */
+export function seguirDoTrouxa(mesa: Mesa) {
+  const paraOsChutes = avancar(mesa);
+  if (!paraOsChutes.ok) throw new Error(paraOsChutes.erro);
+  return avancar(mesa);
+}
+
 /**
  * Cria uma sala com `total` jogadores no lobby.
  * Se o anfitrião só assiste, ele não entra em `jogadores`.

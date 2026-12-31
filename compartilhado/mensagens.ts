@@ -28,7 +28,7 @@ export type Boneco =
   | "lorderespirador"
   | "pilula"
   | "morcegao";
-export type Fase = "lobby" | "chute" | "votacao" | "revelacao" | "trouxa" | "placar" | "duelo" | "fim"; // Sala.fase
+export type Fase = "lobby" | "chute" | "votacao" | "revelacao" | "trouxa" | "distancias" | "placar" | "duelo" | "fim"; // Sala.fase
 export type Encerramento = "todos" | "tempo"; // Sala.encerramentoChute
 
 /**
@@ -334,6 +334,25 @@ export interface FotoTrouxa extends Omit<FotoRevelacao, "fase"> {
   trouxas: TrouxaVisivel[];
 }
 
+/** Uma linha da tela dos chutes (parte 12, data-model.md: LinhaDistancia). */
+export interface LinhaDistancia {
+  id: number;
+  posicao: number; // 1 + quantos ficaram estritamente mais perto
+  chute: number;
+  maisPerto: boolean;
+  trouxa: boolean;
+}
+
+/** A tela dos chutes, depois do trouxa: aqui todos os chutes ganham dono, mas ainda sem pontos. */
+export interface FotoDistancias extends FotoBase {
+  fase: "distancias";
+  pergunta: PerguntaVisivel;
+  respostaCerta: number;
+  criterioAplicado: Criterio;
+  ehUltimaRodada: boolean;
+  linhas: LinhaDistancia[]; // só quem chutou, do mais perto ao mais longe
+}
+
 export interface LinhaPlacar {
   id: number;
   posicao: number;
@@ -345,6 +364,7 @@ export interface LinhaPlacar {
 export interface FotoPlacar extends FotoBase {
   fase: "placar";
   pergunta: PerguntaVisivel; // para mostrar os chutes no formato certo (ano sem ponto)
+  respostaCerta: number; // faixa no topo (parte 12)
   linhas: LinhaPlacar[];
 }
 
@@ -404,6 +424,7 @@ export type Foto =
   | FotoVotacao
   | FotoRevelacao
   | FotoTrouxa
+  | FotoDistancias
   | FotoPlacar
   | FotoDuelo
   | FotoFim;

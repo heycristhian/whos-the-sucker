@@ -14,7 +14,7 @@ Memória das decisões antes de começar o Spec Kit.
 - Foto opcional: ao entrar, dá para tirar uma foto na hora ou escolher uma da galeria. A foto é preparada no próprio aparelho (quadrada, em pé, pequena) e aparece no lugar do personagem em todas as telas, numa moldura redonda com a cor da situação, suor e fuligem. Se a foto não der certo, a pessoa entra com o personagem e pode tentar de novo no lobby.
 - Só o dono troca ou remove a própria foto, e só no lobby. O anfitrião não mexe na foto de ninguém. Sem foto, volta o personagem escolhido.
 - Privacidade da foto: fica só na memória do servidor, é vista só por quem está na mesma sala e some quando a pessoa sai de vez, é removida ou a sala acaba. Nunca é gravada em disco. Quem cai e volta continua com a mesma foto.
-- No lobby, todos veem quem já entrou.
+- No lobby, todos veem quem já entrou e o cartão "Como pontuar", com os jeitos de ganhar ponto (os da tabela em "Pontuação").
 - Uma sala sem nenhuma atividade por 1 hora é apagada. Depois disso o código e o link levam à mensagem de sala inexistente, e o código pode ser usado por outra sala.
 - Quem abre um link de sala que não existe mais (ou cheia) vê o motivo e pode digitar outro código.
 - Quem fechar a aba ou perder o sinal pode reconectar.
@@ -42,7 +42,7 @@ Memória das decisões antes de começar o Spec Kit.
 ## Anfitrião
 
 - Cria a sala, escolhe a categoria, o número de rodadas e o critério de distância.
-- Comanda o andamento: começa a partida, pode encerrar a votação, revela o trouxa e passa para a próxima rodada.
+- Comanda o andamento: começa a partida, pode encerrar a votação, revela o trouxa, mostra os chutes e o placar e passa para a próxima rodada.
 - Não pode encerrar o tempo de resposta: a fase termina quando todos respondem ou os 30 segundos acabam.
 - Pode jogar ou ser só espectador. Como espectador, pode espelhar o celular numa TV. Não há versão do app feita para TV.
 - Rodadas por partida: 3, 5 (padrão), 10 ou 15.
@@ -55,12 +55,14 @@ Memória das decisões antes de começar o Spec Kit.
 2. Cada um responde em segredo, com cronômetro de 30 segundos. Quando todos respondem, a contagem e a música param na hora. Depois de enviado, o chute não pode ser trocado.
    - O chute aceita inteiros e decimais, com vírgula ou ponto decimal (4,5 ou 4.5). Ponto de milhar é recusado com um aviso: "1.500" seria lido como 1,5. Para três casas decimais usa-se vírgula (2,725).
    - Ao terminar (todos responderam ou o tempo acabou), a mesa fica na tela por cerca de 2,5 segundos com o motivo e o aviso "Hora de votar". Nesse intervalo ninguém chuta mais.
-3. Votação: "Quem é o trouxa?" em destaque no topo, as respostas sem nomes, em ordem do menor para o maior (com um aviso de que essa ordem não tem relação com a dos jogadores), e a lista de jogadores com a pergunta "De quem é o pior chute?". Não se pode votar em si mesmo.
+3. Votação: "Quem é o trouxa?" em destaque no topo, as respostas sem nomes, em ordem do menor para o maior (com um aviso de que essa ordem não tem relação com a dos jogadores), e a lista de jogadores com a pergunta "De quem é o pior chute?", com o lembrete "+1 ponto se acertar o trouxa" até a pessoa votar (não aparece se ninguém chutou). Não se pode votar em si mesmo.
 4. A votação só avança quando todos votarem ou o anfitrião mandar. Todos veem quem ainda falta votar, mas não em quem cada um votou. O jogador escolhe e confirma; depois de confirmado, o voto não pode ser trocado.
 5. Revelação: primeiro os votos, depois a resposta certa. O trouxa só aparece quando o anfitrião tocar no botão.
 6. Cena do trouxa (cerca de 4,5 segundos, pulável com um toque): tela escura, rufar de tambores, holofote e o trouxa com chapéu de burro.
 7. Resumo na mesma tela: os bonecos de quem votou no trouxa.
-8. Placar: em cada cartão, o chute ("chutou 32" ou "não chutou"), um selo verde com quanto ganhou nesta rodada ("+5 nesta rodada"; apagado quando é +0) e, embaixo, selos cinza com cada parcela ("1º mais perto +3", "na mosca +1", "achou o trouxa +1"), que somam o verde; o número grande é o TOTAL da partida. Na última rodada o placar não aparece: vai direto para o duelo (se houver empate) e o pódio, para não estragar a surpresa.
+8. Os chutes: a resposta certa em amarelo no topo e quem chutou, com nome, do mais perto ao mais longe, com o chute e quanto errou. O mais perto fica em verde ("mais perto") e o trouxa em rosa ("trouxa"); quem é os dois fica em rosa, com os dois selos. Quem não chutou aparece só num aviso embaixo. Aparece também na última rodada, ainda sem pontos. O anfitrião segue para o placar ou, na última rodada, para o duelo (se houver empate) ou o pódio.
+   - Quanto errou segue o critério que valeu: na diferença, "faltou 71" ou "passou 129"; em pergunta de ano, "3 anos antes" ou "1 ano depois"; na proporção, "2× menor" ou "1,8× maior" (erro menor que 1% é "quase na mosca"; chute zero ou negativo é "longe demais"). Acerto exato é "na mosca!".
+9. Placar: no topo, uma faixa com a resposta certa. Em cada cartão, o chute ("chutou 32" ou "não chutou"), um selo verde com quanto ganhou nesta rodada ("+5 nesta rodada"; apagado quando é +0) e, embaixo, selos cinza com cada parcela ("1º mais perto +3", "na mosca +1", "achou o trouxa +1"), que somam o verde; o número grande é o TOTAL da partida. Na última rodada o placar não aparece: dos chutes vai direto para o duelo (se houver empate) e o pódio, para não estragar a surpresa.
 
 ## Trouxa e distância
 
@@ -88,7 +90,7 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 - Quem não respondeu a tempo ainda pode votar.
 - Mais distantes empatados: todos são trouxas, e votar em qualquer um vale.
 - Quem não respondeu não pontua pela resposta e não pode ser o trouxa. Votar em quem não respondeu é permitido, mas nunca acerta.
-- **Ninguém respondeu:** não há trouxa. A votação acontece, ninguém ganha ponto por voto, a revelação mostra a resposta e avisa que ninguém chutou, sem cena do trouxa; o anfitrião segue direto para o placar (ou para o pódio, na última rodada).
+- **Ninguém respondeu:** não há trouxa. A votação acontece, ninguém ganha ponto por voto, a revelação mostra a resposta e avisa que ninguém chutou, sem cena do trouxa e sem a tela dos chutes; o anfitrião segue direto para o placar (ou para o pódio, na última rodada).
 - **Só um respondeu:** ele é o mais próximo (3 pontos) e também o trouxa.
 - **Todos chutaram o mesmo valor:** todos empatam como mais próximos (3 pontos cada) e todos são trouxas.
 - Se o anfitrião encerrar a votação com votos faltando, quem não votou só perde o ponto do voto.
@@ -145,7 +147,7 @@ O trouxa não perde pontos, é só zoação. Ele ainda pode ganhar pontos de pro
 - **Momentos:** em todos os aparelhos da sala, um "plim" quando a pergunta da rodada aparece; uma campainha quando o chute acaba (tempo esgotado ou todos chutaram); um "ta-dã" quando a resposta certa aparece; um som quando o placar aparece; e uma fanfarra quando o pódio aparece.
 - **Ações:** um clique curtinho só no aparelho de quem chutou ou votou, quando o chute ou o voto é aceito; um "pop" em todos os aparelhos quando alguém novo entra no lobby (quem volta depois de cair e o espectador que entra no meio da partida não fazem barulho).
 - Cada efeito toca uma vez por momento: não repete para quem recarrega a página naquela tela, nem toca atrasado para quem ligou o som depois. Dois efeitos ao mesmo tempo soam juntos, sem distorcer.
-- **Sem música:** lobby, votação, revelação, cena do trouxa, placar, pódio e pausa não têm música, só os efeitos. Enquanto toca um efeito, a música do chute ou do duelo abaixa.
+- **Sem música:** lobby, votação, revelação, cena do trouxa, tela dos chutes, placar, pódio e pausa não têm música, só os efeitos. Enquanto toca um efeito, a música do chute ou do duelo abaixa.
 - Não há controle de volume no jogo: o volume é o do aparelho.
 - Começa ligado em todos os aparelhos, do anfitrião e dos jogadores, e toca a partir do primeiro toque na tela (regra dos navegadores).
 - Depois de minimizar o navegador ou trocar de app, o primeiro toque na tela religa o som, sem mexer no botão. Enquanto o som estiver ligado mas esperando esse toque, aparece o aviso "Toque na tela para ligar o som". O que passou enquanto a pessoa estava fora não toca atrasado.

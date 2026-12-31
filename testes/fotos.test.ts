@@ -16,6 +16,7 @@ import {
   remover,
   sair,
   voltar,
+  seguirDoTrouxa,
 } from "./apoio.ts";
 
 /**
@@ -98,7 +99,7 @@ function jogarRodada(mesa: Mesa) {
   mesa.jogadores.forEach((canal, i) => mesa.salas.votar(canal, { id: ((i + 1) % n) + 1 }));
   if (sala(mesa).fase === "votacao") mesa.salas.encerrarVotacao(mesa.anfitriao, {});
   mesa.salas.revelarTrouxa(mesa.anfitriao, {});
-  avancar(mesa);
+  seguirDoTrouxa(mesa);
 }
 
 /* ---------- US2: definir e entregar (T019) ---------- */
