@@ -7,10 +7,10 @@
 ## Summary
 
 Só na tela do placar. Em `cliente/src/formato.ts`, uma função pura `descreverLinha(linha, ano)` que
-devolve as duas linhas de texto: `chute` + `ganho` ("chutou 32" + "ganhou +5 agora" ou "não pontuou
-agora") e `motivos` ("+3 1º mais perto · +1 na mosca · +1 achou o trouxa", ou vazio). Em
-`cliente/src/telas/Placar.svelte`, o cartão mostra a 1ª linha com o ganho em negrito, a 2ª linha só
-quando há motivos, e o total com "TOTAL" embaixo. Servidor, mensagens e regras ficam como estão.
+devolve `chute` ("chutou 32" ou "não chutou"), `ganho` ("+5 nesta rodada"), `pontuou` e `motivos`
+(["+3 1º mais perto", "+1 na mosca", "+1 achou o trouxa"]). Em `cliente/src/telas/Placar.svelte`, o
+cartão mostra o chute, o selo verde do ganho (apagado quando é +0), os selos cinza das parcelas e o
+total com "TOTAL" embaixo. Servidor, mensagens e regras ficam como estão.
 
 ## Technical Context
 
@@ -29,7 +29,7 @@ rodada com quatro perfis de pontuação e fotografa o placar em 390 px (`navegad
 
 **Performance Goals**: nenhuma mudança
 
-**Constraints**: cartão cresce no máximo uma linha de texto pequeno; nada sai do cartão em 390 px
+**Constraints**: nada sai do cartão em 390 px; selos cinza lado a lado quando cabem
 
 **Scale/Scope**: `formato.ts`, `Placar.svelte`, um teste novo, REGRAS.md
 
@@ -39,7 +39,7 @@ rodada com quatro perfis de pontuação e fotografa o placar em 390 px (`navegad
 
 | Princípio ou regra | Como o plano atende | Antes | Depois |
 |---|---|---|---|
-| I. Celular primeiro | pensado e validado em 390 px, com 16 jogadores | OK | OK |
+| I. Celular primeiro | pensado e validado em 390 px, com 16 jogadores; colunas apertadas para os selos caberem | OK | OK |
 | II. Entrar sem atrito | não se aplica | OK | OK |
 | III. O jogo nunca trava | não se aplica | OK | OK |
 | IV. Segredo até a hora certa | mostra só o que o placar já recebe | OK | OK |
@@ -72,7 +72,7 @@ Sem `data-model.md` nem `contracts/`: a linha do placar e as mensagens não muda
 ```text
 cliente/src/
 ├── formato.ts              # descreverLinha
-└── telas/Placar.svelte     # duas linhas e "TOTAL"
+└── telas/Placar.svelte     # selo verde, selos cinza e "TOTAL"
 
 testes/
 └── formato.test.ts         # descreverLinha

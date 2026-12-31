@@ -1,7 +1,7 @@
 <!--
   Placar entre rodadas (FR-019): posição, chute, pontos da rodada com o motivo e o total.
-  Parte 11: a 1ª linha diz quanto ganhou agora, a 2ª de onde vieram os pontos, e o número grande
-  é o TOTAL da partida (antes parecia a soma da linha).
+  Parte 11: um selo verde diz quanto ganhou nesta rodada; embaixo, selos cinza com cada parcela
+  (que somam o verde); o número grande é o TOTAL da partida (antes parecia a soma da linha).
   Na última rodada não aparece: o jogo vai direto ao pódio.
 -->
 <script lang="ts">
@@ -36,8 +36,13 @@
         <Avatar jogador={jogador} tamanho={42} />
         <span class="quem">
           <span class="apelido">{nomeDe(foto, linha.id)}</span>
-          <small class="rodada">{texto.chute} · <strong class:zero={linha.motivos.length === 0}>{texto.ganho}</strong></small>
-          {#if texto.motivos}<small class="motivos">{texto.motivos}</small>{/if}
+          <small class="rodada">{texto.chute}</small>
+          <span class="ganho" class:zero={!texto.pontuou}>{texto.ganho}</span>
+          {#if texto.motivos.length}
+            <span class="motivos">
+              {#each texto.motivos as motivo, i (i)}<span class="motivo">{motivo}</span>{/each}
+            </span>
+          {/if}
         </span>
         <span class="total"><b>{linha.pontos}</b><small>TOTAL</small></span>
       </li>
@@ -56,9 +61,9 @@
   .placar { display: flex; flex-direction: column; gap: 8px; }
   .placar li {
     display: grid;
-    grid-template-columns: 28px 46px 1fr auto;
+    grid-template-columns: 24px 42px 1fr auto;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     background: var(--branco);
     border: 3px solid var(--traco);
     border-radius: 14px;
@@ -71,9 +76,18 @@
   .quem { min-width: 0; overflow-wrap: anywhere; }
   .apelido { display: block; }
   .placar small { display: block; font-weight: 500; font-size: .75rem; line-height: 1.25; }
-  .rodada strong { font-weight: 700; }
-  .rodada strong.zero { font-weight: 500; opacity: .75; }
-  .motivos { opacity: .8; }
+  .ganho, .motivo {
+    display: inline-block;
+    border: 2px solid var(--traco);
+    border-radius: 99px;
+    padding: 0 5px;
+    font-size: .66rem;
+    line-height: 1.35;
+  }
+  .ganho { margin-top: 2px; background: var(--verde); }
+  .ganho.zero { background: #ebe9f1; font-weight: 500; opacity: .75; }
+  .motivos { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 2px; }
+  .motivo { background: #ebe9f1; font-weight: 600; }
   .total { display: flex; flex-direction: column; align-items: center; line-height: 1; }
   .total b { font: 1.5rem var(--titulo); font-weight: 400; }
   .placar .total small { font-size: .6rem; letter-spacing: .5px; }

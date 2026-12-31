@@ -37,6 +37,13 @@ Sem tarefas.
 - [X] T007 Rodar `npm test`, `npm run check` e `npm run build`
 - [ ] T008 Playtest do dono (SC-004) (feito pelo usuário)
 
+## Phase 5: Revisão — selos (pedido do dono após ver a Opção A no jogo)
+
+- [X] T009 [US1] Atualizar spec, plano, pesquisa e roteiro para os selos (spec.md, Revisão)
+- [X] T010 [US1] `descreverLinha` devolve `ganho` "+N nesta rodada", `pontuou` e `motivos` em lista; `testes/formato.test.ts` atualizado
+- [X] T011 [US1] `Placar.svelte`: chute, selo verde (apagado em +0), selos cinza, "TOTAL"; colunas apertadas para os selos caberem lado a lado
+- [X] T012 [US1] Validar no navegador com 4 e 16 jogadores (`navegador/placar.mjs` com os selos) e atualizar `REGRAS.md`; `npm test`, `npm run check`, `npm run build`
+
 ## Dependencies & Execution Order
 
 T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008.

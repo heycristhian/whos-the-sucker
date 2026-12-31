@@ -25,14 +25,15 @@ export function nomeDe(foto: Foto, id: number): string {
 }
 
 /**
- * Texto de um cartão do placar (parte 11): o chute, quanto ganhou nesta rodada e de onde vieram
- * os pontos. O número grande do cartão é o total da partida; isto aqui é só a rodada.
+ * Texto de um cartão do placar (parte 11): o chute, o selo verde com o ganho da rodada e os selos
+ * cinza com cada parcela, que somam o verde. O número grande do cartão é o total da partida.
  */
-export function descreverLinha(linha: LinhaPlacar, ano = false): { chute: string; ganho: string; motivos: string } {
+export function descreverLinha(linha: LinhaPlacar, ano = false): { chute: string; ganho: string; pontuou: boolean; motivos: string[] } {
   const ganhou = linha.motivos.reduce((soma, m) => soma + m.pontos, 0);
   return {
     chute: linha.chute === null ? "não chutou" : `chutou ${numero(linha.chute, ano)}`,
-    ganho: ganhou > 0 ? `ganhou +${ganhou} agora` : "não pontuou agora",
-    motivos: linha.motivos.map((m) => `+${m.pontos} ${m.texto}`).join(" · "),
+    ganho: `+${ganhou} nesta rodada`,
+    pontuou: ganhou > 0,
+    motivos: linha.motivos.map((m) => `+${m.pontos} ${m.texto}`),
   };
 }
